@@ -4,6 +4,7 @@ import { SITE_URL, absoluteUrl } from "@/lib/seo"
 import { type RouteKey, LOCALES, localizedPath } from "@/lib/routes"
 import { NEEDS_CATEGORIES } from "@/lib/needs-categories"
 import { SCENARIOS } from "@/lib/scenarios"
+import { expandLocaleEntries } from "@/lib/sitemap-locales"
 
 // hreflang alternates map for a migrated route, for a sitemap entry.
 function langAlternates(key: RouteKey): Record<string, string> {
@@ -44,7 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     campaigns = []
   }
 
-  return [
+  // Una entrada por idioma: ver src/lib/sitemap-locales.ts.
+  return expandLocaleEntries([
     {
       url: SITE_URL,
       changeFrequency: "weekly",
@@ -192,5 +194,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.85,
     })),
-  ]
+  ])
 }
