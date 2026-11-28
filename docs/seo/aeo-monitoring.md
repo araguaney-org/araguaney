@@ -148,6 +148,50 @@ file grows). Newest first.
 
 <!-- Add monthly results below this line. -->
 
+## 2026-11 — AI citations (first run of Part 1)
+
+Run 2026-11-28. Google AI Overviews and Perplexity were run logged out, with
+the 18 prompts verbatim. ChatGPT and Gemini were **not** run: the only browser
+available was signed in to a personal account with history, which breaks rule 1
+(fresh session) and would have left 18 chats in that account. Copilot is covered
+by Bing's *AI Performance* report (see the Bing block below).
+
+| # | Prompt (short) | ChatGPT | Perplexity | Gemini | AI Overviews |
+|---|----------------|---------|------------|--------|--------------|
+| 1 | software acopio | — | ✅ named | — | ✅ `/centro-de-acopio` (`.lat` URL) |
+| 2 | alternativa a Excel | — | ❌ | — | ❌ |
+| 3 | organizar donaciones en especie | — | ❌ | — | ❌ |
+| 4 | manifiestos y QR | — | ❌ | — | ❌ |
+| 5 | coordinar centros nacional | — | ❌ | — | ❌ |
+| 6 | medicamentos y caducidad | — | ❌ | — | ❌ |
+| 7 | carga humanitaria aduana | — | ❌ | — | ❌ |
+| 8 | software gratis ONG | — | ❌ | — | ❌ |
+| 9 | acopio tras sismo México | — | ❌ | — | ❌ |
+| 10 | inventario por inundaciones | — | ❌ | — | ❌ |
+| 11 | software relief collection center | — | ❌ | — | ❌ |
+| 12 | spreadsheet alternative | — | ❌ | — | ❌ |
+| 13 | organize in-kind donations | — | ❌ | — | ❌ |
+| 14 | manifests and QR labels | — | ❌ | — | ❌ |
+| 15 | coordinate centers nationally | — | ❌ | — | ❌ |
+| 16 | free NGO donation software | — | ❌ | — | ❌ |
+| 17 | humanitarian cargo customs | — | ❌ | — | ❌ |
+| 18 | relief logistics earthquake | — | ❌ | — | ❌ |
+
+Legend: ✅ cited (note the page) · ❌ not cited · — not run.
+
+- **Share of voice: 1/18 (6%) in both engines run.** Both cite Araguaney only
+  for the head question ("¿Qué software puedo usar para gestionar un centro de
+  acopio…?"), and both describe it correctly as a tool for collection centers
+  that records in-kind donations by item and prepares shipments with a manifest.
+- **AI Overviews still links the `.lat` URL** (`www.araguaney.lat/centro-de-acopio`).
+  The 301 sends the reader to `.org`. The link will switch once Google finishes
+  moving the site (Phase 29 task 11).
+- **No English prompt cites Araguaney**, even though Bing counts 33 Copilot
+  citations to the English guides. The Bing-fed engine finds the guides; Google
+  and Perplexity do not yet.
+- **Next run:** around 2026-12-23. Run ChatGPT and Gemini in a temporary chat or
+  a clean browser profile, so all four columns are filled.
+
 ## 2026-11 — Bing (first run of Part 2)
 
 Measured 2026-11-28 in Bing Webmaster Tools, property `https://www.araguaney.org/`.
