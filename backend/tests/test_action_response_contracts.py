@@ -56,6 +56,7 @@ def test_accepting_terms_reports_the_version_it_recorded():
     assert set(AcceptTermsOut.model_fields) == {
         "accepted_terms_version",
         "must_accept_terms",
+        "current_terms_version",
     }
     assert _success_schema("post", "/v1/auth/me/accept-terms") == {
         "$ref": "#/components/schemas/AcceptTermsOut"

@@ -62,5 +62,14 @@ class User(Base):
 
     @property
     def must_accept_terms(self) -> bool:
+        return self.accepted_terms_version != self.current_terms_version
+
+    @property
+    def current_terms_version(self) -> str:
+        """La versión vigente de los términos, la que hay que mandar al aceptar.
+
+        No es un dato del usuario sino de la plataforma; vive aquí para que
+        `UserOut` la lea igual que `must_accept_terms`.
+        """
         from app.legal import CURRENT_TERMS_VERSION
-        return self.accepted_terms_version != CURRENT_TERMS_VERSION
+        return CURRENT_TERMS_VERSION

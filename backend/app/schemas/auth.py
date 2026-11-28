@@ -36,6 +36,8 @@ class Token(StrictModel):
     center_id: str | None = None
     must_change_password: bool = False
     must_accept_terms: bool = False
+    # Opcional solo por el paso intermedio de 2FA; una sesión completa lo trae.
+    current_terms_version: str | None = None
 
 
 class RegistrationOut(StrictModel):
@@ -55,6 +57,7 @@ class AcceptTermsOut(StrictModel):
 
     accepted_terms_version: str
     must_accept_terms: bool
+    current_terms_version: str
 
 
 class TotpPending(StrictModel):
