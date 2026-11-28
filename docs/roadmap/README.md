@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (536 tareas)
-    "Listas" : 513
-    "Pendientes" : 12
+    "Listas" : 514
+    "Pendientes" : 11
     "Canceladas" : 11
 ```
 
@@ -40,9 +40,9 @@ pie title Tareas completadas (536 tareas)
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
-| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 19 | 5 | 1 | 🟡 79% |
+| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 20 | 4 | 1 | 🟡 83% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **513** | **12** | **11** | **🟡 96%** |
+| **Total** | | **514** | **11** | **11** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,17 +52,15 @@ pie title Tareas completadas (536 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (12), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (11), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
-> - **Persona con las cuentas del proyecto (4):**
+> - **Persona con las cuentas del proyecto (3):**
 >   - F17 #8: postular en los directorios con el copy y el anuncio ya listos en
 >     [`docs/seo/`](../seo/entity-registration.md).
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
->   - F29 #25: agregar la cuenta del proyecto como propietaria del proyecto de Firebase. Hoy
->     la única propietaria es la cuenta compartida con otro producto (revisado el 2026-11-28).
 > - **Operación en la consola (2):**
 >   - F29 #19: retirar `api.araguaney.lat`. Desbloqueada el 2026-11-28, cuando la versión
 >     mínima de la app pasó a 1.3.0 y ninguna versión soportada lo usa.
