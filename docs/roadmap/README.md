@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (538 tareas)
-    "Listas" : 520
-    "Pendientes" : 5
+    "Listas" : 521
+    "Pendientes" : 4
     "Canceladas" : 13
 ```
 
@@ -39,10 +39,10 @@ pie title Tareas completadas (538 tareas)
 | 25 | [Captura sin conexión: cola local y sincronización diferida](phase-25-offline-capture.md) | 14 | 0 | 0 | ✅ 100% |
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
-| 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
+| 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 8 | 0 | 0 | ✅ 100% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **520** | **5** | **13** | **🟡 97%** |
+| **Total** | | **521** | **4** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (538 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (5), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (4), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -61,8 +61,6 @@ pie title Tareas completadas (538 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
-> - **Dinero (1):**
->   - F28 #8: volver a medir el mapeo con el modelo; pide la llave y un gasto mínimo.
 > - **Tiempo (1):**
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
@@ -82,8 +80,8 @@ pie title Tareas completadas (538 tareas)
 > - **Fase 23 (IA asistida): las cuatro capacidades están encendidas en producción.** Lo
 >   comprobó una revisión del entorno el 2026-11-28, aunque el código las trae apagadas por
 >   defecto y la regla de la fase es no encender ninguna sin superar su umbral. No consta
->   cuándo se encendieron ni que las cuatro lo hayan superado: el mapeo de texto sí (87% en
->   septiembre). Revisarlo con la medición de la Fase 28 (task 8). Ese mismo día se encontró
+>   cuándo se encendieron ni que las cuatro lo hayan superado: el mapeo de texto sí (93% el
+>   2026-11-28, Fase 28 task 8); las otras tres no tienen medición registrada. Ese mismo día se encontró
 >   la cuenta del proveedor sin créditos, fallando en silencio. Desde entonces esa falla
 >   alerta (Fase 24, task 15). Diseño en
 >   [su spec](../superpowers/specs/2026-07-29-ai-assisted-capture-design.md).
