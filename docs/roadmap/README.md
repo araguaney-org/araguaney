@@ -52,33 +52,53 @@ pie title Tareas completadas (536 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (13):**
-> - **Fase 26 (soporte al cliente nativo) está completa: 0 pendientes.** El bloque de
->   contrato, el de avisos push y las seis tareas que pedía el cliente móvil (report por
->   estado, identidad en refresh, códigos de error con nombre, nombres de centro en
->   transferencias, detalle de intake y cuerpo tipado en `add-box`) quedaron cerrados. El
->   despacho de push está **prendido en producción** (`PUSH_ENABLED=true`) y verificado de
->   punta a punta el 2026-09-03 con un envío real a un dispositivo. Hoy avisa de tres hechos:
->   una revisión de riesgo abierta, un envío entregado y un mensaje privado recibido. Los dos
->   primeros van a la coordinación del centro. El de mensajes solo cubre
->   hilos privados y no repite mientras quien recibe no haya abierto el anterior: los hilos
->   de campaña son difusión y el correo, que no interrumpe, ya los cubre.
-> - Los textos legales de la Fase 20 se publicaron el 2026-11-28, tras la revisión de un abogado
+> **Pendientes (13), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> en este repositorio.
+>
+> - **Persona con las cuentas del proyecto (4):**
+>   - F17 #8: postular en los directorios con el copy y el anuncio ya listos en
+>     [`docs/seo/`](../seo/entity-registration.md).
+>   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
+>     independientes.
+>   - F17 #17: grabar el video demo.
+>   - F29 #25: revisar quién es propietario del proyecto de Firebase y agregar la cuenta del
+>     proyecto.
+> - **Operación en la consola (3):**
+>   - F29 #22: ficha de Google Play al dominio nuevo (sitio, correo y URL del aviso de
+>     privacidad).
+>   - F29 #19: retirar `api.araguaney.lat`. Desbloqueada el 2026-11-28, cuando la versión
+>     mínima de la app pasó a 1.3.0 y ninguna versión soportada lo usa.
+>   - F29 #20: decidir si la zona de `.lat` se muda a la cuenta del proyecto. El dominio se
+>     mantiene renovado y redirigiendo.
+> - **Pago o respuesta de un tercero (3):**
+>   - F04 #9: spend caps y alertas de Vercel, que requieren plan de pago.
+>   - F29 #24: mover el proyecto de Vercel a un equipo; espera la respuesta del programa de
+>     código abierto de Vercel.
+>   - F28 #8: volver a medir el mapeo con el modelo; cuesta dinero y pide la llave.
+> - **Tiempo y mantenimiento mensual (3):**
+>   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
+>     Search Console es alrededor del 2026-12-23.
+>   - F17 #19 y #20: monitoreo mensual de citas en IA y revisión de Bing, con el instrumento
+>     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo.
+>
+> **Contexto de fases cerradas:**
+>
+> - **Fase 20:** los textos legales se publicaron el 2026-11-28, tras la revisión de un abogado
 >   externo, que los aprobó sin cambios ([registro](../legal/phase-20-review-notes.md)). El
 >   borrador fiscal de la Fase 21 quedó sin uso: la declaración de mercancías dejó de ser
->   específica de un país, así que ya no hay orientación tributaria que revisar.
+>   específica de un país.
 > - **Fase 23 (IA asistida) está completa en código, no en producción.** Las cuatro capacidades,
 >   la evaluación, el aviso de privacidad y el panel de gasto ya están, todo apagado por defecto.
 >   Encender cualquier capacidad exige antes completar su conjunto de referencia con capturas
->   reales y superar su umbral: el código está listo, la medición no. Diseño en
+>   reales y superar su umbral. Diseño en
 >   [su spec](../superpowers/specs/2026-07-29-ai-assisted-capture-design.md).
-> - **2 gated por pago (Fase 4):** spend caps + alertas, requieren plan de pago de infra.
-> - **7 ejecutables (Fase 17):** tasks 25 (portugués y región destino) y 28 (inventario para bancos de alimentos) tienen su primera medición de Search Console (2026-11-23) sin señal suficiente y se reevalúan con la de diciembre; tasks 6 (Wikidata) y 8 (directorios) preparadas en
->   [`docs/seo/entity-registration.md`](../seo/entity-registration.md); 17 (video demo, requiere
->   grabar el video). Las de medición (19 monitoreo de citas en IA, 20 analítica de Bing) quedan
->   **preparadas** con el instrumento de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md)
->   (banco de prompts, plantillas y KPIs); correrlas cada mes es mantenimiento. La task 21 (definir
->   KPIs) quedó **cerrada** con ese mismo instrumento.
+> - **Fase 26:** el despacho de push está prendido en producción y verificado de punta a punta
+>   el 2026-09-03. Avisa de una revisión de riesgo abierta, un envío entregado y un mensaje
+>   privado recibido. La tarea 21 (2026-11-28) publica en la API la versión vigente de los
+>   términos, que la app 1.3.0 usa para aceptarlos.
+> - **Fase 17, tasks 25 y 28 (2026-11-28):** sin portugués ni campo de región por ahora, y sin
+>   página para bancos de alimentos; el FAQ aclara el alcance. Las dos decisiones dicen qué
+>   señal las reabriría.
 
 > Envs opcionales (Sentry, Slack, Google Safe Browsing, Encryption Key) se pueden agregar en cualquier momento sin cambios de código.
 
