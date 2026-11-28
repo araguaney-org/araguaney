@@ -28,6 +28,7 @@ def test_the_token_model_covers_every_key_the_session_carries():
         "center_id",
         "must_change_password",
         "must_accept_terms",
+        "current_terms_version",
     }
 
     assert session_keys <= set(Token.model_fields), (

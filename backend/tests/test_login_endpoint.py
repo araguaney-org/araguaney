@@ -128,6 +128,7 @@ def test_a_successful_login_returns_every_field_of_the_session(client):
         "center_id",
         "must_change_password",
         "must_accept_terms",
+        "current_terms_version",
     }
     assert body["access_token"]
     assert body["refresh_token"]

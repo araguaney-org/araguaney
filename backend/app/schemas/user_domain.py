@@ -33,6 +33,9 @@ class UserOut(StrictORMModel):
     is_active: bool
     totp_enabled: bool
     must_accept_terms: bool
+    # La versión que `POST /v1/auth/me/accept-terms` espera. Un cliente que la
+    # escribiera a mano quedaría roto en la siguiente actualización legal.
+    current_terms_version: str
 
 
 class UserUpdate(StrictModel):

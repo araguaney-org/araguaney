@@ -92,6 +92,7 @@ class AuthService(BaseService):
             "center_id": str(user.center_id) if user.center_id else None,
             "must_change_password": bool(user.must_change_password),
             "must_accept_terms": user.must_accept_terms,
+            "current_terms_version": user.current_terms_version,
         }
 
     def _is_benign_reuse(self, repo: RefreshTokenRepository, row: RefreshToken) -> bool:
@@ -345,7 +346,11 @@ class AuthService(BaseService):
         user.accepted_terms_at = datetime.now(timezone.utc)
         user.accepted_terms_version = version
         self.db.commit()
-        return {"accepted_terms_version": version, "must_accept_terms": False}
+        return {
+            "accepted_terms_version": version,
+            "must_accept_terms": False,
+            "current_terms_version": CURRENT_TERMS_VERSION,
+        }
 
     def reset_password(self, token: str, new_password: str, background_tasks: BackgroundTasks) -> dict:
         if len(new_password) < 8:
