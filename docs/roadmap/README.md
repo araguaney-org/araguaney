@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (537 tareas)
-    "Listas" : 518
-    "Pendientes" : 8
+    "Listas" : 519
+    "Pendientes" : 7
     "Canceladas" : 11
 ```
 
@@ -40,9 +40,9 @@ pie title Tareas completadas (537 tareas)
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
-| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 21 | 3 | 1 | 🟡 88% |
+| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 2 | 1 | 🟡 92% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **518** | **8** | **11** | **🟡 96%** |
+| **Total** | | **519** | **7** | **11** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (537 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (8), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (7), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -61,9 +61,6 @@ pie title Tareas completadas (537 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
-> - **Operación en la consola (1):**
->   - F29 #20: decidir si la zona de `.lat` se muda a la cuenta del proyecto. El dominio se
->     mantiene renovado y redirigiendo.
 > - **Pago o respuesta de un tercero (3):**
 >   - F04 #9: spend caps y alertas de Vercel, que requieren plan de pago.
 >   - F29 #24: mover el proyecto de Vercel a un equipo; espera la respuesta del programa de
