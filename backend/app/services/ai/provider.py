@@ -80,7 +80,18 @@ class OpenAICompatibleProvider:
                 response_format={"type": "json_object"},
             )
         except Exception as exc:
-            logger.warning("El proveedor de IA falló: %s", exc)
+            from app.services.ai.provider_alerts import (
+                classify_account_failure,
+                report_account_failure,
+            )
+
+            kind = classify_account_failure(exc)
+            if kind is None:
+                # Pasajera: un límite de tasa o un 500 del proveedor. Sola no
+                # amerita despertar a nadie; la captura sigue sin IA.
+                logger.warning("El proveedor de IA falló: %s", exc)
+            else:
+                report_account_failure(kind, exc)
             raise AIUnavailable(str(exc)) from exc
 
         contenido = respuesta.choices[0].message.content or "{}"

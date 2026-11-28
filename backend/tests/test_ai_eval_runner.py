@@ -76,6 +76,19 @@ def test_seeding_loads_the_real_global_catalog(db):
     assert "Cobija de lana" in ids_by_name          # iom_nonfood.NONFOOD
 
 
+def test_seeding_includes_the_seeded_aliases(db):
+    """Production has the Phase 28 aliases (migration 047). An eval catalog
+    without them measured something that no longer exists: "frazadas" failed
+    here while production found it."""
+    from app.models.product_alias import ProductAlias
+
+    ids_by_name = _seed_catalog(db)
+    rows = {a.normalized: a.product_type_id for a in db.query(ProductAlias).all()}
+
+    assert rows.get("frazadas") == ids_by_name["Cobija de lana"]
+    assert rows.get("acetaminofen") == ids_by_name["Paracetamol 500mg tableta"]
+
+
 def test_unmatched_slugs_are_skipped_not_guessed(db):
     """A slug with no real product behind it is reported, never faked into a
     match — a false pass would say a capability is ready when it isn't."""
