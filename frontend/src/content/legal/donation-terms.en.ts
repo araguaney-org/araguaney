@@ -1,16 +1,17 @@
-import type { LegalDoc } from "../types"
+import type { LegalDoc } from "./types"
 
-// DRAFT. Not linked or published until a lawyer reviews it (Fase 20, task 7).
-// No route may import it: src/lib/__tests__/legal-drafts.test.ts enforces
-// that. Structure mirrors donation-terms.es.ts section by section.
+// In-Kind Donation Terms (Fase 20, task 1). Mirrors donation-terms.es.ts section
+// by section. Reviewed by an outside lawyer practicing in Mexico on 2026-11-28.
+// Its version is CURRENT_DONATION_TERMS_VERSION in backend/app/legal.py: bump
+// them together.
 
 export const donationTermsEn: LegalDoc = {
   title: "In-Kind Donation Terms",
   version: "1.1",
   updatedISO: "2026-11-28",
-  updatedLabel: "Draft of November 28, 2026, pending legal review",
+  updatedLabel: "November 28, 2026",
   versionLabel: "Version",
-  updatedPrefix: "Status:",
+  updatedPrefix: "Last updated:",
   intro:
     "These terms apply to every in-kind donation recorded in Araguaney, whether the donor registers it online or a collection center records it on receipt. The donor accepts them when recording the donation. The donation is made to the collection center that receives it; Araguaney is the software the center uses to record it and is not a party to the donation.",
   sections: [

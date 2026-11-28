@@ -1,21 +1,19 @@
-import type { LegalDoc } from "../types"
+import type { LegalDoc } from "./types"
 
-// BORRADOR. No se enlaza ni se publica hasta que lo revise un abogado
-// (Fase 20, task 7).
-//
 // Política de Aceptación de Donaciones (Fase 20, task 6). Documento público y
 // corto: dice a quien dona qué se le pide y por qué, con controles
 // proporcionales al riesgo (FATF R.8). Describe el mecanismo del umbral de
 // volumen, nunca su valor: el valor vive en el entorno y publicarlo sería
-// publicar cómo rodearlo.
+// publicar cómo rodearlo. Revisada por un abogado externo con práctica en
+// México el 2026-11-28 (Fase 20, task 7).
 
 export const acceptancePolicyEs: LegalDoc = {
   title: "Política de Aceptación de Donaciones",
   version: "1.0",
   updatedISO: "2026-11-28",
-  updatedLabel: "Borrador del 28 de noviembre de 2026, pendiente de revisión legal",
+  updatedLabel: "28 de noviembre de 2026",
   versionLabel: "Versión",
-  updatedPrefix: "Estado:",
+  updatedPrefix: "Última actualización:",
   intro:
     "Los centros de acopio que usan Araguaney reciben donaciones en especie de personas y de empresas. Esta política explica qué se pide a quien dona en cada caso. La regla general es que donar no cueste trabajo: los requisitos crecen solo donde crece el riesgo.",
   sections: [

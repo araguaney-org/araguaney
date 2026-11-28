@@ -63,6 +63,8 @@ export const ROUTE_SLUGS: Record<string, Record<Locale, string>> = {
   "novedades": { es: "novedades", en: "whats-new" },
   "aviso-de-privacidad": { es: "aviso-de-privacidad", en: "privacy" },
   "terminos": { es: "terminos", en: "terms" },
+  "terminos-de-donacion": { es: "terminos-de-donacion", en: "donation-terms" },
+  "politica-de-aceptacion": { es: "politica-de-aceptacion", en: "donation-acceptance-policy" },
   "contacto": { es: "contacto", en: "contact" },
   "guias": { es: "guias", en: "guides" },
   "guias/como-organizar-un-centro-de-acopio": {

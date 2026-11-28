@@ -1,22 +1,19 @@
-import type { LegalDoc } from "../types"
+import type { LegalDoc } from "./types"
 
-// BORRADOR. No se enlaza ni se publica hasta que lo revise un abogado
-// (Fase 20, task 7). Ninguna ruta debe importarlo: lo vigila
-// src/lib/__tests__/legal-drafts.test.ts.
-//
-// Términos de Donación en Especie (Fase 20, task 1). Desarrolla el control que
-// quien dona ya acepta en la etiqueta de /donar y en ventanilla (versión 1.0):
+// Términos de Donación en Especie (Fase 20, task 1). Desarrollan el control que
+// quien dona acepta en la casilla de /donar y en la captura en ventanilla:
 // donación irrevocable, sin contraprestación y sin derecho a designar quién
-// recibe en destino. Las notas para quien revise viven en
-// docs/legal/phase-20-review-notes.md.
+// recibe en destino. Revisados por un abogado externo con práctica en México
+// el 2026-11-28 (Fase 20, task 7). La versión de este documento es
+// CURRENT_DONATION_TERMS_VERSION en backend/app/legal.py: se suben juntas.
 
 export const donationTermsEs: LegalDoc = {
   title: "Términos de Donación en Especie",
   version: "1.1",
   updatedISO: "2026-11-28",
-  updatedLabel: "Borrador del 28 de noviembre de 2026, pendiente de revisión legal",
+  updatedLabel: "28 de noviembre de 2026",
   versionLabel: "Versión",
-  updatedPrefix: "Estado:",
+  updatedPrefix: "Última actualización:",
   intro:
     "Estos términos aplican a toda donación en especie que se registra en Araguaney, ya sea que la persona donante la registre en línea o que un centro de acopio la capture al recibirla. Quien dona los acepta al registrar su donación. La donación se hace al centro de acopio que la recibe; Araguaney es la herramienta de software que el centro usa para registrarla y no es parte de la donación.",
   sections: [

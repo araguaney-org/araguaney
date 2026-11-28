@@ -19,7 +19,8 @@ import { mappingChoicesFrom } from "@/lib/mapping-choices"
 import { CatalogSuggestions } from "@/components/CatalogSuggestions"
 import { DonorForm } from "@/components/DonorForm"
 import { useOnlineStatus } from "@/components/ConnectivityBanner"
-import { useDict } from "@/context/DictionaryContext"
+import { useDict, useLocale } from "@/context/DictionaryContext"
+import DonationTermsLinks from "@/components/legal/DonationTermsLinks"
 import { useOfflineQueue } from "@/context/OfflineQueueContext"
 import { queueCapture } from "@/lib/offline/capture"
 import { searchLocalCatalog, lookupLocalGtin } from "@/lib/offline/catalog-cache"
@@ -482,6 +483,7 @@ export default function NewIntakePage() {
   const router = useRouter()
   const online = useOnlineStatus()
   const dict = useDict()
+  const locale = useLocale()
   const t = dict.dashboard.intake_new
   const tc = dict.dashboard.common
 
@@ -816,7 +818,8 @@ export default function NewIntakePage() {
                 />
                 <span>
                   {t.donor_terms}
-                  {donor.donor_type === "moral" && <span className="text-[var(--dRejT)]"> *</span>}
+                  {donor.donor_type === "moral" && <span className="text-[var(--dRejT)]"> *</span>}{" "}
+                  <DonationTermsLinks locale={locale} />
                 </span>
               </label>
             </>

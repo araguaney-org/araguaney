@@ -82,9 +82,9 @@ Lo que sí es cierto y sí se puede evidenciar:
   UNSPSC, GS1.
 - **Incorpora controles antidesvío** de la donación en especie (fase 20), lo que
   refuerza el perfil de interés público y, de paso, explica por qué podría ser blanco.
-- **Documentación legal en preparación**: términos de donación en especie, política
-  de aceptación y exención de plataforma, en `docs/legal/drafts/`, pendientes de
-  revisión profesional.
+- **Documentación legal revisada y publicada**: términos de donación en especie,
+  política de aceptación y exención de plataforma, aprobados por un abogado externo
+  con práctica en México y publicados en el sitio el 2026-11-28.
 - **Nominación ante la Digital Public Goods Alliance**, la iniciativa cofundada por
   UNICEF y el gobierno de Noruega. Es la evidencia sustituta más fuerte que hay hoy,
   porque es un tercero el que evalúa —contra los nueve indicadores del DPG Standard:

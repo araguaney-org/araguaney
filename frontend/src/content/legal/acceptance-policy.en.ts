@@ -1,16 +1,16 @@
-import type { LegalDoc } from "../types"
+import type { LegalDoc } from "./types"
 
-// DRAFT. Not linked or published until a lawyer reviews it (Fase 20, task 7).
-// Mirrors acceptance-policy.es.ts. Describes the volume threshold mechanism,
-// never its value.
+// Donation Acceptance Policy (Fase 20, task 6). Mirrors acceptance-policy.es.ts.
+// Describes the volume threshold mechanism, never its value. Reviewed by an
+// outside lawyer practicing in Mexico on 2026-11-28.
 
 export const acceptancePolicyEn: LegalDoc = {
   title: "Donation Acceptance Policy",
   version: "1.0",
   updatedISO: "2026-11-28",
-  updatedLabel: "Draft of November 28, 2026, pending legal review",
+  updatedLabel: "November 28, 2026",
   versionLabel: "Version",
-  updatedPrefix: "Status:",
+  updatedPrefix: "Last updated:",
   intro:
     "Collection centers using Araguaney receive in-kind donations from individuals and from companies. This policy explains what is asked of donors in each case. The general rule is that donating should take no effort: requirements grow only where risk grows.",
   sections: [

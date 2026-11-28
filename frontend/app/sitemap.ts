@@ -175,6 +175,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.2,
       alternates: { languages: langAlternates("terminos") },
     },
+    {
+      url: absoluteUrl(localizedPath("terminos-de-donacion", "es")),
+      changeFrequency: "yearly",
+      priority: 0.2,
+      alternates: { languages: langAlternates("terminos-de-donacion") },
+    },
+    {
+      url: absoluteUrl(localizedPath("politica-de-aceptacion", "es")),
+      changeFrequency: "yearly",
+      priority: 0.2,
+      alternates: { languages: langAlternates("politica-de-aceptacion") },
+    },
     ...campaigns.map((c) => ({
       url: `${SITE_URL}/eventos/${c.slug}`,
       changeFrequency: "daily" as const,

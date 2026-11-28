@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (535 tareas)
-    "Listas" : 505
-    "Pendientes" : 19
+    "Listas" : 509
+    "Pendientes" : 15
     "Canceladas" : 11
 ```
 
@@ -31,7 +31,7 @@ pie title Tareas completadas (535 tareas)
 | 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 24 | 5 | 0 | 🟡 83% |
 | 18 | [Pre-registro de donaciones por el donante](phase-18-donor-preregistration.md) | 23 | 0 | 0 | ✅ 100% |
 | 19 | [Identidad estructurada del donante en el intake](phase-19-structured-donor-identity.md) | 9 | 0 | 0 | ✅ 100% |
-| 20 | [Prevención de riesgos: responsabilidad y anti-lavado en especie](phase-20-risk-prevention.md) | 6 | 4 | 0 | 🟡 60% |
+| 20 | [Prevención de riesgos: responsabilidad y anti-lavado en especie](phase-20-risk-prevention.md) | 10 | 0 | 0 | ✅ 100% |
 | 21 | [Logística: pesaje, declaración de mercancías y perfiles de paletizado](phase-21-logistics-weighing.md) | 12 | 0 | 0 | ✅ 100% |
 | 22 | [Trazabilidad extendida: avión y destino](phase-22-extended-traceability.md) | 14 | 0 | 0 | ✅ 100% |
 | 23 | [IA asistida: captura, catálogo y necesidades](phase-23-ai-assisted-capture.md) | 11 | 0 | 0 | ✅ 100% |
@@ -42,7 +42,7 @@ pie title Tareas completadas (535 tareas)
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 16 | 8 | 1 | 🟡 67% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **505** | **19** | **11** | **🟡 94%** |
+| **Total** | | **509** | **15** | **11** | **🟡 95%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (535 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (11):**
+> **Pendientes (15):**
 > - **Fase 26 (soporte al cliente nativo) está completa: 0 pendientes.** El bloque de
 >   contrato, el de avisos push y las seis tareas que pedía el cliente móvil (report por
 >   estado, identidad en refresh, códigos de error con nombre, nombres de centro en
@@ -63,15 +63,10 @@ pie title Tareas completadas (535 tareas)
 >   primeros van a la coordinación del centro. El de mensajes solo cubre
 >   hilos privados y no repite mientras quien recibe no haya abierto el anterior: los hilos
 >   de campaña son difusión y el correo, que no interrumpe, ya los cubre.
-> - Los borradores legales de la Fase 20 están escritos y esperando revisión de abogado:
->   [`docs/legal/drafts/`](../legal/drafts/README.md). Sus tareas siguen abiertas hasta que esa
->   revisión ocurra. El borrador fiscal de la Fase 21 quedó sin uso: la declaración de mercancías
->   dejó de ser específica de un país, así que ya no hay orientación tributaria que revisar.
-> - **4 de la Fase 20 (prevención de riesgos):** los controles de producto están puestos (aceptación
->   registrada, umbral con escalamiento, leyenda de aduana, guía de banderas rojas y controles
->   estructurales documentados). Lo que queda son los tres textos legales (tasks 1, 2 y 6), que la
->   task 7 —revisión de abogado— gatea antes de publicar; los borradores ya están escritos en
->   [`docs/legal/drafts/`](../legal/drafts/README.md).
+> - Los textos legales de la Fase 20 se publicaron el 2026-11-28, tras la revisión de un abogado
+>   externo, que los aprobó sin cambios ([registro](../legal/phase-20-review-notes.md)). El
+>   borrador fiscal de la Fase 21 quedó sin uso: la declaración de mercancías dejó de ser
+>   específica de un país, así que ya no hay orientación tributaria que revisar.
 > - **Fase 23 (IA asistida) está completa en código, no en producción.** Las cuatro capacidades,
 >   la evaluación, el aviso de privacidad y el panel de gasto ya están, todo apagado por defecto.
 >   Encender cualquier capacidad exige antes completar su conjunto de referencia con capturas

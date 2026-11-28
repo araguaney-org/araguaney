@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Turnstile from "react-turnstile"
 
 import { resendDonationConfirmation, submitDonation } from "@/lib/donation-actions"
+import DonationTermsLinks from "@/components/legal/DonationTermsLinks"
 
 export interface DonationFormLabels {
   firstName: string
@@ -319,10 +320,9 @@ export default function DonationForm({
           onChange={(e) => setTerms(e.target.checked)}
           className="mt-0.5 h-4 w-4 shrink-0"
         />
-        {/* Sin enlace al documento completo todavía: los Términos de Donación
-            no se publican hasta que un abogado los revise (Fase 20, task 7).
-            Mientras tanto, lo que se acepta es exactamente lo que dice aquí. */}
-        <span>{t.termsLabel}</span>
+        <span>
+          {t.termsLabel} <DonationTermsLinks locale={locale} />
+        </span>
       </label>
 
       {sitekey && (

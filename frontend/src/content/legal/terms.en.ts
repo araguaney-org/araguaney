@@ -6,9 +6,9 @@ import { contactEmail } from "@/lib/seo"
 
 export const termsEn: LegalDoc = {
   title: "Terms and Conditions",
-  version: "1.2",
-  updatedISO: "2026-07-30",
-  updatedLabel: "July 30, 2026",
+  version: "1.3",
+  updatedISO: "2026-11-28",
+  updatedLabel: "November 28, 2026",
   versionLabel: "Version",
   updatedPrefix: "Last updated:",
   intro:
@@ -23,6 +23,29 @@ export const termsEn: LegalDoc = {
             "Araguaney is a coordination and inventory-management tool. It does NOT transport, deliver or distribute aid, and does NOT guarantee that donations reach any particular destination or beneficiary. Logistics, transport and customs procedures are the sole responsibility of the centers and organizations operating the aid.",
         },
         "The service is provided on a non-profit basis, with the goal of standardizing and coordinating humanitarian aid between collection centers and their shipment destinations.",
+      ],
+    },
+    {
+      heading: "Araguaney is not a party to donations",
+      blocks: [
+        "Araguaney is a software provider. It is not a party to any donation recorded on the platform and is not the owner, custodian, carrier, consignee or intermediary of the donated goods.",
+        "Donations are made to collection centers. The relationship with the donor, the custody of the goods and their dispatch belong to the center that receives them.",
+      ],
+    },
+    {
+      heading: "Collection centers operate independently",
+      blocks: [
+        "Each collection center using the platform is an independent operator. It decides which donations to accept or refuse, holds, packs and ships them, and is responsible for doing so under the law that applies to it, including customs and tax law.",
+        "The center's identification details shown on manifests and declarations are entered by the platform's administration exactly as the center provides them. Araguaney prints them without validating them and gives no advice on the tax or customs regime of any country.",
+      ],
+    },
+    {
+      heading: "Traceability is not an endorsement",
+      blocks: [
+        {
+          emphasis:
+            "Araguaney does not guarantee the lawfulness, quality or origin of goods recorded by third parties. The traceability, automatic checks and audit trail the platform offers are tools for centers, not a certification of what a box, pallet or shipment contains.",
+        },
       ],
     },
     {
