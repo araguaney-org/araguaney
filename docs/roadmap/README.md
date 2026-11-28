@@ -5,8 +5,8 @@
 ```mermaid
 pie title Tareas completadas (537 tareas)
     "Listas" : 519
-    "Pendientes" : 7
-    "Canceladas" : 11
+    "Pendientes" : 5
+    "Canceladas" : 13
 ```
 
 | Fase | Nombre | Listas | Pendientes | Canceladas | Progreso |
@@ -15,7 +15,7 @@ pie title Tareas completadas (537 tareas)
 | 1 | [Catálogo e intake con validaciones](phase-01-catalog-intake.md) | 8 | 0 | 0 | ✅ 100% |
 | 2 | [Caja homogénea, QR y etiqueta](phase-02-box-qr-label.md) | 6 | 0 | 0 | ✅ 100% |
 | 3 | [Tarima, envío y manifiesto](phase-03-pallet-shipment-manifest.md) | 9 | 0 | 0 | ✅ 100% |
-| 4 | [Panel agregado nacional + endurecimiento + OTP + scanning móvil](phase-04-national-dashboard-hardening.md) | 24 | 1 | 0 | ✅ 96% |
+| 4 | [Panel agregado nacional + endurecimiento + OTP + scanning móvil](phase-04-national-dashboard-hardening.md) | 24 | 0 | 1 | ✅ 100% |
 | 5 | [Studio — panel de administración + solicitudes](phase-05-studio.md) | 39 | 0 | 0 | ✅ 100% |
 | 6 | [Catálogos de referencia + lookups en tiempo real](phase-06-catalog-integrations.md) | 37 | 0 | 0 | ✅ 100% |
 | 7 | [Transferencias entre centros](phase-07-transfers.md) | 21 | 0 | 0 | ✅ 100% |
@@ -40,9 +40,9 @@ pie title Tareas completadas (537 tareas)
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
-| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 2 | 1 | 🟡 92% |
+| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **519** | **7** | **11** | **🟡 97%** |
+| **Total** | | **519** | **5** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (537 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (7), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (5), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -61,17 +61,17 @@ pie title Tareas completadas (537 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
-> - **Pago o respuesta de un tercero (3):**
->   - F04 #9: spend caps y alertas de Vercel, que requieren plan de pago.
->   - F29 #24: mover el proyecto de Vercel a un equipo; espera la respuesta del programa de
->     código abierto de Vercel.
->   - F28 #8: volver a medir el mapeo con el modelo; cuesta dinero y pide la llave.
+> - **Dinero (1):**
+>   - F28 #8: volver a medir el mapeo con el modelo; pide la llave y un gasto mínimo.
 > - **Tiempo (1):**
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
 >
 > Las revisiones mensuales de citas en IA y de Bing (F17 #19 y #20) se cerraron el
 > 2026-11-28 como rutina: viven en [`docs/seo-maintenance.md`](../seo-maintenance.md).
+>
+> Las dos tareas de plan de pago de Vercel (F04 #9, F29 #24) se cancelaron el 2026-11-28:
+> el proyecto se queda en el plan gratuito.
 >
 > **Contexto de fases cerradas:**
 >

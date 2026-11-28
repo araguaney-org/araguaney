@@ -30,7 +30,7 @@
 | 6 | Cloudflare-only mode activado | `CLOUDFLARE_ONLY=true`; bloqueo directo a Railway URL — middleware ya en `main.py`, solo falta variable de entorno + DNS apuntando a Cloudflare | 🟡 | ✅ Done |
 | 7 | WAF + rate limiting afinados | Reglas Cloudflare para rutas críticas (`/v1/auth/*`, `/v1/intakes`, endpoints de PDF); activar Bot Fight Mode | 🟡 | ✅ Done |
 | 8 | Turnstile en formularios públicos | Token Turnstile en ficha pública QR + validación backend en `POST /v1/intakes`; `TURNSTILE_SECRET_KEY` en env | 🟢 | ✅ Done |
-| 9 | Spend caps Vercel + alertas | Configurar spend cap en Vercel dashboard; activar alertas de uso de banda | 🟢 | ⬜ Pendiente (plan de pago) |
+| 9 | Spend caps Vercel + alertas | Configurar spend cap en Vercel dashboard; activar alertas de uso de banda. **Cancelada el 2026-11-28:** el proyecto se queda en el plan gratuito de Vercel, que no ofrece límites de gasto, y en ese plan no hay gasto que limitar. Se reabre solo si algún día se pasa a un plan de pago. | 🟢 | 🚫 Cancelada |
 | 18 | Configurar Sentry en producción | Agregar `SENTRY_DSN` en Railway env vars — SDK ya inicializado en `main.py`; verificar que llegan errores 500 al dashboard de Sentry | 🟢 | ✅ Done |
 | 19 | Configurar Resend en producción | Agregar `RESEND_API_KEY` + dominio verificado en Resend; SDK ya instalado; configurar `FROM_EMAIL` en env Railway y Vercel | 🟢 | ✅ Done |
 | 20 | PgBouncer tuning (Railway) | Railway Postgres incluye PgBouncer en modo transaction; ajustar `pool_size=5`, `max_overflow=10`, `pool_pre_ping=True` en `database.py`; deshabilitar `AUTOCOMMIT` — previene agotamiento de conexiones bajo carga | 🟡 | ✅ Done |
