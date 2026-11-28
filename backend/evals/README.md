@@ -124,9 +124,24 @@ así que hoy la regla describe el orden deseado y no lo que pasó.
 
 | Fecha | Capacidad | Modelo | Casos | top-1 | top-3 | Costo |
 |---|---|---|---|---:|---:|---:|
+| 2026-11-28 | mapeo de texto | `gpt-4o-mini` | 30 | 93% | 93% | $0.0005 |
 | 2026-09-04 | mapeo de texto | `gpt-4o-mini` | 30 | 87% | 87% | $0.0018 |
 
-Supera ambos umbrales (60% / 85%). La corrida anterior del mismo día, antes de
+**2026-11-28.** Supera ambos umbrales y sube seis puntos. Es la primera corrida con los
+alias de la Fase 28 cargados: hasta ese día `_seed_catalog` sembraba el catálogo
+sin ellos, así que medía un catálogo que producción ya no tenía. Corregido eso,
+"frazadas" y "acetaminofén 500 mg tabletas" pasan. Quedan dos fallos:
+
+- `advil 400`: a propósito. Una marca no dice la concentración y el catálogo
+  distingue 400 mg de 800 mg (ver la Fase 28).
+- `cobijas matrimoniales nuevas`: la lista de candidatos sale vacía aunque
+  "Cobija de lana" existe. La recuperación no empareja el plural "cobijas"
+  con "cobija". Es un hueco de la búsqueda, no del modelo.
+
+Corrida desde el contenedor de producción, con el modelo y la llave que usa
+producción y una base SQLite efímera.
+
+**2026-09-04.** Supera ambos umbrales (60% / 85%). La corrida anterior del mismo día, antes de
 corregir la recuperación de candidatos, daba 57% / 57%: el modelo acertaba
 siempre que veía el producto correcto, y casi todos los fallos eran listas
 cortas vacías. El detalle de qué se corrigió y qué sigue fallando —sinónimos
