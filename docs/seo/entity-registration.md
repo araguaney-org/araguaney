@@ -202,7 +202,7 @@ listados con su función en https://www.araguaney.org/nosotros
 |---|---|---|
 | **ReliefWeb** (OCHA) | alto | Publica anuncios y recursos del sector. Requiere ser fuente registrada; empezar por un anuncio del lanzamiento open source |
 | **Humanitarian Data Exchange (HDX)** | medio | Más orientado a datasets que a software; encaja si algún día se publica el panel agregado como dataset abierto |
-| **NetHope Solutions Center** | alto | Catálogo de soluciones tecnológicas para ONGs |
+| **NetHope Solutions Center** | — | Ya no existe: desde 2026 redirige a nethope.org (comprobado el 2026-11-28) |
 | **OpenSourceAlternative.to / AlternativeTo** | medio | Encaja con la página comparativa vs Excel (task 10, ya publicada) |
 | **Product Hunt** | bajo-medio | Tráfico y un backlink, pero audiencia poco alineada. Solo si hay demo grabada (task 17) |
 | **Awesome Humanitarian / listas GitHub** | bajo | PRs a listas `awesome-*` del sector. Esfuerzo mínimo |
@@ -351,6 +351,17 @@ independiente**.
 > **Avisado a la DPG Alliance el 2026-07-30** (`hello@digitalpublicgoods.net`),
 > con la corrección de los indicadores 6, 7 y 9 y la pregunta de si actualizamos
 > nosotros la solicitud en el portal o la enmiendan ellos. Sin respuesta todavía.
+>
+> **Actualización 2026-11-28.** La solicitud (`GID0093985`) sigue *Under review* y el
+> portal ya no deja editarla. Revisada en modo lectura, todavía tenía:
+> - todo en `.lat`, incluidas las evidencias del indicador 6 en `api.araguaney.lat`, el
+>   dominio de la API que se retiró ese mismo día (Fase 29, task 19);
+> - la organización de GitHub con su nombre anterior;
+> - la afirmación sobre datos de donantes, en la descripción corta y en el indicador 7.
+>
+> Se les escribió de nuevo con los enlaces nuevos (`api.araguaney.org/docs` y
+> `/openapi.json` en primer lugar), la corrección de privacidad y los documentos legales
+> publicados el 2026-11-28, y se pidió que actualicen la solicitud o digan cómo hacerlo.
 La revisión es manual y el objetivo declarado por la DPG Alliance es de 30 días,
 variable según el volumen de solicitudes. Si piden aclaraciones, llegan por el
 portal.
@@ -371,7 +382,15 @@ portal.
     desde marzo.
   - Sugerencia a [`EticaAI/awesome-humanitarian-foss`](https://github.com/EticaAI/awesome-humanitarian-foss/issues/8),
     que pide las altas por issue.
-  - Quedan los que piden una cuenta propia: NetHope, AlternativeTo, Product
-    Hunt y ReliefWeb (este último, además, registro como fuente).
+  - **ReliefWeb:** comunicado de prensa enviado el 2026-11-28 por correo a la
+    dirección de envíos de ReliefWeb, en inglés y español, a partir de
+    [`launch-announcement.md`](launch-announcement.md), con la pregunta de si hace
+    falta registrar la organización como fuente. La revisión es editorial: puede
+    rechazarlo si lo lee como promoción de un producto.
+  - **NetHope: descartado.** El *Solutions Center* ya no existe:
+    `solutionscenter.nethope.org` redirige a la portada de NetHope (comprobado el
+    2026-11-28) y el sitio no ofrece directorio ni vía para proponer herramientas.
+  - **Product Hunt:** pospuesto hasta que haya video demo (Fase 17, task 17).
+  - **AlternativeTo:** pendiente; pide crear una cuenta gratuita.
 - [ ] Crear el ítem de Wikidata (después de la primera referencia independiente)
 - [ ] Agregar el QID a `BRAND_SAME_AS`
