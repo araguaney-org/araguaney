@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (536 tareas)
-    "Listas" : 512
-    "Pendientes" : 13
+    "Listas" : 513
+    "Pendientes" : 12
     "Canceladas" : 11
 ```
 
@@ -40,9 +40,9 @@ pie title Tareas completadas (536 tareas)
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
-| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 18 | 6 | 1 | 🟡 75% |
+| 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 19 | 5 | 1 | 🟡 79% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **512** | **13** | **11** | **🟡 96%** |
+| **Total** | | **513** | **12** | **11** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (536 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (13), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (12), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (4):**
@@ -61,11 +61,9 @@ pie title Tareas completadas (536 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
->   - F29 #25: revisar quién es propietario del proyecto de Firebase y agregar la cuenta del
->     proyecto.
-> - **Operación en la consola (3):**
->   - F29 #22: ficha de Google Play al dominio nuevo (sitio, correo y URL del aviso de
->     privacidad).
+>   - F29 #25: agregar la cuenta del proyecto como propietaria del proyecto de Firebase. Hoy
+>     la única propietaria es la cuenta compartida con otro producto (revisado el 2026-11-28).
+> - **Operación en la consola (2):**
 >   - F29 #19: retirar `api.araguaney.lat`. Desbloqueada el 2026-11-28, cuando la versión
 >     mínima de la app pasó a 1.3.0 y ninguna versión soportada lo usa.
 >   - F29 #20: decidir si la zona de `.lat` se muda a la cuenta del proyecto. El dominio se
@@ -79,7 +77,8 @@ pie title Tareas completadas (536 tareas)
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
 >   - F17 #19 y #20: monitoreo mensual de citas en IA y revisión de Bing, con el instrumento
->     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo.
+>     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo. Entrar a Bing
+>     Webmaster con la cuenta del proyecto pide un código de verificación de Google.
 >
 > **Contexto de fases cerradas:**
 >
