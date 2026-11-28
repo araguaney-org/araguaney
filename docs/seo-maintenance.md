@@ -133,7 +133,7 @@ Estos ya están hechos; anótalos por si migras de entorno o alguien pregunta:
 
 ---
 
-## Proceso mensual de medición (Fase 17, tasks 19–21)
+## Proceso mensual de medición (Fase 17, tasks 19–21, cerradas como rutina)
 
 El instrumento concreto —banco fijo de prompts, plantillas de registro y definiciones de KPI—
 vive en [`seo/aeo-monitoring.md`](seo/aeo-monitoring.md). La rutina mensual (~30 min) es:
@@ -147,6 +147,22 @@ vive en [`seo/aeo-monitoring.md`](seo/aeo-monitoring.md). La rutina mensual (~30
    y leer la tendencia, no el mes suelto.
 
 El primer mes es la línea base. Apenda el bloque del mes al *Results log* del propio instrumento.
+
+Las tasks 19 y 20 se cerraron en el roadmap el 2026-11-28, con el instrumento listo y la
+primera medición hecha. Desde entonces son esta rutina, no tareas pendientes. Lo que enseñó
+la primera corrida:
+
+- **Sesión limpia en ChatGPT y Gemini.** Correr el banco con una cuenta personal deja las
+  conversaciones en su historial y personaliza las respuestas. Usar chat temporal o un perfil de
+  navegador limpio. Google AI Overviews y Perplexity se pueden correr sin sesión.
+- **Copilot sale de Bing.** El informe *AI Performance* de Bing Webmaster Tools cuenta las citas
+  en Copilot por página; no hace falta correr el banco ahí.
+- **Bing Webmaster entra con Google**, con la cuenta del proyecto. Google puede pedir un código de
+  verificación, y eso lo hace una persona.
+- **Revisar que las páginas `/en` estén indexadas.** Usar la inspección de URL de Search Console.
+  Si Google no conoce una página, ninguna pregunta en inglés la va a citar. Pasó hasta el 2026-11-28,
+  cuando el sitemap empezó a listar cada idioma (Fase 17, task 30). La cuota de solicitudes de
+  indexación es de unas cinco al día.
 
 ---
 
