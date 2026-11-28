@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (537 tareas)
-    "Listas" : 515
-    "Pendientes" : 11
+    "Listas" : 517
+    "Pendientes" : 9
     "Canceladas" : 11
 ```
 
@@ -28,7 +28,7 @@ pie title Tareas completadas (537 tareas)
 | 14 | [Auto-registro de centros con aprobación](phase-14-center-self-registration.md) | 17 | 0 | 0 | ✅ 100% |
 | 15 | [Deliverability de emails + aviso de solicitudes](phase-15-email-deliverability.md) | 15 | 0 | 0 | ✅ 100% |
 | 16 | [Rediseño de plantillas de email con marca](phase-16-email-brand-redesign.md) | 10 | 0 | 0 | ✅ 100% |
-| 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 25 | 5 | 0 | 🟡 83% |
+| 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 27 | 3 | 0 | 🟡 90% |
 | 18 | [Pre-registro de donaciones por el donante](phase-18-donor-preregistration.md) | 23 | 0 | 0 | ✅ 100% |
 | 19 | [Identidad estructurada del donante en el intake](phase-19-structured-donor-identity.md) | 9 | 0 | 0 | ✅ 100% |
 | 20 | [Prevención de riesgos: responsabilidad y anti-lavado en especie](phase-20-risk-prevention.md) | 10 | 0 | 0 | ✅ 100% |
@@ -42,7 +42,7 @@ pie title Tareas completadas (537 tareas)
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 20 | 4 | 1 | 🟡 83% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **515** | **11** | **11** | **🟡 96%** |
+| **Total** | | **517** | **9** | **11** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +52,7 @@ pie title Tareas completadas (537 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (11), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (9), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -71,13 +71,12 @@ pie title Tareas completadas (537 tareas)
 >   - F29 #24: mover el proyecto de Vercel a un equipo; espera la respuesta del programa de
 >     código abierto de Vercel.
 >   - F28 #8: volver a medir el mapeo con el modelo; cuesta dinero y pide la llave.
-> - **Tiempo y mantenimiento mensual (3):**
+> - **Tiempo (1):**
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
->   - F17 #19 y #20: monitoreo mensual de citas en IA y revisión de Bing, con el instrumento
->     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo. La primera
->     revisión de Bing se hizo el 2026-11-28; su informe de citas en IA ya muestra a Copilot
->     citando las guías.
+>
+> Las revisiones mensuales de citas en IA y de Bing (F17 #19 y #20) se cerraron el
+> 2026-11-28 como rutina: viven en [`docs/seo-maintenance.md`](../seo-maintenance.md).
 >
 > **Contexto de fases cerradas:**
 >
