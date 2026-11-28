@@ -364,6 +364,14 @@ portal.
 - [x] Anuncio de lanzamiento open source (base para ReliefWeb y otros):
   borrador en [`launch-announcement.md`](launch-announcement.md), listo para
   publicar
-- [ ] Alta en 2-3 catálogos de tecnología humanitaria
+- [ ] Alta en 2-3 catálogos de tecnología humanitaria. Enviadas el 2026-11-28,
+  a la espera de que las acepten:
+  - PR a [`DisasterTechCrew/awesome-disastertech`](https://github.com/DisasterTechCrew/awesome-disastertech/pull/9),
+    en *General solutions*. Es una lista con pocas fusiones: tiene PRs abiertos
+    desde marzo.
+  - Sugerencia a [`EticaAI/awesome-humanitarian-foss`](https://github.com/EticaAI/awesome-humanitarian-foss/issues/8),
+    que pide las altas por issue.
+  - Quedan los que piden una cuenta propia: NetHope, AlternativeTo, Product
+    Hunt y ReliefWeb (este último, además, registro como fuente).
 - [ ] Crear el ítem de Wikidata (después de la primera referencia independiente)
 - [ ] Agregar el QID a `BRAND_SAME_AS`
