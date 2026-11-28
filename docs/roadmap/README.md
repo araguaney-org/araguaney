@@ -3,8 +3,8 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (537 tareas)
-    "Listas" : 519
+pie title Tareas completadas (538 tareas)
+    "Listas" : 520
     "Pendientes" : 5
     "Canceladas" : 13
 ```
@@ -26,7 +26,7 @@ pie title Tareas completadas (537 tareas)
 | 12 | [Optimización y rendimiento](phase-12-optimization.md) | 30 | 0 | 0 | ✅ 100% |
 | 13 | [Compliance y legal](phase-13-compliance-legal.md) | 10 | 0 | 10 | ✅ 100% |
 | 14 | [Auto-registro de centros con aprobación](phase-14-center-self-registration.md) | 17 | 0 | 0 | ✅ 100% |
-| 15 | [Deliverability de emails + aviso de solicitudes](phase-15-email-deliverability.md) | 15 | 0 | 0 | ✅ 100% |
+| 15 | [Deliverability de emails + aviso de solicitudes](phase-15-email-deliverability.md) | 16 | 0 | 0 | ✅ 100% |
 | 16 | [Rediseño de plantillas de email con marca](phase-16-email-brand-redesign.md) | 10 | 0 | 0 | ✅ 100% |
 | 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 27 | 3 | 0 | 🟡 90% |
 | 18 | [Pre-registro de donaciones por el donante](phase-18-donor-preregistration.md) | 23 | 0 | 0 | ✅ 100% |
@@ -35,14 +35,14 @@ pie title Tareas completadas (537 tareas)
 | 21 | [Logística: pesaje, declaración de mercancías y perfiles de paletizado](phase-21-logistics-weighing.md) | 12 | 0 | 0 | ✅ 100% |
 | 22 | [Trazabilidad extendida: avión y destino](phase-22-extended-traceability.md) | 14 | 0 | 0 | ✅ 100% |
 | 23 | [IA asistida: captura, catálogo y necesidades](phase-23-ai-assisted-capture.md) | 11 | 0 | 0 | ✅ 100% |
-| 24 | [Observabilidad: que un fallo silencioso deje de serlo](phase-24-observability.md) | 15 | 0 | 0 | ✅ 100% |
+| 24 | [Observabilidad: que un fallo silencioso deje de serlo](phase-24-observability.md) | 16 | 0 | 0 | ✅ 100% |
 | 25 | [Captura sin conexión: cola local y sincronización diferida](phase-25-offline-capture.md) | 14 | 0 | 0 | ✅ 100% |
 | 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 7 | 1 | 0 | 🟡 88% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **519** | **5** | **13** | **🟡 97%** |
+| **Total** | | **520** | **5** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -79,10 +79,13 @@ pie title Tareas completadas (537 tareas)
 >   externo, que los aprobó sin cambios ([registro](../legal/phase-20-review-notes.md)). El
 >   borrador fiscal de la Fase 21 quedó sin uso: la declaración de mercancías dejó de ser
 >   específica de un país.
-> - **Fase 23 (IA asistida) está completa en código, no en producción.** Las cuatro capacidades,
->   la evaluación, el aviso de privacidad y el panel de gasto ya están, todo apagado por defecto.
->   Encender cualquier capacidad exige antes completar su conjunto de referencia con capturas
->   reales y superar su umbral. Diseño en
+> - **Fase 23 (IA asistida): las cuatro capacidades están encendidas en producción.** Lo
+>   comprobó una revisión del entorno el 2026-11-28, aunque el código las trae apagadas por
+>   defecto y la regla de la fase es no encender ninguna sin superar su umbral. No consta
+>   cuándo se encendieron ni que las cuatro lo hayan superado: el mapeo de texto sí (87% en
+>   septiembre). Revisarlo con la medición de la Fase 28 (task 8). Ese mismo día se encontró
+>   la cuenta del proveedor sin créditos, fallando en silencio. Desde entonces esa falla
+>   alerta (Fase 24, task 15). Diseño en
 >   [su spec](../superpowers/specs/2026-07-29-ai-assisted-capture-design.md).
 > - **Fase 26:** el despacho de push está prendido en producción y verificado de punta a punta
 >   el 2026-09-03. Avisa de una revisión de riesgo abierta, un envío entregado y un mensaje

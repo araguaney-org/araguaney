@@ -5,8 +5,9 @@ propio, sin catálogo y sin pasar por `text_mapping.suggest()` /
 `label_ocr.extract()`: medía un modelo distinto al que de verdad está
 encendido. Esta versión llama exactamente a esas dos funciones, contra una
 base SQLite efímera sembrada con el catálogo global real
-(`app/seeds/common_food.py`, `who_medicines.py`, `iom_nonfood.py`) — el mismo
-que corre en producción, no uno inventado para la prueba.
+(`app/seeds/common_food.py`, `who_medicines.py`, `iom_nonfood.py`) y sus alias
+sembrados (`app/seeds/aliases.py`) — el mismo que corre en producción, no uno
+inventado para la prueba.
 
 Se ejecuta a mano, nunca en CI: aquí sí sale tráfico de red real y sí se gasta
 dinero (unos centavos de dólar por corrida completa).
@@ -56,8 +57,10 @@ def _jsonb_as_json(element, compiler, **kw):  # noqa: ANN001, ANN003
 import app.models  # noqa: E402,F401 — registers every model on Base before create_all
 from app.config import settings
 from app.database import Base
+from app.models.product_alias import ProductAlias
 from app.models.product_type import ProductType
-from app.seeds._base import build_rows
+from app.seeds._base import build_rows, seed_id
+from app.seeds.aliases import build_alias_rows
 from app.seeds.common_food import FOOD
 from app.seeds.iom_nonfood import NONFOOD
 from app.seeds.who_medicines import MEDICINES
@@ -137,6 +140,17 @@ def _seed_catalog(db: Session) -> dict[str, uuid.UUID]:
         for row in build_rows(rows):
             db.add(ProductType(campaign_id=None, **row))
             ids_by_name[row["display_name"]] = row["id"]
+    db.commit()
+
+    # Los alias sembrados (Fase 28) también son parte del catálogo de
+    # producción: la migración 047 los inserta con esta misma función. Sin
+    # ellos la evaluación medía un catálogo que ya no existe, y "frazadas" o
+    # "acetaminofén" fallaban aquí aunque en producción sí se encuentran. Igual
+    # que la migración, un alias cuyo producto no está se salta.
+    existentes = set(ids_by_name.values())
+    for fila in build_alias_rows(seed_id):
+        if fila["product_type_id"] in existentes:
+            db.add(ProductAlias(source="seed", **fila))
     db.commit()
     return ids_by_name
 

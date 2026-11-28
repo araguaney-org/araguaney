@@ -41,3 +41,21 @@ async def notify_slack(text: str, channel: str) -> None:
             )
     except Exception as exc:
         logger.warning("Slack notification failed (channel=%s): %s", channel, exc)
+
+
+def notify_slack_sync(text: str, channel: str) -> None:
+    """Variante síncrona de `notify_slack`, para código que no corre en el loop.
+
+    Mismas reglas: no-op sin token o canal, y nunca levanta.
+    """
+    if not settings.slack_bot_token or not channel:
+        return
+    try:
+        with httpx.Client(timeout=5.0) as client:
+            client.post(
+                _SLACK_API,
+                headers={"Authorization": f"Bearer {settings.slack_bot_token}"},
+                json={"channel": channel, "text": text},
+            )
+    except Exception as exc:
+        logger.warning("Slack notification failed (channel=%s): %s", channel, exc)

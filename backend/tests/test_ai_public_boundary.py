@@ -84,6 +84,7 @@ def test_every_capability_module_is_covered_by_this_test():
         "budget",        # los guardarraíles
         "evaluation",    # el conjunto de referencia
         "usage_report",  # lectura del gasto para el panel de /studio
+        "provider_alerts",  # clasifica las fallas del proveedor y avisa
     }
 
     modulos = {
