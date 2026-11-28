@@ -7,9 +7,9 @@ import { contactEmail } from "@/lib/seo"
 
 export const termsEs: LegalDoc = {
   title: "Términos y Condiciones",
-  version: "1.2",
-  updatedISO: "2026-07-30",
-  updatedLabel: "30 de julio de 2026",
+  version: "1.3",
+  updatedISO: "2026-11-28",
+  updatedLabel: "28 de noviembre de 2026",
   versionLabel: "Versión",
   updatedPrefix: "Última actualización:",
   intro:
@@ -24,6 +24,29 @@ export const termsEs: LegalDoc = {
             "Araguaney es una herramienta de coordinación y gestión de inventario. NO transporta, entrega ni distribuye ayuda, y NO garantiza que las donaciones lleguen a un destino o beneficiario determinado. La logística, el transporte y los trámites aduaneros son responsabilidad exclusiva de los centros y organizaciones que operan la ayuda.",
         },
         "El servicio se presta sin fines de lucro, con el objetivo de estandarizar y coordinar la ayuda humanitaria entre centros de acopio y sus destinos de envío.",
+      ],
+    },
+    {
+      heading: "Araguaney no es parte de las donaciones",
+      blocks: [
+        "Araguaney es un proveedor de software. No es parte de ninguna donación registrada en la plataforma y no es propietario, depositario, transportista, consignatario ni intermediario de los bienes donados.",
+        "Las donaciones se hacen a los centros de acopio. La relación con la persona donante, la custodia de los bienes y su despacho corresponden al centro que los recibe.",
+      ],
+    },
+    {
+      heading: "Los centros de acopio operan de forma independiente",
+      blocks: [
+        "Cada centro de acopio que usa la plataforma es un operador independiente. Decide qué donaciones acepta o rechaza, las custodia, las empaca y las despacha, y responde de hacerlo conforme a la ley que le resulta aplicable, incluida la aduanera y la fiscal.",
+        "Los datos de identificación del centro que aparecen en manifiestos y declaraciones los captura la administración de la plataforma tal como el centro los entrega. Araguaney los imprime sin validarlos y no asesora sobre el régimen fiscal ni aduanero de ningún país.",
+      ],
+    },
+    {
+      heading: "La trazabilidad no es un aval",
+      blocks: [
+        {
+          emphasis:
+            "Araguaney no garantiza la licitud, la calidad ni el origen de los bienes que terceros registran. La trazabilidad, las validaciones automáticas y la auditoría que ofrece la plataforma son herramientas para los centros, no una certificación de lo que contiene una caja, una tarima o un envío.",
+        },
       ],
     },
     {

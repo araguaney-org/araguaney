@@ -1,4 +1,4 @@
-# Borradores legales pendientes de revisión profesional
+# Borradores legales sin publicar
 
 > **Estos textos NO están publicados ni enlazados desde la aplicación.**
 > Son borradores de trabajo para que el profesional que los revise tenga un
@@ -8,33 +8,17 @@
 
 | Documento | Fase | Revisión que falta | Estado |
 |---|---|---|---|
-| [`terminos-donacion-especie.md`](terminos-donacion-especie.md) | 20 · task 1 | Abogado con práctica en México | ⬜ Sin revisar |
-| [`exencion-plataforma.md`](exencion-plataforma.md) | 20 · task 2 | Abogado con práctica en México | ⬜ Sin revisar |
-| [`politica-aceptacion-donaciones.md`](politica-aceptacion-donaciones.md) | 20 · task 6 | Abogado con práctica en México | ⬜ Sin revisar |
-| [`guia-carta-porte.md`](guia-carta-porte.md) | 21 · task 8 | Fiscalista (contador o abogado fiscal) | ⬜ Sin revisar |
+| [`guia-carta-porte.md`](guia-carta-porte.md) | 21 · task 8 | Fiscalista (contador o abogado fiscal) | Sin uso (ver abajo) |
 
-## Por qué están aquí y no en la aplicación
-
-Las fases 20 y 21 declaran una revisión humana como **gate de publicación**: los
-textos no se enlazan hasta que un profesional los apruebe. Tenerlos escritos
-antes permite que ese reloj externo, que es el más lento del roadmap, empiece a
-correr en paralelo al desarrollo.
+Los tres borradores de la Fase 20 (términos de donación en especie, exención de
+la plataforma y política de aceptación) ya no viven aquí. Un abogado externo
+con práctica en México los aprobó el 2026-11-28 y están publicados: el texto
+vigente está en `frontend/src/content/legal/` y el registro de la revisión en
+[`../phase-20-review-notes.md`](../phase-20-review-notes.md). Los Markdown
+previos se retiraron para que nadie tome una redacción vieja por la vigente;
+siguen en el historial de git.
 
 ## Qué se le pide a quien revise
-
-**Al abogado (fases 20):**
-
-1. ¿La cláusula de transferencia irrevocable produce el efecto buscado bajo el
-   Código Civil Federal? El objetivo es que el donante no conserve ningún derecho
-   sobre los bienes, en particular el de designar quién los recibe en destino.
-2. ¿La declaración de "sin vínculo con el receptor" es exigible y útil como
-   prueba, o es puramente declarativa?
-3. ¿El deslinde de la plataforma como proveedor de software resiste, dado que la
-   plataforma genera los documentos que acompañan la carga?
-4. ¿Falta alguna cláusula que la práctica mexicana considere indispensable en una
-   donación en especie de este tipo?
-5. ¿La aceptación por checkbox con registro de versión y fecha es suficiente
-   evidencia de consentimiento?
 
 **Al fiscalista (fase 21):**
 

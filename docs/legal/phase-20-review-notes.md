@@ -1,9 +1,24 @@
 # Fase 20: notas para la revisión legal
 
-> Acompaña a los borradores de `frontend/src/content/legal/drafts/`. Ninguno se
-> publica ni se enlaza hasta que un abogado con práctica en México los revise
-> (Fase 20, task 7). Una prueba (`src/lib/__tests__/legal-drafts.test.ts`)
-> falla si algo que se sirve llega a importarlos.
+## Resultado de la revisión
+
+**2026-11-28.** Un abogado externo con práctica en México revisó los tres textos
+y los aprobó **sin cambios**, incluidas las dos desviaciones del spec y las
+respuestas implícitas a las preguntas abiertas de abajo. Ese mismo día se
+publicaron:
+
+| Documento | Dónde | Versión |
+|---|---|---|
+| Términos de Donación en Especie | `/terminos-de-donacion`, `/en/donation-terms` | 1.1 (`CURRENT_DONATION_TERMS_VERSION`) |
+| Exención de responsabilidad | Dentro de los Términos y Condiciones, después de "Qué es Araguaney" | Términos 1.3 (`CURRENT_TERMS_VERSION`) |
+| Política de Aceptación de Donaciones | `/politica-de-aceptacion`, `/en/donation-acceptance-policy` | 1.0 |
+
+Los textos viven ahora en `frontend/src/content/legal/` y `drafts/` ya no existe.
+`src/lib/__tests__/legal-documents.test.ts` vigila que el español y el inglés
+no se separen y que las versiones mostradas coincidan con las del backend.
+
+Lo que sigue es el paquete que se entregó para la revisión, sin cambios, como
+registro de qué se preguntó.
 
 ## Qué hay que revisar
 
