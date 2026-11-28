@@ -75,8 +75,9 @@ pie title Tareas completadas (536 tareas)
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
 >   - F17 #19 y #20: monitoreo mensual de citas en IA y revisión de Bing, con el instrumento
->     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo. Entrar a Bing
->     Webmaster con la cuenta del proyecto pide un código de verificación de Google.
+>     de [`docs/seo/aeo-monitoring.md`](../seo/aeo-monitoring.md) ya listo. La primera
+>     revisión de Bing se hizo el 2026-11-28; su informe de citas en IA ya muestra a Copilot
+>     citando las guías.
 >
 > **Contexto de fases cerradas:**
 >

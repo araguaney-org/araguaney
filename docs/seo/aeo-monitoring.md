@@ -148,6 +148,49 @@ file grows). Newest first.
 
 <!-- Add monthly results below this line. -->
 
+## 2026-11 — Bing (first run of Part 2)
+
+Measured 2026-11-28 in Bing Webmaster Tools, property `https://www.araguaney.org/`.
+Data runs 2026-10-12 → 2026-11-26.
+
+Indexed: 66 URLs (0 errors, 1 warning, 1 excluded) · Impressions (28d): 155 ·
+Clicks (28d): 2 · CTR over the whole range: 1.02% (2/197)
+
+- **Coverage is complete.** The sitemap lists 36 pages, each with its ES/EN
+  alternate; the 66 indexed URLs cover both languages. The 4 legal pages published on
+  2026-11-28 are not crawled yet.
+- **Top queries are brand and look-alikes:** `araguaney` (84 impressions),
+  `araguaney.net` (18), `fundación araguaney` (9, 1 click). Most of the 57
+  queries are other entities that share the name (a tree, a brokerage, a
+  foundation). Category queries do appear, each with 2 impressions:
+  "volunteer donation collection center", "humanitarian collection",
+  "ayudame a organizar un centro de acopio", and a customs packing-list query
+  with an HS code.
+- **Gap vs GSC:** none in coverage. Google indexes 26 `.org` pages, Bing 66.
+  The two engines see different queries: Google's `.org` impressions come
+  mostly from the English guide on organizing a center, while Bing's come from
+  brand searches.
+- **Pages with clicks:** `/nosotros` (16 impressions, 1 click), `/contacto`
+  (11, 1), `/glosario` (4, 1).
+
+### AI citations reported by Bing (feeds Part 1)
+
+Bing's *AI Performance* report (public preview) counts citations in Microsoft
+Copilot and partner answers: **33 citations** on three days (Oct 24: 14,
+Oct 29: 3, Nov 23: 16). Cited pages:
+
+| Page | Citations |
+|---|---|
+| `/guias/como-organizar-un-centro-de-acopio` | 12 |
+| `/en/guides/how-to-prepare-humanitarian-cargo-for-customs` | 8 |
+| `/en/guides` | 6 |
+| `/guias` | 4 |
+| `/en` | 3 |
+
+The report shows no grounding queries yet, only pages. This is the first
+evidence that an AI engine grounds on Araguaney, and it lands on the guides,
+not on the home page. Part 1 (the fixed prompt bank) was not run this month.
+
 ## 2026-11 — Google Search Console (first measurement after the move to `.org`)
 
 Measured 2026-11-23 over the last 28 days (2026-10-25 → 2026-11-21). Parts 1
