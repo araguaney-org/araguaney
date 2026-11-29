@@ -8,7 +8,7 @@ import {
   LICENSE_URL,
   SOURCE_REPO_URL,
 } from "@/lib/seo"
-import type { SiteLocale } from "@/lib/routes"
+import { LOCALE_TAGS, type Locale, type SiteLocale } from "@/lib/routes"
 
 // JSON-LD structured-data builders (schema.org). Emitted via <JsonLd /> so
 // Google gets rich results and AI crawlers get machine-readable context.
@@ -119,9 +119,16 @@ interface ArticleInput {
   title: string
   description: string
   path: string
-  locale: SiteLocale
+  locale: Locale
   datePublished?: string
   dateModified?: string
+}
+
+/* El idioma del contenido para schema.org. Español e inglés conservan el código
+ * corto que ya publicaban; el portugués lleva su variante porque es la de
+ * Brasil y así lo anuncia también el hreflang. */
+function contentLanguage(locale: Locale): string {
+  return locale === "pt" ? LOCALE_TAGS.pt : locale
 }
 
 export function articleSchema({
@@ -140,7 +147,7 @@ export function articleSchema({
     description,
     url,
     mainEntityOfPage: url,
-    inLanguage: locale,
+    inLanguage: contentLanguage(locale),
     isAccessibleForFree: true,
     image: DEFAULT_OG_IMAGE,
     // Persona escribe, marca publica — es la separación que Google espera para
@@ -163,7 +170,7 @@ interface HowToInput {
   description: string
   path: string
   steps: readonly HowToStep[]
-  locale: SiteLocale
+  locale: Locale
   datePublished?: string
   dateModified?: string
 }
@@ -183,7 +190,7 @@ export function howToSchema({
     name,
     description,
     url: absoluteUrl(path),
-    inLanguage: locale,
+    inLanguage: contentLanguage(locale),
     step: steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,

@@ -5,7 +5,7 @@ import HomeFooter from "@/components/HomeFooter"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { FaqSection } from "@/components/FaqSection"
@@ -46,7 +46,7 @@ interface Content {
   crumbGuias: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Qué se puede donar en un centro de acopio",
     ogTitle: "Qué se puede donar en un centro de acopio — Araguaney",
@@ -155,12 +155,66 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuias: "Guides",
   },
+  pt: {
+    metaTitle: "O que pode ser doado em um centro de coleta",
+    ogTitle: "O que pode ser doado em um centro de coleta — Araguaney",
+    description:
+      "Mantimentos, medicamentos e as demais categorias aceitas em um centro de coleta, o que doar depois de um terremoto, uma enchente ou um furacão, e o que é recusado e por quê.",
+    ogEyebrow: "Guia",
+    eyebrow: "Guia",
+    h1: "O que pode ser doado em um centro de coleta",
+    intro:
+      "Nem toda doação bem-intencionada é útil ou segura para ser encaminhada a uma emergência, nem mesmo os mantimentos. Estas são as categorias que um centro de coleta bem organizado aceita, e as regras por trás de cada uma.",
+    categoriesH2: "Categorias aceitas",
+    categorias: [
+      { icon: "💊", title: "Medicamentos", desc: "Com DCI (INN), lote e validade. Mínimo de 365 dias de validade restante. Sem substâncias controladas." },
+      { icon: "🩺", title: "Insumos médicos", desc: "Material de curativo, luvas, máscaras, seringas, classificados pelo catálogo da IFRC/CICV." },
+      { icon: "🥫", title: "Alimentos", desc: "Não perecíveis, com mínimo de 180 dias de validade restante (configurável conforme o produto)." },
+      { icon: "💧", title: "Água", desc: "Engarrafada ou em galão, lacrada de fábrica." },
+      { icon: "🧼", title: "Higiene", desc: "Sabonete, pasta de dente, absorventes, fraldas, fechados." },
+      { icon: "🔧", title: "Ferramentas", desc: "Pás, facões, capacetes: equipamento para remoção de escombros e reconstrução." },
+      { icon: "🦺", title: "Equipamento de resgate", desc: "Coletes, lanternas, cordas, conforme o catálogo da OIM de itens de emergência." },
+    ],
+    medsH2: "Regras da OMS para medicamentos",
+    medsP:
+      "Seguindo as WHO Guidelines for Medicine Donations, um medicamento só é aceito se tiver pelo menos 365 dias de validade restante na data de recebimento, e se puder ser registrado com denominação INN (DCI), forma farmacêutica, concentração, lote e validade. As substâncias controladas ficam bloqueadas: não são aceitas em nenhuma circunstância.",
+    foodH2: "Regras para alimentos",
+    foodP:
+      "Os alimentos doados devem ter pelo menos 180 dias de validade restante (esse limite é configurável por tipo de produto). Devem ser não perecíveis e vir na embalagem original e lacrada.",
+    noDonarH2: "O que NÃO pode ser doado",
+    noDonar: [
+      "Medicamentos com menos de 365 dias de validade restante, ou sem lote/validade legível.",
+      "Substâncias controladas (bloqueadas automaticamente no registro).",
+      "Alimentos perecíveis ou sem data de validade verificável.",
+      "Roupas usadas ou itens que não correspondam a uma categoria do catálogo de ajuda humanitária.",
+    ],
+    emergencyH2: "O que doar depois de um terremoto, uma enchente ou um furacão",
+    emergencyP:
+      "As necessidades mudam com o tipo de emergência e com os dias que se passam desde o evento. Esta é uma lista geral de doações para desabrigados e atingidos; o que realmente falta em cada momento é o estoque dos centros que mostra, não uma lista fixa.",
+    emergency: [
+      { icon: "🏚️", title: "Terremoto ou sismo", desc: "Primeiros dias: água, alimentos prontos para consumo, material de curativo e lanternas. Depois: ferramentas, capacetes e luvas para a remoção de escombros." },
+      { icon: "🌊", title: "Enchente", desc: "Água potável engarrafada antes de tudo, porque a da rede costuma ficar contaminada. Higiene, água sanitária, fraldas e alimentos que não precisem ser cozidos." },
+      { icon: "🌀", title: "Furacão, tufão ou tempestade", desc: "Água, mantimentos não perecíveis, higiene e equipamento para desobstruir e consertar: pás, lonas e cordas. Lanternas, porque a energia demora a voltar." },
+    ],
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "O que doar depois de um terremoto?", a: "Nos primeiros dias, água engarrafada, alimentos não perecíveis prontos para consumo, itens de higiene e material de curativo. Quando começa a remoção de escombros, ferramentas, capacetes e luvas. Antes de comprar, confira o que falta no estoque dos centros: o que sobra fica parado em um depósito." },
+      { q: "Quais mantimentos são doados a pessoas desabrigadas?", a: "Alimentos não perecíveis na embalagem original, com pelo menos 180 dias de validade restante: enlatados com abertura fácil, arroz, feijão, macarrão, aveia e leite em pó ou longa vida. Evite o que estraga ou precisa de refrigeração." },
+      { q: "Posso doar roupas usadas?", a: "Em geral, não. Separar, lavar e transportar roupas custa mais do que elas contribuem, e ocupam espaço de carga necessário para água, mantimentos e medicamentos." },
+      { q: "Posso doar medicamentos?", a: "Sim, se tiverem pelo menos 365 dias de validade restante, lote e validade legíveis e não forem substâncias controladas, como pedem as diretrizes da OMS para doação de medicamentos." },
+    ],
+    ctaLead: "Veja o que é necessário agora mesmo",
+    ctaInventory: "Ver estoque disponível",
+    ctaGuide: "Como organizar um centro de coleta",
+    crumbHome: "Início",
+    crumbGuias: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -177,7 +231,7 @@ export async function generateMetadata({
 export default async function QueSePuedeDonarGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -209,7 +263,7 @@ export default async function QueSePuedeDonarGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -319,14 +373,14 @@ export default async function QueSePuedeDonarGuidePage({
               </p>
               <div className="flex flex-col md:flex-row gap-3 justify-center">
                 <Link
-                  href="/necesidades"
+                  href={localizedPath("necesidades", locale)}
                   className="inline-flex items-center justify-center px-5 py-2.5"
                   style={{ background: "#1F5E8C", color: "#fff", fontWeight: 600, fontSize: 14, borderRadius: 99 }}
                 >
                   {c.ctaInventory}
                 </Link>
                 <Link
-                  href="/guias/como-organizar-un-centro-de-acopio"
+                  href={localizedPath("guias/como-organizar-un-centro-de-acopio", locale)}
                   className="inline-flex items-center justify-center px-5 py-2.5"
                   style={{ border: "1.5px solid #E6D4A6", color: "#2B2723", fontWeight: 600, fontSize: 14, borderRadius: 99 }}
                 >

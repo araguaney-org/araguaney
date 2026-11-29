@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, howToSchema, breadcrumbSchema } from "@/lib/structured-data"
 
@@ -37,7 +37,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Sistema de inventario para damnificados en una emergencia",
     description:
@@ -118,12 +118,52 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuides: "Guides",
   },
+  pt: {
+    metaTitle: "Sistema de estoque para desabrigados em uma emergência",
+    description:
+      "Como montar um controle de estoque de ajuda para desabrigados que realmente funcione: registro por item, controle de validade e visibilidade do que falta em tempo real.",
+    ogEyebrow: "Guia",
+    eyebrow: "Guia",
+    h1: "Sistema de estoque para desabrigados",
+    heroP:
+      "Depois de um desastre, a ajuda chega em avalanche e sem ordem. O problema raramente é a falta de doações, e sim a falta de um estoque que diga o que realmente está disponível e o que falta. Este guia explica como montar esse estoque para que a ajuda chegue aos desabrigados e atingidos de forma organizada e a tempo.",
+    errorH2: "O erro mais comum: contar volume, não itens",
+    errorP:
+      "Um estoque que diz “20 caixas de remédios” não serve para coordenar: você não sabe quais medicamentos, em que quantidade, com qual validade. Quando chega a hora de preparar um envio ou responder o que é necessário, essa informação não está lá. Registrar por item desde o início é o que evita esse beco sem saída.",
+    buildH2: "Como montar um estoque que realmente funcione",
+    steps: [
+      {
+        name: "Registre por item desde a primeira doação",
+        text: "Registre cada doação com categoria, lote e validade, e não como volumes genéricos. É isso que depois permite responder o que há e o que falta, e não apenas quanto volume entrou.",
+      },
+      {
+        name: "Aplique regras de validade no recebimento",
+        text: "Recuse medicamentos com menos de 365 dias de validade e alimentos com menos de 180 dias. Um estoque cheio de produto que não pode ser distribuído não ajuda ninguém.",
+      },
+      {
+        name: "Embale em caixas homogêneas com etiqueta",
+        text: "Um produto, um lote, uma validade por caixa, com QR code. Assim o estoque continua fiel à realidade enquanto a carga passa do depósito ao palete e ao envio.",
+      },
+      {
+        name: "Publique o que falta em tempo real",
+        text: "Mostre o estoque disponível por categoria para que doadores e coordenadores vejam o que realmente é necessário, e não chegue mais do que já sobra.",
+      },
+    ],
+    coordH2: "Do estoque à coordenação",
+    coordP:
+      "Um estoque isolado ajuda um centro; uma coordenação ajuda uma região. Quando vários pontos usam o mesmo padrão, o estoque de todos pode ser somado em um painel único e responder, em nível nacional, o que falta e onde. Esse salto (do estoque à consolidação) é o que transforma doações dispersas em uma resposta organizada.",
+    ctaBoxTitle: "Monte seu estoque de ajuda com o Araguaney",
+    ctaStart: "Começar agora",
+    ctaNeeds: "Ver o que falta agora mesmo",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -140,7 +180,7 @@ export async function generateMetadata({
 export default async function InventarioDamnificadosGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -180,7 +220,7 @@ export default async function InventarioDamnificadosGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -262,7 +302,7 @@ export default async function InventarioDamnificadosGuidePage({
                   {c.ctaStart}
                 </CtaLink>
                 <Link
-                  href="/necesidades"
+                  href={localizedPath("necesidades", locale)}
                   className="inline-flex items-center justify-center px-5 py-2.5"
                   style={{ border: "1.5px solid #E6D4A6", color: "#2B2723", fontWeight: 600, fontSize: 14, borderRadius: 99 }}
                 >

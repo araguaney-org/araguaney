@@ -4,27 +4,14 @@ import HomeNav from "@/components/HomeNav"
 import HomeFooter from "@/components/HomeFooter"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates, absoluteUrl } from "@/lib/seo"
-import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath, routeLocales } from "@/lib/routes"
+import { ALL_GUIDES, type GuideListing } from "@/content/guides/registry"
 import { JsonLd } from "@/components/JsonLd"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
 
 const KEY = "guias"
 
-const GUIDE_KEYS: RouteKey[] = [
-  "guias/como-organizar-un-centro-de-acopio",
-  "guias/que-se-puede-donar",
-  "guias/como-preparar-carga-humanitaria-para-aduana",
-  "guias/como-registrar-voluntarios-en-un-centro-de-acopio",
-  "guias/software-gratis-para-gestionar-donaciones-ong",
-  "guias/sistema-de-inventario-para-damnificados",
-  "guias/inventario-de-donaciones-con-codigo-qr",
-]
-
-interface GuideCard {
-  title: string
-  desc: string
-}
 interface Content {
   metaTitle: string
   description: string
@@ -32,64 +19,68 @@ interface Content {
   eyebrow: string
   h1: string
   lede: string
+  donorsH2: string
+  centersH2: string
   glossaryText: string
   glossaryLink: string
   crumbHome: string
   crumbSelf: string
-  guides: GuideCard[]
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+/* Las fichas de cada guía salen del catálogo (src/content/guides/registry.ts),
+ * en el idioma de la página. Aquí solo vive el texto del índice. */
+const CONTENT: Record<Locale, Content> = {
   es: {
-    metaTitle: "Guías para centros de acopio y ayuda humanitaria",
+    metaTitle: "Guías para donar y para centros de acopio",
     description:
-      "Guías prácticas para organizar un centro de acopio, saber qué se puede donar y preparar carga humanitaria que pase por aduana sin atorarse.",
+      "Guías prácticas para saber qué donar después de un desastre, organizar un centro de acopio y preparar carga humanitaria que pase por aduana sin atorarse.",
     ogEyebrow: "Guías",
     eyebrow: "Guías",
-    h1: "Guías para centros de acopio",
-    lede: "Cómo organizar la operación, qué donaciones aceptar y cómo preparar carga humanitaria que cumpla el estándar de envío. Basadas en lineamientos de la OMS, IFRC/ICRC e IOM.",
+    h1: "Guías de ayuda humanitaria",
+    lede: "Qué donar y cómo hacerlo bien, y cómo operar un centro de acopio que sepa en todo momento qué tiene. Basadas en lineamientos de la OMS, IFRC/ICRC, IOM y el Manual Esfera.",
+    donorsH2: "Para quien quiere donar o ayudar",
+    centersH2: "Para quien opera un centro de acopio",
     glossaryText: "¿Dudas con un término? ",
     glossaryLink: "Consulta el glosario de ayuda humanitaria →",
     crumbHome: "Inicio",
     crumbSelf: "Guías",
-    guides: [
-      { title: "Cómo hacer y organizar un centro de acopio", desc: "Roles, registro de donaciones por ítem, cajas homogéneas, manifiesto y reglas de rechazo: todo lo esencial para arrancar bien desde el primer día." },
-      { title: "Qué se puede donar", desc: "Categorías aceptadas, reglas de la OMS para medicamentos y alimentos, y qué donaciones se rechazan y por qué." },
-      { title: "Packing list y manifiesto de carga para aduana", desc: "Qué exige el régimen de envío humanitario, qué debe incluir un manifiesto/packing list y los errores más comunes que atoran un envío." },
-      { title: "Cómo registrar y organizar voluntarios", desc: "Cómo estructurar los roles del equipo (quién recibe, quién empaca y quién coordina) para no perder trazabilidad desde el primer día." },
-      { title: "Software gratis para gestionar donaciones", desc: "Qué buscar en un software gratuito para gestionar donaciones en especie: registro por ítem, trazabilidad, manifiesto y agregación entre centros." },
-      { title: "Sistema de inventario para damnificados", desc: "Cómo montar un inventario de ayuda que sí sirva en una emergencia: registro por ítem, control de caducidad y visibilidad de qué falta." },
-      { title: "Inventario de donaciones con código QR", desc: "Un código único por caja, la etiqueta que debe llevar y cómo escanearla: qué guarda de verdad un QR y cuándo alcanza una hoja de cálculo." },
-    ],
   },
   en: {
-    metaTitle: "Guides for collection centers and humanitarian aid",
+    metaTitle: "Guides for donors and collection centers",
     description:
-      "Practical guides to organize a collection center, know what can be donated, and prepare humanitarian cargo that clears customs without getting stuck.",
+      "Practical guides on what to donate after a disaster, how to organize a collection center, and how to prepare humanitarian cargo that clears customs without getting stuck.",
     ogEyebrow: "Guides",
     eyebrow: "Guides",
-    h1: "Guides for collection centers",
-    lede: "How to organize the operation, which donations to accept, and how to prepare humanitarian cargo that meets the shipping standard. Based on WHO, IFRC/ICRC and IOM guidelines.",
+    h1: "Humanitarian aid guides",
+    lede: "What to donate and how to do it right, and how to run a collection center that always knows what it holds. Based on WHO, IFRC/ICRC, IOM and Sphere guidelines.",
+    donorsH2: "For people who want to donate or help",
+    centersH2: "For people who run a collection center",
     glossaryText: "Unsure about a term? ",
     glossaryLink: "Check the humanitarian aid glossary →",
     crumbHome: "Home",
     crumbSelf: "Guides",
-    guides: [
-      { title: "How to run a donation drive and organize a collection center", desc: "Roles, item-level donation intake, homogeneous boxes, manifest and rejection rules: the essentials to start off right from day one." },
-      { title: "What can be donated", desc: "Accepted categories, WHO rules for medicine and food, and which donations are rejected and why." },
-      { title: "Packing list and cargo manifest for customs", desc: "What the humanitarian shipping regime requires, what a manifest/packing list must include, and the most common mistakes that stall a shipment." },
-      { title: "How to register and organize volunteers", desc: "How to structure the team's roles (who receives, who packs and who coordinates) so you don't lose traceability from day one." },
-      { title: "Free software to manage donations", desc: "What to look for in free software to manage in-kind donations: item-level intake, traceability, manifest and cross-center aggregation." },
-      { title: "Inventory system for disaster relief", desc: "How to set up a relief inventory that actually works in an emergency: item-level intake, expiry control and visibility of what's missing." },
-      { title: "QR code inventory for donations", desc: "A unique code per box, what the label must carry and how to scan it: what a QR really stores and when a spreadsheet is enough." },
-    ],
+  },
+  pt: {
+    metaTitle: "Guias para doar e para centros de coleta",
+    description:
+      "Guias práticos para saber o que doar depois de um desastre, organizar um centro de coleta e preparar carga humanitária que passe pela alfândega sem travar.",
+    ogEyebrow: "Guias",
+    eyebrow: "Guias",
+    h1: "Guias de ajuda humanitária",
+    lede: "O que doar e como fazer isso bem, e como operar um centro de coleta que saiba a todo momento o que tem. Baseados nas diretrizes da OMS, IFRC/ICRC, OIM e do Manual Esfera.",
+    donorsH2: "Para quem quer doar ou ajudar",
+    centersH2: "Para quem opera um centro de coleta",
+    glossaryText: "Dúvidas com algum termo? ",
+    glossaryLink: "Consulte o glossário de ajuda humanitária (em espanhol) →",
+    crumbHome: "Início",
+    crumbSelf: "Guias",
   },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -106,7 +97,7 @@ export async function generateMetadata({
 export default async function GuiasIndexPage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -116,11 +107,16 @@ export default async function GuiasIndexPage({
     { name: c.crumbHome, path: localizedPath("", locale) },
     { name: c.crumbSelf, path: localizedPath(KEY, locale) },
   ]
-  const guides = GUIDE_KEYS.map((gkey, i) => ({
-    href: localizedPath(gkey, locale),
-    title: c.guides[i].title,
-    desc: c.guides[i].desc,
-  }))
+  const toCard = (g: GuideListing) => ({
+    href: localizedPath(g.key, locale),
+    title: g.title[locale],
+    desc: g.desc[locale],
+  })
+  const groups = [
+    { h2: c.donorsH2, guides: ALL_GUIDES.filter((g) => g.audience === "donors").map(toCard) },
+    { h2: c.centersH2, guides: ALL_GUIDES.filter((g) => g.audience === "centers").map(toCard) },
+  ]
+  const guides = groups.flatMap((group) => group.guides)
   const structuredData: Schema[] = [
     breadcrumbSchema(crumbs),
     {
@@ -143,7 +139,7 @@ export default async function GuiasIndexPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={Object.fromEntries(routeLocales(KEY).map((l) => [l, localizedPath(KEY, l)]))}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -171,23 +167,33 @@ export default async function GuiasIndexPage({
               {c.lede}
             </p>
 
-            <div className="space-y-4">
-              {guides.map((guide) => (
-                <Link
-                  key={guide.href}
-                  href={guide.href}
-                  className="block p-5 md:p-6 transition-colors"
-                  style={{ border: "1px solid #EEE6D4", borderRadius: 14, background: "#fff" }}
+            {groups.map((group) => (
+              <section key={group.h2} className="mb-10">
+                <h2
+                  className="text-[20px] md:text-[22px] mb-4"
+                  style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, color: "#2B2723", margin: "0 0 16px" }}
                 >
-                  <h2 className="text-[17px] md:text-[19px] mb-1.5" style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, color: "#2B2723", margin: "0 0 6px" }}>
-                    {guide.title}
-                  </h2>
-                  <p className="text-[14px]" style={{ color: "#6E6557", lineHeight: 1.6, margin: 0 }}>
-                    {guide.desc}
-                  </p>
-                </Link>
-              ))}
-            </div>
+                  {group.h2}
+                </h2>
+                <div className="space-y-4">
+                  {group.guides.map((guide) => (
+                    <Link
+                      key={guide.href}
+                      href={guide.href}
+                      className="block p-5 md:p-6 transition-colors"
+                      style={{ border: "1px solid #EEE6D4", borderRadius: 14, background: "#fff" }}
+                    >
+                      <h3 className="text-[17px] md:text-[19px] mb-1.5" style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, color: "#2B2723", margin: "0 0 6px" }}>
+                        {guide.title}
+                      </h3>
+                      <p className="text-[14px]" style={{ color: "#6E6557", lineHeight: 1.6, margin: 0 }}>
+                        {guide.desc}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            ))}
 
             <p className="text-[14px] mt-8" style={{ color: "#6E6557" }}>
               {c.glossaryText}

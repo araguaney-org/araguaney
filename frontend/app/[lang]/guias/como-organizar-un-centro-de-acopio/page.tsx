@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import {
   articleSchema,
   howToSchema,
@@ -47,7 +47,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Cómo hacer y organizar un centro de acopio",
     description:
@@ -216,12 +216,98 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuides: "Guides",
   },
+  pt: {
+    metaTitle: "Como montar e organizar um centro de coleta de doações",
+    description:
+      "Como montar um centro de coleta do zero e como ele funciona: funções, registro de doações, caixas homogêneas, manifesto de carga e regras de recusa.",
+    ogEyebrow: "Guia",
+    eyebrow: "Guia",
+    h1: "Como montar e organizar um centro de coleta de doações",
+    intro:
+      "Um centro de coleta (ou ponto de arrecadação) recebe doações em espécie (medicamentos, alimentos, água, higiene, ferramentas) para encaminhá-las às áreas atingidas por uma emergência. Este guia cobre o essencial para organizá-lo bem desde o primeiro dia, seja o seu primeiro centro ou você já esteja operando de forma improvisada há semanas.",
+    sections: [
+      {
+        h2: "1. Defina as funções antes de receber a primeira doação",
+        p: "Com 2-3 voluntários e um coordenador já dá para começar. Separe as responsabilidades: alguém recebe e registra cada doação, alguém embala e lacra as caixas, e o coordenador consolida os paletes e cuida dos envios. Sem essa divisão, é fácil perder a rastreabilidade desde o primeiro dia.",
+      },
+      {
+        h2: "2. Registre cada item, não apenas “volumes”",
+        p: "O erro mais comum de um centro improvisado é contar as doações em caixas ou sacolas genéricas (“3 caixas de remédios”) em vez de item por item. Registre cada doação com sua categoria, lote e data de validade. É isso que permite saber depois exatamente o que está disponível, e não apenas quanto volume existe.",
+      },
+      {
+        h2: "3. Embale em caixas homogêneas",
+        p: "Uma caixa homogênea contém um só tipo de produto, um só lote e uma só data de validade, sem misturas. Cada caixa lacrada recebe um QR code e uma etiqueta. Isso não é burocracia: é exatamente o que o regime de envio humanitário exige para que a carga não fique retida na alfândega.",
+      },
+      {
+        h2: "4. Consolide em paletes e gere o manifesto",
+        p: "As caixas lacradas são agrupadas em paletes (mistos, podem levar produtos diferentes). Quando o envio está pronto, gera-se um manifesto exportável (packing list com cada caixa e cada palete), pronto para o desembaraço aduaneiro.",
+      },
+      {
+        h2: "5. Conheça as regras de recusa antes que as doações cheguem",
+        p: "Nem tudo o que é doado pode ser aceito. Medicamentos com menos de 365 dias de validade restante são recusados (diretrizes da OMS para doação de medicamentos), assim como as substâncias controladas. Os alimentos exigem pelo menos 180 dias de validade restante. Conhecer essas regras com antecedência evita conflitos constrangedores na hora de receber uma doação.",
+      },
+    ],
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      {
+        q: "O que é uma campanha de arrecadação e qual a diferença para um centro de coleta?",
+        a: "Uma campanha de arrecadação é uma iniciativa com prazo definido para reunir doações para uma causa. Um centro de coleta é o lugar onde essas doações são recebidas, registradas, embaladas e preparadas para envio. Uma campanha precisa de um centro por trás: sem ele, as doações se acumulam sem organização.",
+      },
+      {
+        q: "Como funciona um centro de coleta?",
+        a: "Ele recebe doações em espécie, registra item por item, embala em caixas homogêneas com a respectiva etiqueta, agrupa em paletes e prepara o envio com o manifesto de carga. Não entrega a ajuda a quem a recebe: prepara e consolida a carga para que ela saia em ordem.",
+      },
+      {
+        q: "Quantas pessoas são necessárias para operar um centro de coleta?",
+        a: "Com 2-3 voluntários e um coordenador já dá para começar: alguém recebe e registra, alguém embala e lacra as caixas, e o coordenador consolida os paletes e cuida dos envios.",
+      },
+      {
+        q: "O que acontece se chegar uma doação mista (vários produtos na mesma sacola)?",
+        a: "Ela é separada por produto, lote e validade no momento do registro: cada combinação diferente vira sua própria caixa homogênea. Nunca se mistura mais de um produto em uma caixa.",
+      },
+      {
+        q: "Dá para operar sem conexão com a internet?",
+        a: "O registro de doações funciona offline e sincroniza quando a conexão volta. As operações que exigem validação em tempo real (como criar um novo tipo de produto) precisam de conexão.",
+      },
+      {
+        q: "O que fazer se um medicamento não cumpre a validade mínima?",
+        a: "Ele é recusado no registro: o Araguaney bloqueia automaticamente medicamentos com menos de 365 dias de validade restante, seguindo as diretrizes da OMS para doação de medicamentos.",
+      },
+    ],
+    howToSteps: [
+      {
+        name: "Defina as funções antes de receber a primeira doação",
+        text: "Com 2-3 voluntários e um coordenador já dá para começar: alguém recebe e registra, alguém embala e lacra as caixas, e o coordenador consolida os paletes e cuida dos envios.",
+      },
+      {
+        name: "Registre cada item, não apenas volumes",
+        text: "Registre cada doação com sua categoria, lote e data de validade, em vez de contar caixas ou sacolas genéricas. É isso que permite saber depois exatamente o que está disponível.",
+      },
+      {
+        name: "Embale em caixas homogêneas",
+        text: "Cada caixa contém um só tipo de produto, um só lote e uma só validade (sem misturas) e recebe um QR code e uma etiqueta ao ser lacrada.",
+      },
+      {
+        name: "Consolide em paletes e gere o manifesto",
+        text: "As caixas lacradas são agrupadas em paletes mistos. Quando o envio está pronto, gera-se um manifesto exportável (packing list) pronto para o desembaraço aduaneiro.",
+      },
+      {
+        name: "Conheça as regras de recusa",
+        text: "Medicamentos com menos de 365 dias de validade restante são recusados (diretrizes da OMS), assim como as substâncias controladas. Os alimentos exigem pelo menos 180 dias.",
+      },
+    ],
+    ctaLead: "Aplique este padrão no seu centro de coleta com o Araguaney",
+    ctaPrimary: "Ver o padrão completo",
+    ctaSecondary: "Ver o que falta agora mesmo",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -239,7 +325,7 @@ export async function generateMetadata({
 export default async function ComoOrganizarGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -281,7 +367,7 @@ export default async function ComoOrganizarGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -374,7 +460,7 @@ export default async function ComoOrganizarGuidePage({
                   {c.ctaPrimary}
                 </Link>
                 <Link
-                  href="/necesidades"
+                  href={localizedPath("necesidades", locale)}
                   className="inline-flex items-center justify-center px-5 py-2.5"
                   style={{
                     border: "1.5px solid #E6D4A6",

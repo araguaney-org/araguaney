@@ -7,7 +7,7 @@ import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, howToSchema, breadcrumbSchema } from "@/lib/structured-data"
 
@@ -36,7 +36,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Cómo registrar y organizar voluntarios en un centro de acopio",
     description:
@@ -115,12 +115,51 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuides: "Guides",
   },
+  pt: {
+    metaTitle: "Como cadastrar e organizar voluntários em um centro de coleta",
+    description:
+      "Como estruturar as funções dos voluntários de um centro de coleta para não perder a rastreabilidade: quem recebe, quem embala e quem coordena.",
+    eyebrow: "Guia",
+    h1: "Como cadastrar e organizar voluntários",
+    intro:
+      "Um centro de coleta funciona graças aos seus voluntários, mas sem uma estrutura clara de funções é fácil perder a rastreabilidade desde o primeiro dia: doações sem registro, caixas sem lacre, ninguém sabe ao certo quem fez o quê. Este guia explica como organizar e cadastrar os voluntários para que a operação continue em ordem.",
+    section1H2: "Separar responsabilidades antes de somar mãos",
+    section1P:
+      "O instinto em uma emergência é reunir voluntários o mais rápido possível. Mas, sem funções definidas, mais mãos significam mais confusão. O primeiro passo não é saber quantos são, e sim que cada pessoa saiba exatamente o que lhe cabe: receber, embalar ou coordenar.",
+    stepsH2: "Como organizar os voluntários passo a passo",
+    steps: [
+      {
+        name: "Defina as três funções básicas",
+        text: "Voluntário que recebe e registra doações, voluntário que embala e lacra caixas, e coordenador que consolida paletes e cuida dos envios. Com 2-3 voluntários e um coordenador já dá para começar.",
+      },
+      {
+        name: "Dê a cada voluntário sua própria conta",
+        text: "Cada pessoa opera com o próprio usuário, não com um compartilhado. Assim cada ação (registrar, lacrar, fechar um palete) fica atribuída a quem a fez, sem ambiguidade.",
+      },
+      {
+        name: "Atribua permissões conforme a função",
+        text: "O voluntário registra e lacra; o coordenador, além disso, fecha paletes e envios e gera manifestos. Limitar permissões evita erros irreversíveis sob pressão.",
+      },
+      {
+        name: "Mantenha a rastreabilidade de cada ação",
+        text: "Cada mudança de status (caixa lacrada, palete fechado, envio despachado) deixa registro de quem e quando. Isso permite auditar a operação e esclarecer dúvidas depois.",
+      },
+    ],
+    section3H2: "Por que as contas individuais importam",
+    section3P:
+      "Compartilhar um único usuário “do centro” economiza um minuto no início e custa horas depois: quando algo não bate, ninguém sabe quem fez. Com uma conta por voluntário e permissões por função, cada ação fica atribuída e a operação pode ser auditada sem apontar o dedo às cegas.",
+    ctaTitle: "Organize sua equipe com o Araguaney",
+    ctaPrimary: "Começar agora",
+    ctaSecondary: "Guia: organizar um centro de coleta",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -137,7 +176,7 @@ export async function generateMetadata({
 export default async function VoluntariosGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -179,7 +218,7 @@ export default async function VoluntariosGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

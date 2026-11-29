@@ -8,7 +8,7 @@ import { FaqSection } from "@/components/FaqSection"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, howToSchema, breadcrumbSchema, faqSchema, type Faq } from "@/lib/structured-data"
 
@@ -48,11 +48,13 @@ interface Content {
   ctaStart: string
   ctaKnow: string
   steps: Step[]
+  crossGuideLink: string
+  mexicoLink: string
   crumbHome: string
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     eyebrow: "Guía",
     ogEyebrow: "Guía",
@@ -116,6 +118,8 @@ const CONTENT: Record<SiteLocale, Content> = {
         text: "El packing list debe listar, por cada caja: código de material, descripción, cantidad, unidad y peso; y a nivel de envío, las tarimas y el peso total consolidado.",
       },
     ],
+    crossGuideLink: "Guía: cómo organizar un centro de acopio →",
+    mexicoLink: "Centro de acopio en México: COFEPRIS y aduana (SAT) →",
     crumbHome: "Inicio",
     crumbGuides: "Guías",
   },
@@ -182,15 +186,85 @@ const CONTENT: Record<SiteLocale, Content> = {
         text: "The packing list must list, for each box: material code, description, quantity, unit and weight; and at the shipment level, the pallets and the total consolidated weight.",
       },
     ],
+    crossGuideLink: "Guide: how to organize a collection center →",
+    mexicoLink: "Collection center in Mexico: COFEPRIS and customs (SAT) →",
     crumbHome: "Home",
     crumbGuides: "Guides",
+  },
+  pt: {
+    eyebrow: "Guia",
+    ogEyebrow: "Guia",
+    title: "Packing list e manifesto de carga humanitária para a alfândega",
+    description:
+      "Como preparar um packing list e um manifesto de carga humanitária para a alfândega: o que deve incluir, um exemplo com as colunas e os erros que deixam um envio retido.",
+    heroP:
+      "Uma carga humanitária mal documentada fica retida na alfândega, não por má-fé de ninguém, mas porque a autoridade aduaneira não consegue verificar rapidamente o que cada volume contém. Este guia explica o que o regime de envio exige e como evitar os erros mais comuns.",
+    sections: [
+      {
+        h2: "O regime: caixas homogêneas + manifesto detalhado",
+        p: "O requisito central é simples de enunciar e difícil de improvisar sob pressão: cada caixa deve conter um só tipo de produto, um só lote e uma só validade, e o envio completo deve vir acompanhado de um manifesto que liste cada caixa e seu conteúdo. Sem essa ordem, os envios ficam retidos.",
+      },
+      {
+        h2: "O que um manifesto deve incluir",
+        p: "Um manifesto (packing list) humanitário completo inclui, para cada caixa: código de material ou classificação reconhecida (IFRC/CICV, UNSPSC), descrição do produto, quantidade, unidade e peso. No nível do envio, deve listar também os paletes que agrupam essas caixas e o peso total consolidado.",
+      },
+      {
+        h2: "Como o Araguaney gera o manifesto automaticamente",
+        p: "Como cada caixa já foi registrada e lacrada como homogênea (com seu produto, lote e validade), o manifesto é gerado diretamente a partir dos paletes e caixas do envio, sem digitação manual adicional. O resultado é um PDF exportável pronto para a alfândega e, opcionalmente, uma planilha Excel com colunas alinhadas ao formato da IFRC.",
+      },
+    ],
+    exampleH2: "Exemplo de um packing list humanitário",
+    exampleIntro:
+      "Assim fica o detalhamento de um manifesto: uma linha por caixa, com as colunas principais. Os dados são ilustrativos; o manifesto do Araguaney é montado automaticamente a partir das caixas do envio e usa o código de cada caixa.",
+    exampleCols: ["Caixa", "Produto", "Categoria", "Lote", "Validade", "Quantidade", "Unidade", "Peso (kg)"],
+    exampleRows: [
+      ["1", "Paracetamol 500 mg comprimidos", "Medicamentos", "L2407A", "2028-06-30", "200", "caixa com 20", "4,2"],
+      ["2", "Água engarrafada 1,5 L", "Água", "A-0912", "2028-01-15", "96", "garrafa", "152,0"],
+    ],
+    exampleNote:
+      "Packing list e manifesto costumam ser usados como sinônimos na ajuda humanitária. O documento de carga do transportador (conhecimento aéreo ou conhecimento de embarque) é emitido por quem transporta, e o Araguaney não o gera.",
+    erroresH2: "Erros comuns que deixam um envio retido",
+    errores: [
+      { title: "Caixas mistas", desc: "Uma caixa com vários produtos, lotes ou validades diferentes: a alfândega não consegue verificar o conteúdo com precisão." },
+      { title: "Sem manifesto detalhado", desc: "Um envio sem packing list caixa por caixa obriga a uma inspeção física completa, atrasando o desembaraço em dias ou semanas." },
+      { title: "Códigos de material inconsistentes", desc: "Não usar uma classificação reconhecida (IFRC/CICV, UNSPSC) dificulta que a alfândega entenda o que está sendo enviado." },
+      { title: "Sem rastreabilidade de lote/validade em medicamentos", desc: "Medicamentos sem essa informação costumam ser recusados diretamente pela autoridade sanitária do país de destino." },
+    ],
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "O que é um packing list?", a: "É a lista de embalagem: o detalhamento do que cada caixa de um envio contém (produto, lote, validade, quantidade, unidade e peso). A alfândega o usa para verificar o conteúdo sem abrir cada volume." },
+      { q: "Qual a diferença entre um packing list e um manifesto de carga?", a: "Na ajuda humanitária, são usados quase como sinônimos para o detalhamento do conteúdo. Já o manifesto ou documento de carga do transportador é emitido por quem transporta o envio e descreve a carga que leva, não cada produto." },
+      { q: "O que a alfândega de cada país exige?", a: "Muda em cada país, e o Araguaney não presta assessoria aduaneira nem fiscal: registra o que há em cada caixa, quanto pesa e quantos volumes são, e imprime isso. O que o regime do país de destino exige é confirmado pelo despachante aduaneiro ou pela autoridade aduaneira." },
+      { q: "Posso fazer o packing list no Excel?", a: "Sim, desde que cada linha seja uma caixa homogênea e os dados de lote e validade estejam completos. O Araguaney o gera automaticamente a partir das caixas lacradas e exporta um PDF e uma planilha Excel com colunas alinhadas ao formato da IFRC." },
+    ],
+    ctaCardTitle: "Gere manifestos exportáveis desde o primeiro envio",
+    ctaStart: "Começar agora",
+    ctaKnow: "Conheça o Araguaney",
+    steps: [
+      {
+        name: "Embale cada caixa como homogênea",
+        text: "Cada caixa deve conter um só tipo de produto, um só lote e uma só validade. Sem essa ordem, a alfândega não consegue verificar o conteúdo e o envio fica retido.",
+      },
+      {
+        name: "Classifique com um código reconhecido",
+        text: "Atribua a cada caixa uma classificação reconhecida (IFRC/CICV ou UNSPSC) para que a autoridade aduaneira entenda rapidamente o que está sendo enviado.",
+      },
+      {
+        name: "Gere o manifesto caixa por caixa",
+        text: "O packing list deve listar, para cada caixa: código de material, descrição, quantidade, unidade e peso; e, no nível do envio, os paletes e o peso total consolidado.",
+      },
+    ],
+    crossGuideLink: "Guia: como organizar um centro de coleta →",
+    mexicoLink: "Centro de coleta no México: COFEPRIS e alfândega (SAT) →",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
   },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -207,7 +281,7 @@ export async function generateMetadata({
 export default async function AduanaGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -250,7 +324,7 @@ export default async function AduanaGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -374,16 +448,12 @@ export default async function AduanaGuidePage({
 
             <p className="text-[13.5px] mt-6 text-center" style={{ color: "#6E6557" }}>
               <Link href={localizedPath(CROSS_GUIDE_KEY, locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
-                {locale === "es"
-                  ? "Guía: cómo organizar un centro de acopio →"
-                  : "Guide: how to organize a collection center →"}
+                {c.crossGuideLink}
               </Link>
             </p>
             <p className="text-[13.5px] mt-2 text-center" style={{ color: "#6E6557" }}>
               <Link href={localizedPath("centro-de-acopio-mexico", locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
-                {locale === "es"
-                  ? "Centro de acopio en México: COFEPRIS y aduana (SAT) →"
-                  : "Collection center in Mexico: COFEPRIS and customs (SAT) →"}
+                {c.mexicoLink}
               </Link>
             </p>
           </div>

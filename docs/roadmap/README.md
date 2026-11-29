@@ -3,9 +3,9 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (574 tareas)
-    "Listas" : 557
-    "Pendientes" : 4
+pie title Tareas completadas (597 tareas)
+    "Listas" : 579
+    "Pendientes" : 5
     "Canceladas" : 13
 ```
 
@@ -44,7 +44,8 @@ pie title Tareas completadas (574 tareas)
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
 | 31 | [Entrar a un centro con un enlace o un QR](phase-31-center-join-invites.md) | 20 | 0 | 0 | ✅ 100% |
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
-| **Total** | | **557** | **4** | **13** | **🟡 97%** |
+| 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
+| **Total** | | **579** | **5** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -54,7 +55,7 @@ pie title Tareas completadas (574 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (4), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (5), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -63,9 +64,10 @@ pie title Tareas completadas (574 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
-> - **Tiempo (1):**
+> - **Tiempo (2):**
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.
+>   - F33 #23: medir las impresiones de las guías nuevas alrededor del 2027-01-15.
 >
 > Las revisiones mensuales de citas en IA y de Bing (F17 #19 y #20) se cerraron el
 > 2026-11-28 como rutina: viven en [`docs/seo-maintenance.md`](../seo-maintenance.md).
