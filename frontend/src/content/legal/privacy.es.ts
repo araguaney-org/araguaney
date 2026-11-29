@@ -134,7 +134,7 @@ export const privacyEs: LegalDoc = {
           list: [
             "Cookie de sesión (autenticación) — mantiene tu sesión iniciada.",
             "Cookie de protección CSRF — previene ataques de falsificación de petición.",
-            "Cookie de idioma — recuerda tu preferencia de idioma (español/inglés).",
+            "Cookie de idioma — recuerda tu preferencia de idioma (español, inglés o portugués).",
           ],
         },
         "No utilizamos cookies de rastreo ni de publicidad en el panel autenticado. En las páginas públicas de difusión podemos usar analítica web para medir visitas de forma agregada; esta analítica no se carga dentro del panel ni del studio.",

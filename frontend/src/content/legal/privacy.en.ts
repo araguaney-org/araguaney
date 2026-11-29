@@ -133,7 +133,7 @@ export const privacyEn: LegalDoc = {
           list: [
             "Session cookie (authentication) — keeps you signed in.",
             "CSRF protection cookie — prevents cross-site request forgery attacks.",
-            "Language cookie — remembers your language preference (Spanish/English).",
+            "Language cookie — remembers your language preference (Spanish, English or Portuguese).",
           ],
         },
         "We do not use tracking or advertising cookies in the authenticated panel. On public marketing pages we may use web analytics to measure visits in aggregate; this analytics is never loaded inside the panel or the studio.",

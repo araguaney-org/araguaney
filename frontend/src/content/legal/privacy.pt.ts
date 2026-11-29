@@ -134,7 +134,7 @@ export const privacyPt: LegalDoc = {
           list: [
             "Cookie de sessão (autenticação) — mantém sua sessão iniciada.",
             "Cookie de proteção CSRF — previne ataques de falsificação de solicitação.",
-            "Cookie de idioma — lembra sua preferência de idioma (espanhol/inglês).",
+            "Cookie de idioma — lembra sua preferência de idioma (espanhol, inglês ou português).",
           ],
         },
         "Não utilizamos cookies de rastreamento nem de publicidade no painel autenticado. Nas páginas públicas de divulgação, podemos usar análise web para medir visitas de forma agregada; essa análise não é carregada dentro do painel nem do studio.",
@@ -157,6 +157,7 @@ export const privacyPt: LegalDoc = {
               ["Doação pré-registrada on-line que você nunca confirmou por e-mail", "7 dias a partir do último e-mail de confirmação que enviamos a você", "A doação vence e seus dados de contato são eliminados, a menos que você tenha outra doação pendente ou já entregue"],
               ["Fotos que você envia para a sua doação", "Enquanto durar a doação", "São eliminadas do armazenamento quando você as remove, quando cancela sua doação ou quando seu registro vence sem confirmação"],
               ["Link para gerenciar sua doação pré-registrada", "30 dias", "O link deixa de funcionar e é eliminado da nossa base; também é eliminado assim que você entrega a doação"],
+              ["Solicitação para participar de um centro por meio do seu link de convite (nome e e-mail)", "7 dias se você nunca confirmar seu e-mail; 30 dias depois que a coordenação a aprovar ou recusar", "A solicitação é excluída automaticamente. Se foi aprovada, seus dados continuam na sua conta, com o prazo dos dados de conta"],
               ["Eventos de inventário (quem lacrou uma caixa, fechou um palete ou despachou uma remessa)", "Indefinido", "Não são eliminados: sustentam a rastreabilidade da ajuda enviada"],
             ],
           },
