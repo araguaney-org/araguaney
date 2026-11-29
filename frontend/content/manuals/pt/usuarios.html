@@ -1,0 +1,120 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Usuários</span>
+      <h1>Criar e administrar contas</h1>
+      <p class="lede">Aqui os operadores são cadastrados, recebem papel e centro, e têm a senha redefinida quando necessário.</p>
+      <p class="crumbs">Painel › <b>Usuários</b> · /dashboard/admin/users</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> Cria usuários, atribui papel e centro a eles e gerencia seus acessos ao aplicativo.</p>
+        <p><b>Regra básica.</b> Quem pode criar quem depende do seu próprio papel.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Quem pode criar quem</h2>
+        <p class="sect-note">O papel com que você opera determina quais papéis você pode atribuir e em qual centro.</p>
+      </div>
+      <div class="tscroll">
+        <table class="vtable">
+          <thead>
+            <tr>
+              <th>Quem cria</th>
+              <th>Papéis que atribui</th>
+              <th>Centro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">superadmin</td>
+              <td>national_admin (e qualquer outro)</td>
+              <td>qualquer centro ou nenhum</td>
+            </tr>
+            <tr>
+              <td class="mono">national_admin</td>
+              <td>volunteer, coordinator</td>
+              <td>qualquer centro</td>
+            </tr>
+            <tr>
+              <td class="mono">coordinator</td>
+              <td>só volunteer</td>
+              <td>só o próprio centro</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Fluxo de convite</h2>
+        <p class="sect-note">Do cadastro ao primeiro acesso do usuário.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <div>
+            <h3>O admin cria o usuário</h3>
+            <p>O sistema gera uma senha temporária e envia um e-mail de convite.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <div>
+            <h3>O usuário entra com essa senha</h3>
+            <p>O sistema o obriga a trocar a senha (<code>must_change_password</code>).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <div>
+            <h3>O usuário administra seu acesso</h3>
+            <p>No seu perfil, ele pode trocar a senha quando quiser.</p>
+            <span class="hint">Todo usuário novo fica atribuído automaticamente à campanha Doações Gerais.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Redefinir senha</h2>
+        <p class="sect-note">O botão fica em cada linha da lista de usuários; gera uma nova senha temporária e reenvia o e-mail. O alcance depende do seu papel.</p>
+      </div>
+      <div class="reqs">
+        <div class="rrow">
+          <div class="rk">superadmin</div>
+          <div class="rv">Pode redefinir a senha de <code>qualquer usuário</code>.</div>
+        </div>
+        <div class="rrow">
+          <div class="rk">national_admin</div>
+          <div class="rv">Pode redefinir <code>coordinators</code> e <code>volunteers</code>. Não outros national_admins.</div>
+        </div>
+        <div class="rrow">
+          <div class="rk">coordinator</div>
+          <div class="rv">Só <code>volunteers</code> do seu próprio centro.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Permissões</h2>
+      </div>
+      <div class="perm">
+        <p>A gestão de usuários de domínio é feita pelo <code>national_admin</code>; o <code>coordinator</code> só adiciona volunteers e redefine a senha deles no seu próprio centro. Os <code>national_admin</code> são criados e gerenciados pelo superadmin no Studio.</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Usuários</span>
+      <span>Relacionado: Centros · Campanhas</span>
+    </div>
+
+  </div>
+</div>

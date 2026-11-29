@@ -79,7 +79,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: site_title,
       description: site_description,
       type: "website",
-      locale: locale === "en" ? "en_US" : "es_MX",
+      locale: { es: "es_MX", en: "en_US", pt: "pt_BR" }[locale],
     },
     twitter: {
       card: "summary_large_image",
@@ -99,7 +99,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang={locale}
+      lang={locale === "pt" ? "pt-BR" : locale}
       className={`${hanken.variable} ${sourceSerif.variable} h-full antialiased`}
     >
       {/* Las extensiones del navegador (ColorZilla, Grammarly…) inyectan atributos en

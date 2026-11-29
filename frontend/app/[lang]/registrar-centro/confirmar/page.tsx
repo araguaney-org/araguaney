@@ -49,6 +49,23 @@ const CONTENT: Record<Locale, Content> = {
       loginCta: "Sign in",
     },
   },
+  pt: {
+    metaTitle: "Confirmar solicitação de centro",
+    description: "Confirme sua solicitação de cadastro de centro de coleta.",
+    labels: {
+      loading: "Confirmando sua solicitação…",
+      successTitle: "E-mail verificado",
+      successBody:
+        "Seu e-mail foi confirmado. Agora a equipe do Araguaney vai analisar sua solicitação. Quando ela for aprovada, você receberá um e-mail com uma senha temporária para acessar seu centro. Não é preciso fazer mais nada por enquanto.",
+      invalidTitle: "Link inválido",
+      invalidBody:
+        "Este link de confirmação não é válido, já foi usado ou expirou. Se você já o confirmou, sua solicitação continua em análise.",
+      errorTitle: "Algo deu errado",
+      errorBody: "Não foi possível confirmar sua solicitação agora. Tente novamente mais tarde.",
+      homeCta: "Ir para o início",
+      loginCta: "Entrar",
+    },
+  },
 }
 
 export async function generateMetadata({

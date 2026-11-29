@@ -6,7 +6,7 @@ import { FaqSection } from "@/components/FaqSection"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
-import { type Locale, type RouteKey, localizedPath } from "@/lib/routes"
+import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { faqSchema, breadcrumbSchema } from "@/lib/structured-data"
 
@@ -39,7 +39,7 @@ interface Content {
   crumbSelf: string
 }
 
-const CONTENT: Record<Locale, Content> = {
+const CONTENT: Record<SiteLocale, Content> = {
   es: {
     metaTitle: "Preguntas frecuentes",
     ogTitle: "Preguntas frecuentes — Araguaney",
@@ -163,7 +163,7 @@ const CONTENT: Record<Locale, Content> = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -180,7 +180,7 @@ export async function generateMetadata({
 export default async function FaqHubPage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

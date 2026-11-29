@@ -5,13 +5,14 @@ import Link from "next/link"
 import { acceptTermsAction } from "@/lib/actions"
 import { useDict } from "@/context/DictionaryContext"
 import { useLocale } from "@/context/LocaleContext"
+import { localizedPath } from "@/lib/routes"
 
 export default function AcceptTermsPage() {
   const dict = useDict()
   const t = dict.auth.accept_terms
   const locale = useLocale()
-  const termsHref = locale === "en" ? "/terms" : "/terminos"
-  const privacyHref = locale === "en" ? "/privacy" : "/aviso-de-privacidad"
+  const termsHref = localizedPath("terminos", locale)
+  const privacyHref = localizedPath("aviso-de-privacidad", locale)
   const [state, formAction, isPending] = useActionState(acceptTermsAction, null)
 
   return (

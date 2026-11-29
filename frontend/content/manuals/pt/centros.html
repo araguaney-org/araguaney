@@ -1,0 +1,69 @@
+<div class="doc"><div class="wrap">
+
+  <span class="eyebrow">Módulo · Centros</span>
+  <h1>Os centros de coleta</h1>
+  <p class="lede">Cada centro de coleta é um espaço próprio (um tenant): seu estoque fica isolado do dos demais, e o painel nacional soma todos eles.</p>
+  <p class="crumbs">Painel › <b>Centros</b> · /dashboard/centers</p>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que é este módulo</h2>
+    </div>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Permite cadastrar e administrar os centros da coordenação.</p>
+      <p><b>Por que importa.</b> O centro é a unidade básica: todo usuário, caixa, palete e remessa pertence a um centro.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que define um centro</h2>
+    </div>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Nome</div>
+        <div class="rv">O nome com que o centro de coleta é identificado na coordenação.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">País</div>
+        <div class="rv">O país onde o centro opera (<code>country_code</code>).</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Status</div>
+        <div class="rv">Indica se o centro está ativo ou inativo.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Isolamento de dados</h2>
+      <p class="sect-note">Este modelo é o que torna barata a agregação nacional.</p>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Cada centro vê o que é seu</h3>
+        <p>Os operadores de um centro só veem e mexem no próprio estoque. Nada do que registram se mistura com o de outros centros.</p>
+      </div>
+      <div class="card">
+        <h3>O nacional soma todos</h3>
+        <p>O national_admin, sem centro atribuído (<code>center_id</code> NULL), vê o agregado de todos os centros ao mesmo tempo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>Criar e editar centros cabe ao <code>national_admin</code>. Os perfis <code>volunteer</code> e <code>coordinator</code> operam dentro do seu centro, mas não criam centros.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Centros</span>
+    <span>Relacionado: Usuários · Painel Nacional</span>
+  </div>
+
+</div></div>

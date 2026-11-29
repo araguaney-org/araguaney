@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { setLocale } from "@/lib/locale-actions"
-import { localizedPath } from "@/lib/routes"
+import { localizedPath, SITE_LOCALES } from "@/lib/routes"
 import type { Locale, Dictionary } from "@/lib/i18n"
 
 const LOGO =
@@ -23,8 +23,8 @@ interface Props {
   localeLinks?: Partial<Record<Locale, string>>
 }
 
-const FLAG: Record<Locale, string> = { es: "🇲🇽", en: "🇺🇸" }
-const OTHER_LOCALE: Record<Locale, Locale> = { es: "en", en: "es" }
+const FLAG: Record<Locale, string> = { es: "🇲🇽", en: "🇺🇸", pt: "🇧🇷" }
+const NAME: Record<Locale, string> = { es: "Español", en: "English", pt: "Português" }
 
 const PILL_PRIMARY = { background: "#1F5E8C", color: "#fff", borderRadius: 99 }
 const PILL_OUTLINE = {
@@ -34,7 +34,8 @@ const PILL_OUTLINE = {
 }
 
 interface LocaleSwitcherProps {
-  locale: Locale
+  /** El idioma al que lleva este control. */
+  target: Locale
   /** Cuando la página existe con URL propia por idioma, se navega a ella. */
   href?: string
   className: string
@@ -47,18 +48,17 @@ interface LocaleSwitcherProps {
  * a mano hacía que se desincronizaran al primer ajuste.
  */
 function LocaleSwitcher({
-  locale,
+  target,
   href,
   className,
   onSwitch,
 }: LocaleSwitcherProps) {
-  const other = OTHER_LOCALE[locale]
-  const label = `Switch to ${other === "en" ? "English" : "Español"}`
+  const label = NAME[target]
   const style = { border: "1.5px solid #EAD9B0", color: "#52493D" }
   const content = (
     <>
-      <span>{FLAG[other]}</span>
-      <span>{other === "en" ? "EN" : "ES"}</span>
+      <span>{FLAG[target]}</span>
+      <span>{target.toUpperCase()}</span>
     </>
   )
 
@@ -82,13 +82,18 @@ export default function HomeNav({ dict, locale, localeLinks }: Props) {
   const [open, setOpen] = useState(false)
   const [, startTransition] = useTransition()
 
-  const other = OTHER_LOCALE[locale]
-  const otherHref = localeLinks?.[other]
-  const showSwitcher = !localeLinks || otherHref !== undefined
+  // Un control por cada idioma al que se puede ir desde esta página. Con
+  // enlaces por idioma, solo los que la página tiene; sin ellos (páginas que
+  // siguen la cookie), los del sitio completo.
+  const targets: { locale: Locale; href?: string }[] = localeLinks
+    ? (Object.entries(localeLinks) as [Locale, string | undefined][])
+        .filter(([l, href]) => l !== locale && href !== undefined)
+        .map(([l, href]) => ({ locale: l, href }))
+    : SITE_LOCALES.filter((l) => l !== locale).map((l) => ({ locale: l }))
 
-  function switchLocale() {
+  function switchLocale(next: Locale) {
     startTransition(async () => {
-      await setLocale(other)
+      await setLocale(next)
     })
   }
 
@@ -156,14 +161,15 @@ export default function HomeNav({ dict, locale, localeLinks }: Props) {
               </Link>
             ))}
 
-            {showSwitcher && (
+            {targets.map((t) => (
               <LocaleSwitcher
-                locale={locale}
-                href={otherHref}
-                onSwitch={switchLocale}
+                key={t.locale}
+                target={t.locale}
+                href={t.href}
+                onSwitch={() => switchLocale(t.locale)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors"
               />
-            )}
+            ))}
 
             <Link
               href={localizedPath("registrar-centro", locale)}
@@ -184,14 +190,15 @@ export default function HomeNav({ dict, locale, localeLinks }: Props) {
 
           {/* Mobile and tablet right side */}
           <div className="xl:hidden flex items-center gap-3 md:gap-4">
-            {showSwitcher && (
+            {targets.map((t) => (
               <LocaleSwitcher
-                locale={locale}
-                href={otherHref}
-                onSwitch={switchLocale}
+                key={t.locale}
+                target={t.locale}
+                href={t.href}
+                onSwitch={() => switchLocale(t.locale)}
                 className="flex items-center gap-1 md:gap-1.5 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full text-[12px] md:text-[13px] font-semibold transition-colors"
               />
-            )}
+            ))}
 
             {/*
               En tableta sobra ancho para la acción principal aunque los links

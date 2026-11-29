@@ -5,11 +5,11 @@ import HomeFooter from "@/components/HomeFooter"
 import DonationForm, { type DonationFormLabels } from "@/components/DonationForm"
 import { getDictionary } from "@/lib/i18n"
 import { alternates } from "@/lib/seo"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 
 const KEY = "donar"
 
-const META: Record<Locale, { title: string; description: string }> = {
+const META: Record<SiteLocale, { title: string; description: string }> = {
   es: {
     title: "Registra tu donación antes de llevarla",
     description:
@@ -22,7 +22,7 @@ const META: Record<Locale, { title: string; description: string }> = {
   },
 }
 
-const LABELS: Record<Locale, DonationFormLabels> = {
+const LABELS: Record<SiteLocale, DonationFormLabels> = {
   es: {
     firstName: "Nombre", lastName: "Apellido", email: "Correo electrónico",
     phone: "Teléfono", phoneHint: "Opcional. Solo por si el centro necesita contactarte.",
@@ -74,7 +74,7 @@ const LABELS: Record<Locale, DonationFormLabels> = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   return { ...META[lang], alternates: alternates(KEY, lang) }
@@ -83,7 +83,7 @@ export async function generateMetadata({
 export default async function DonatePage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang } = await params
   const dict = await getDictionary(lang)

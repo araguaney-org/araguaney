@@ -8,7 +8,7 @@ import {
   LICENSE_URL,
   SOURCE_REPO_URL,
 } from "@/lib/seo"
-import type { Locale } from "@/lib/routes"
+import type { SiteLocale } from "@/lib/routes"
 
 // JSON-LD structured-data builders (schema.org). Emitted via <JsonLd /> so
 // Google gets rich results and AI crawlers get machine-readable context.
@@ -34,7 +34,7 @@ export const FOUNDER_ID = `${SITE_URL}/#founder`
 // emite /nosotros vía founderPersonSchema.
 const FOUNDER_REF: Schema = { "@type": "Person", "@id": FOUNDER_ID, name: FOUNDER.name }
 
-export function founderPersonSchema(locale: Locale): Schema {
+export function founderPersonSchema(locale: SiteLocale): Schema {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -104,7 +104,7 @@ export const SOFTWARE_APPLICATION_SCHEMA: Schema = {
 
 // AboutPage for /nosotros — marks it as the entity home and links it to the
 // Organization (which carries sameAs / founder / foundingDate).
-export function aboutPageSchema({ path, locale }: { path: string; locale: Locale }): Schema {
+export function aboutPageSchema({ path, locale }: { path: string; locale: SiteLocale }): Schema {
   const url = absoluteUrl(path)
   return {
     "@context": "https://schema.org",
@@ -119,7 +119,7 @@ interface ArticleInput {
   title: string
   description: string
   path: string
-  locale: Locale
+  locale: SiteLocale
   datePublished?: string
   dateModified?: string
 }
@@ -163,7 +163,7 @@ interface HowToInput {
   description: string
   path: string
   steps: readonly HowToStep[]
-  locale: Locale
+  locale: SiteLocale
   datePublished?: string
   dateModified?: string
 }
@@ -225,7 +225,7 @@ export function definedTermSetSchema(
   name: string,
   path: string,
   terms: readonly DefinedTerm[],
-  locale: Locale,
+  locale: SiteLocale,
 ): Schema {
   const url = absoluteUrl(path)
   return {

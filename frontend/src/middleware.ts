@@ -15,7 +15,7 @@ import {
 // The panel/studio are NOT in the public slug map (sub-3): they keep the same
 // slug and only take a locale PREFIX (/en/dashboard/...). ES stays unprefixed.
 const LOCALE_COOKIE = "locale"
-const PANEL_PREFIX = /^\/en(?=\/dashboard(?:\/|$)|\/studio(?:\/|$))/
+const PANEL_PREFIX = /^\/(en|pt)(?=\/dashboard(?:\/|$)|\/studio(?:\/|$))/
 
 // ── i18n: map public URLs onto the app/[lang] tree ────────────────────────────
 // - default locale (es) is unprefixed; others are prefixed (/en/...).
@@ -44,6 +44,17 @@ function handleI18n(req: NextRequest): NextResponse | null {
     const res = NextResponse.rewrite(url)
     res.headers.set("x-locale", urlLocale)
     return res
+  }
+
+  // A locale prefix on a page that doesn't exist in that language (e.g. /pt/guias
+  // or /pt): send the person to the Spanish version instead of a 404.
+  if (hasPrefix && slug === "") {
+    const home = localizedPath("", urlLocale)
+    if (home !== pathname) {
+      const dest = new URL(home, req.url)
+      dest.search = req.nextUrl.search
+      return NextResponse.redirect(dest, 307)
+    }
   }
 
   // Non-canonical: the slug exists but under a different locale/prefix →
@@ -76,13 +87,14 @@ const runAuth = auth((req) => {
   // Panel URL-locale (sub-3): strip an /en prefix that precedes a panel route so
   // the auth checks run against the physical path. The prefix is the source of
   // truth for the locale; a bare (unprefixed) path keeps the cookie-based locale.
-  const hasPanelPrefix = PANEL_PREFIX.test(pathname)
-  const locale: Locale = hasPanelPrefix ? "en" : DEFAULT_LOCALE
+  const panelMatch = pathname.match(PANEL_PREFIX)
+  const hasPanelPrefix = panelMatch !== null
+  const locale: Locale = panelMatch ? (panelMatch[1] as Locale) : DEFAULT_LOCALE
   const logical = hasPanelPrefix ? pathname.replace(PANEL_PREFIX, "") : pathname
   // Re-apply the current prefix to an in-panel redirect target so navigation
   // stays inside the same locale.
   const withPrefix = (p: string) =>
-    hasPanelPrefix && (p.startsWith("/dashboard") || p.startsWith("/studio")) ? `/en${p}` : p
+    hasPanelPrefix && (p.startsWith("/dashboard") || p.startsWith("/studio")) ? `/${locale}${p}` : p
 
   const isAuthPage = logical.startsWith("/login") || logical.startsWith("/register")
   const isDashboard = logical.startsWith("/dashboard")
@@ -104,7 +116,7 @@ const runAuth = auth((req) => {
   if (isAuthPage && isLoggedIn) {
     // Landing honors the cookie so a returning EN user lands on /en/dashboard.
     const cookieLocale = req.cookies.get(LOCALE_COOKIE)?.value
-    const landing = cookieLocale === "en" ? "/en/dashboard" : "/dashboard"
+    const landing = cookieLocale === "en" || cookieLocale === "pt" ? `/${cookieLocale}/dashboard` : "/dashboard"
     return NextResponse.redirect(new URL(landing, req.url))
   }
   if (isStudio && platformRole !== "superadmin") {
@@ -203,5 +215,6 @@ export const config = {
     "/escenarios/:path*",
     "/scenarios/:path*",
     "/en/:path*",
+    "/pt/:path*",
   ],
 }

@@ -23,6 +23,14 @@ const COPY: Record<Locale, Record<string, string>> = {
     failTitle: "We could not confirm",
     missing: "The confirmation link is missing. Open it from the email we sent you.",
   },
+  pt: {
+    title: "Confirmação de doação",
+    okTitle: "Pronto! Sua doação está registrada",
+    okBody: "Enviamos por e-mail seu código e o link para editá-la ou cancelá-la. Mostre o código quando chegar ao centro de coleta.",
+    codeLabel: "Seu código",
+    failTitle: "Não foi possível confirmar",
+    missing: "Falta o link de confirmação. Abra-o a partir do e-mail que enviamos.",
+  },
 }
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -46,7 +54,11 @@ export default async function ConfirmDonationPage({
       <HomeNav
         dict={dict.nav}
         locale={lang}
-        localeLinks={{ es: localizedPath("donar/confirmar", "es"), en: localizedPath("donar/confirmar", "en") }}
+        localeLinks={{
+          es: localizedPath("donar/confirmar", "es"),
+          en: localizedPath("donar/confirmar", "en"),
+          pt: localizedPath("donar/confirmar", "pt"),
+        }}
       />
       {/* flex-1 + centrado: el <body> del layout raíz es min-h-full flex-col, así
           que un main que crece empuja el footer al fondo aunque el contenido sea

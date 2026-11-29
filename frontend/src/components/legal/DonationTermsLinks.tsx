@@ -19,6 +19,12 @@ const COPY: Record<Locale, { before: string; terms: string; and: string; policy:
     and: " and the ",
     policy: "Donation Acceptance Policy",
   },
+  pt: {
+    before: "Leia os ",
+    terms: "Termos de Doação",
+    and: " e a ",
+    policy: "Política de Aceitação de Doações",
+  },
 }
 
 interface Props {

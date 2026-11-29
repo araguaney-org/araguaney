@@ -1,13 +1,15 @@
 import type { Metadata } from "next"
 import LegalDoc from "@/components/legal/LegalDoc"
+import type { LegalDoc as LegalDocData } from "@/content/legal/types"
 import { getDictionary } from "@/lib/i18n"
 import { alternates } from "@/lib/seo"
 import { type Locale, localizedPath } from "@/lib/routes"
 import { privacyEs } from "@/content/legal/privacy.es"
 import { privacyEn } from "@/content/legal/privacy.en"
+import { privacyPt } from "@/content/legal/privacy.pt"
 
 const KEY = "aviso-de-privacidad"
-const DOC = { es: privacyEs, en: privacyEn }
+const DOC: Record<Locale, LegalDocData> = { es: privacyEs, en: privacyEn, pt: privacyPt }
 const META: Record<Locale, { title: string; description: string }> = {
   es: {
     title: "Aviso de Privacidad",
@@ -18,6 +20,11 @@ const META: Record<Locale, { title: string; description: string }> = {
     title: "Privacy Notice",
     description:
       "Araguaney Privacy Notice: what personal data we process about users, for what purposes, our processors, and how to exercise your data rights.",
+  },
+  pt: {
+    title: "Aviso de Privacidade",
+    description:
+      "Aviso de Privacidade do Araguaney: quais dados pessoais tratamos das pessoas usuárias, para quais finalidades, com quais encarregados e como exercer seus direitos ARCO.",
   },
 }
 
@@ -45,7 +52,11 @@ export default async function PrivacyPage({
     <LegalDoc
       dict={dict}
       locale={lang}
-      localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+      localeLinks={{
+        es: localizedPath(KEY, "es"),
+        en: localizedPath(KEY, "en"),
+        pt: localizedPath(KEY, "pt"),
+      }}
       doc={DOC[lang]}
     />
   )

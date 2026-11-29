@@ -1,0 +1,86 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Operação · Documentos</span>
+      <h1>Quais documentos o Araguaney gera e o que você precisa preencher</h1>
+      <p class="lede">O Araguaney sabe o que há nas suas caixas e quanto pesam, porque você registrou caixa por caixa. O que ele não sabe —nem pretende saber— é o que a autoridade do seu país exige. Este guia traça essa linha com clareza, para que você saiba exatamente com o que chega ao seu despachante aduaneiro e o que cabe a ele.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Ajuda</b> &rsaquo; Documentos de transporte</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O Araguaney é um software, não uma fundação nem um assessor fiscal.</b> Não emite documentos fiscais, não carimba, não declara perante nenhuma alfândega e não interpreta o regime tributário de nenhum país. Ele gera os dados da sua carga e os imprime junto com os dados que você registrou sobre a sua organização.</p>
+        <p>Isso não é uma limitação pela qual estejamos pedindo desculpas: é o que faz a ferramenta servir igualmente no México, na Colômbia ou onde for preciso no ano que vem.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O que a plataforma produz</span>
+        <h2>Três documentos por remessa</h2>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Manifesto / packing list</h3>
+          <p>O detalhamento completo: cada palete, cada caixa, com produto, lote, validade, quantidade e peso. É o documento que demonstra o que a remessa contém e quem a preparou. Sai em PDF para imprimir e em Excel para quem precisar dele em colunas.</p>
+        </div></div>
+
+        <div class="step"><span class="n">2</span><div>
+          <h3>Declaração de mercadorias</h3>
+          <p>O resumo que quem movimenta a carga pede: quais mercadorias vão (agrupadas por produto, não caixa por caixa), quanto pesam, quantos volumes são, de onde saem e para onde vão, e quem despacha. Sai em Excel e em JSON, caso sua transportadora ou seu despachante aduaneiro o integre ao próprio sistema.</p>
+          <p>No topo do arquivo aparece a lista de <b>dados que faltam</b>. Se disser que falta o peso bruto, é porque nenhum palete foi pesado; se disser que falta sua identificação fiscal, é porque ela não está registrada no seu centro.</p>
+        </div></div>
+
+        <div class="step"><span class="n">3</span><div>
+          <h3>Etiquetas de caixa e de palete</h3>
+          <p>Com o QR, para que qualquer pessoa na cadeia possa ver a ficha sem abrir nada. A etiqueta do palete também traz a legenda de doação humanitária sem valor comercial.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O que você preenche</span>
+        <h2>Os dados da sua organização</h2>
+        <p class="sect-note">São registrados uma vez, em <b>Centros</b>, e aparecem em todos os seus documentos. Nós os imprimimos tal como estão: não os validamos nem os interpretamos.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Razão social</h3>
+          <p>O nome legal da sua organização, que quase nunca é igual ao nome com que o centro opera. Nos documentos vai o legal.</p>
+        </div></div>
+
+        <div class="step"><span class="n">2</span><div>
+          <h3>Identificação fiscal</h3>
+          <p>A que o seu país usar: RFC, RIF, NIT, EIN, qualquer uma. Não verificamos o formato de propósito — validar o de um país quebraria todos os demais.</p>
+        </div></div>
+
+        <div class="step"><span class="n">3</span><div>
+          <h3>Endereço</h3>
+          <p>O do centro que despacha. É a origem que viaja na declaração.</p>
+        </div></div>
+
+        <div class="step"><span class="n">4</span><div>
+          <h3>Código tarifário dos seus produtos (opcional)</h3>
+          <p>No catálogo, cada tipo de produto pode ter seu código <b>HS</b> (Sistema Harmonizado), o que quase 200 países usam na alfândega. Se você o cadastrar, ele viaja na declaração e poupa trabalho ao seu despachante aduaneiro. Se não, o documento o marca como faltante.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O que não cabe a nós</span>
+        <h2>Com isto você vai ao seu despachante aduaneiro</h2>
+      </div>
+      <div class="intro-card">
+        <p><b>Quem emite o documento de transporte e com quais regras</b> depende do seu país, de quem movimenta a carga e do tipo de deslocamento. Isso é resolvido pelo seu despachante aduaneiro, sua transportadora ou seu contador — nós fornecemos os dados.</p>
+        <p><b>Se o seu país exigir um complemento ou formato específico</b>, avise-nos. Podemos adicionar um perfil que traduza os nomes de campo da declaração para esse formato. O que não vamos fazer é interpretar as regras por você: um dado fiscal errado que sai do nosso sistema é pior do que um que falta, porque ninguém o revisa.</p>
+        <p><b>O fato de uma doação não ter valor comercial não a isenta de nada por si só.</b> Pergunte a um profissional do seu país o que se aplica ao seu caso; a resposta muda conforme onde você está e quem transporta.</p>
+      </div>
+    </section>
+
+  </div>
+</div>

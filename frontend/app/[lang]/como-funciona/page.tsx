@@ -5,13 +5,13 @@ import HomeFooter from "@/components/HomeFooter"
 import { CtaLink } from "@/components/CtaLink"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { howToSchema, breadcrumbSchema, type Schema } from "@/lib/structured-data"
 
 const KEY = "como-funciona"
 
-// ── Locale-independent structural data ────────────────────────────────────────
+// ── SiteLocale-independent structural data ────────────────────────────────────────
 // SVG pipeline paths, rule numbers and standard codes never change between
 // languages, so they live outside CONTENT and get zipped with localized copy.
 const STAGE_D = [
@@ -74,7 +74,7 @@ interface Content {
   crumbSelf: string
 }
 
-const CONTENT: Record<Locale, Content> = {
+const CONTENT: Record<SiteLocale, Content> = {
   es: {
     metaTitle: "Cómo funciona Araguaney",
     ogTitle: "Cómo funciona Araguaney — Araguaney",
@@ -249,7 +249,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -266,7 +266,7 @@ export async function generateMetadata({
 export default async function ComoFuncionaPage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

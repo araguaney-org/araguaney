@@ -127,9 +127,11 @@ export async function confirmDonation(token: string, locale = "es"): Promise<Don
     return {
       ok: false,
       error:
-        locale === "en"
-          ? "This link is invalid or has already been used."
-          : "Este enlace es inválido o ya fue utilizado.",
+        ({
+          es: "Este enlace es inválido o ya fue utilizado.",
+          en: "This link is invalid or has already been used.",
+          pt: "Este link é inválido ou já foi usado.",
+        } as Record<string, string>)[locale] ?? "Este enlace es inválido o ya fue utilizado.",
     }
   }
 }

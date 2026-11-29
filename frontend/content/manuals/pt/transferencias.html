@@ -1,0 +1,182 @@
+<div class="doc"><div class="wrap">
+
+  <header>
+    <span class="eyebrow">Módulo · Transferências</span>
+    <h1>Mover inventário entre centros</h1>
+    <p class="lede">Uma transferência move caixas lacradas de um centro para outro, com aprovação no meio e rastreabilidade de ponta a ponta.</p>
+    <p class="crumbs">Painel › <b>Transferências</b> · /dashboard/transfers</p>
+  </header>
+
+  <section>
+    <div class="sect-head"><h2>De relance</h2></div>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Permite solicitar, aprovar e receber traslados de caixas entre centros.</p>
+      <p><b>Por que importa.</b> Permite reequilibrar o estoque para onde ele faz falta sem perder o rastro de nenhuma caixa.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O estado de uma transferência</h2>
+      <p class="sect-note">Cada mudança de estado fica registrada com quem a fez e quando.</p>
+    </div>
+    <div class="machine">
+      <p class="desc">Percurso normal de uma transferência, desde que é solicitada até que o destino a recebe.</p>
+      <div class="flow">
+        <span class="pill">REQUESTED</span>
+        <span class="arrow">→</span>
+        <span class="pill blue">APPROVED</span>
+        <span class="arrow">→</span>
+        <span class="pill blue">IN_TRANSIT</span>
+        <span class="arrow">→</span>
+        <span class="pill green">RECEIVED</span>
+      </div>
+      <p class="branch" style="margin-top:12px;">ou REJECTED a partir de REQUESTED</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head"><h2>Passo a passo</h2></div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>A origem cria a transferência</h3>
+          <p>O centro de origem escolhe o centro de <span class="hl">destino</span> e seleciona as caixas que quer mover. Ela fica em <b>REQUESTED</b>.</p>
+          <span class="hint">Uma caixa não pode ser transferida se estiver em um palete ou em outra transferência ativa.</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>É aprovada (ou rejeitada)</h3>
+          <p>No centro de origem, a solicitação é revisada e aprovada (passa para <b>APPROVED</b>) ou rejeitada (passa para <b>REJECTED</b>).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>A origem a marca em trânsito</h3>
+          <p>Uma vez aprovada, a origem marca a transferência como em trânsito e ela passa para <b>IN_TRANSIT</b>: as caixas já estão a caminho.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <div>
+          <h3>O destino a recebe</h3>
+          <p>O centro de destino confirma o recebimento e a transferência passa para <b>RECEIVED</b>. As caixas ficam no destino.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Que caixa pode ser transferida</h2>
+      <p class="sect-note">Uma caixa deve cumprir todas estas condições para poder ser incluída.</p>
+    </div>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Lacrada</div>
+        <div class="rv">Deve estar no estado <code>SEALED</code>. As caixas em rascunho não podem ser movidas.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Do centro de origem</div>
+        <div class="rv">A caixa tem que pertencer ao centro que cria a transferência.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Fora de palete</div>
+        <div class="rv">Se a caixa estiver atribuída a um palete, não pode ser transferida.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Fora de outra transferência ativa</div>
+        <div class="rv">A caixa não pode já estar incluída em outra transferência em andamento.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Origem ≠ destino</div>
+        <div class="rv">O centro de origem e o de destino têm que ser diferentes.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head"><h2>Quem faz cada passo</h2></div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Centro de origem</h3>
+        <p>Cria a transferência, aprova ou rejeita, e a marca em trânsito.</p>
+      </div>
+      <div class="card">
+        <h3>Centro de destino</h3>
+        <p>Recebe a transferência e confirma que as caixas chegaram.</p>
+      </div>
+    </div>
+    <p class="sect-note">O <span class="hl">national_admin</span> pode intervir em qualquer um dos passos, em qualquer centro.</p>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Quando algo falha</h2>
+      <p class="sect-note">Estas são as mensagens que você verá quando uma transferência não puder ser concluída.</p>
+    </div>
+
+    <div class="reason">
+      <div class="x">✕</div>
+      <div>
+        <h3>Mesmo centro</h3>
+        <p>Você escolheu o mesmo centro como origem e como destino.</p>
+        <span class="msg">Origin and destination must differ</span>
+      </div>
+    </div>
+
+    <div class="reason">
+      <div class="x">✕</div>
+      <div>
+        <h3>A caixa não está lacrada</h3>
+        <p>Você tentou transferir uma caixa que ainda não está no estado SEALED.</p>
+        <span class="msg">Box … must be SEALED to transfer</span>
+      </div>
+    </div>
+
+    <div class="reason">
+      <div class="x">✕</div>
+      <div>
+        <h3>A caixa está em um palete</h3>
+        <p>A caixa já faz parte de um palete e não pode ser movida separadamente.</p>
+        <span class="msg">Box … is assigned to a pallet</span>
+      </div>
+    </div>
+
+    <div class="reason">
+      <div class="x">✕</div>
+      <div>
+        <h3>A caixa já está em outra transferência</h3>
+        <p>A caixa está incluída em outra transferência ativa.</p>
+        <span class="msg">Box … is already in an active transfer</span>
+      </div>
+    </div>
+
+    <div class="reason">
+      <div class="x">✕</div>
+      <div>
+        <h3>Só o destino recebe</h3>
+        <p>Só o coordinator do centro de destino pode confirmar o recebimento.</p>
+        <span class="msg">Only the destination coordinator can receive</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head"><h2>Permissões</h2></div>
+    <div class="perm">
+      <p>O <code>coordinator</code> só pode criar transferências que envolvam o seu próprio centro. Aprovar, rejeitar e enviar cabe ao <code>coordinator</code> do centro de <b>origem</b>; receber cabe ao <code>coordinator</code> do centro de <b>destino</b>.</p>
+      <p>O <code>national_admin</code> pode realizar qualquer uma dessas ações em qualquer centro.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Transferências</span>
+    <span>Relacionado: Caixas</span>
+  </div>
+
+</div></div>

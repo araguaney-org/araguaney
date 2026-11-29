@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import { apiFetch, ApiError } from "@/lib/api"
 import { verifyTurnstile } from "@/lib/turnstile"
-import type { Locale } from "@/lib/routes"
+import { isLocale, type Locale } from "@/lib/routes"
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -49,7 +49,7 @@ const submitSchema = z.object({
   social_url: z.string().trim().url().startsWith("https://").max(300).optional(),
   message: z.string().trim().max(2000).optional(),
   turnstileToken: z.string().min(1),
-  locale: z.enum(["es", "en"]),
+  locale: z.enum(["es", "en", "pt"]),
 })
 
 export type SubmitCenterApplicationInput = z.input<typeof submitSchema>
@@ -59,33 +59,34 @@ const MESSAGES: Record<string, Record<Locale, string>> = {
   ALREADY_REGISTERED: {
     es: "Este correo ya tiene una cuenta. Inicia sesión.",
     en: "This email already has an account. Please sign in.",
+    pt: "Este e-mail já tem uma conta. Faça login.",
   },
   DUPLICATE_APPLICATION: {
     es: "Ya existe una solicitud abierta para este correo o centro.",
     en: "There is already an open application for this email or center.",
+    pt: "Já existe uma solicitação aberta para este e-mail ou centro.",
   },
   INVALID: {
     es: "Datos inválidos. Revisa el formulario.",
     en: "Invalid data. Please review the form.",
+    pt: "Dados inválidos. Revise o formulário.",
   },
   TURNSTILE: {
     es: "Verificación de seguridad fallida. Intenta de nuevo.",
     en: "Security check failed. Please try again.",
+    pt: "A verificação de segurança falhou. Tente novamente.",
   },
   GENERIC: {
     es: "No se pudo enviar la solicitud. Intenta más tarde.",
     en: "We couldn't submit the application. Please try again later.",
+    pt: "Não foi possível enviar a solicitação. Tente novamente mais tarde.",
   },
 }
 
 function localeOf(input: unknown): Locale {
-  if (
-    typeof input === "object" &&
-    input !== null &&
-    "locale" in input &&
-    (input as { locale?: unknown }).locale === "en"
-  ) {
-    return "en"
+  if (typeof input === "object" && input !== null && "locale" in input) {
+    const value = String((input as { locale?: unknown }).locale)
+    if (isLocale(value)) return value
   }
   return "es"
 }

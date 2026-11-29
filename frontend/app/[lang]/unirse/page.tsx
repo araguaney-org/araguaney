@@ -82,6 +82,35 @@ const CONTENT: Record<Locale, Content> = {
         "We sent you a link to confirm your email; that's where you choose your password. If you don't see it in a few minutes, check your spam folder.",
     },
   },
+  pt: {
+    metaTitle: "Participe de um centro de coleta",
+    eyebrow: "Voluntariado",
+    h1: "Participe de {center}",
+    leadApproval:
+      "Crie sua conta de voluntariado. Enviaremos um e-mail para você confirmar e, depois, a coordenação do centro aprovará sua entrada.",
+    leadDirect:
+      "Crie sua conta de voluntariado. Enviaremos um e-mail para você confirmar e, assim que confirmar, poderá entrar.",
+    invalidTitle: "Este link não é válido",
+    invalidBody:
+      "O link não existe, expirou ou o centro o desativou. Peça um novo à coordenação do centro.",
+    homeCta: "Ir para o início",
+    haveAccount: "Já tem conta?",
+    loginCta: "Entrar",
+    form: {
+      fullName: "Nome completo",
+      email: "E-mail",
+      termsPrefix: "Aceito os",
+      termsLink: "Termos de uso",
+      termsAnd: "e o",
+      privacyLink: "Aviso de privacidade",
+      submit: "Criar minha conta",
+      submitting: "Enviando…",
+      turnstileError: "Conclua a verificação de segurança.",
+      successTitle: "Verifique seu e-mail",
+      successBody:
+        "Enviamos um link para confirmar seu e-mail; é lá que você escolhe sua senha. Se não o encontrar em alguns minutos, verifique a pasta de spam.",
+    },
+  },
 }
 
 export async function generateMetadata({
@@ -118,7 +147,11 @@ export default async function JoinPage({
       <HomeNav
         dict={dict.nav}
         locale={locale}
-        localeLinks={{ es: localizedPath(KEY, "es") + query, en: localizedPath(KEY, "en") + query }}
+        localeLinks={{
+          es: localizedPath(KEY, "es") + query,
+          en: localizedPath(KEY, "en") + query,
+          pt: localizedPath(KEY, "pt") + query,
+        }}
       />
       <div className="h-[56px] md:hidden" />
 

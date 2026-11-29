@@ -654,7 +654,9 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
 - API calls via `apiFetch` de `src/lib/api.ts`.
 - Auth: `auth()` en Server Components, `useSession` en Client Components.
 - `apiFetch` centralizado — sin `fetch` crudo en componentes.
-- i18n: español por default.
+- i18n: español por default. El sitio completo existe en es/en (`SiteLocale`); el
+  portugués (pt-BR) solo en el panel y en las páginas que enlaza la app nativa:
+  cada ruta lo declara con su slug `pt` en `ROUTE_SLUGS` (Fase 32).
 - Tests: `npm test` (vitest). Lo que toca IndexedDB se prueba contra una real
   (`fake-indexeddb`), no contra un doble: la mitad de los errores de esa API
   están en el manejo de transacciones, y un doble no los reproduce.

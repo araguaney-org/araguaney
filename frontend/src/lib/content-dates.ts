@@ -25,6 +25,7 @@ export const CONTENT_DATES: Partial<Record<RouteKey, ContentDates>> = {
 const MONTHS: Record<Locale, readonly string[]> = {
   es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
 }
 
 // Localized short date from an ISO yyyy-mm-dd. Parsed by hand (no `new Date`) so
@@ -32,15 +33,15 @@ const MONTHS: Record<Locale, readonly string[]> = {
 export function formatContentDate(iso: string, locale: Locale): string {
   const [y, m, d] = iso.split("-").map(Number)
   const month = MONTHS[locale][m - 1]
-  return locale === "es" ? `${d} ${month} ${y}` : `${month} ${d}, ${y}`
+  return locale === "en" ? `${month} ${d}, ${y}` : `${d} ${month} ${y}`
 }
 
 /** "Actualizado" / "Updated" label per locale. */
 export function updatedLabel(locale: Locale): string {
-  return locale === "es" ? "Actualizado" : "Updated"
+  return { es: "Actualizado", en: "Updated", pt: "Atualizado" }[locale]
 }
 
 /** Byline label per locale (links to /nosotros — E-E-A-T author attribution). */
 export function authorByline(locale: Locale): string {
-  return locale === "es" ? `Por ${FOUNDER.name}` : `By ${FOUNDER.name}`
+  return locale === "en" ? `By ${FOUNDER.name}` : `Por ${FOUNDER.name}`
 }
