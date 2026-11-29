@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirma tu correo</title>
+</head>
+<body style="margin:0;padding:0;background:#F4F1EA;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#F4F1EA;">Confirma tu correo para unirte al centro.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EA;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px;max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E9E2D4;">
+          {% include "_header.html" %}
+          <tr><td style="padding:34px 32px 32px;">
+            <p style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#2B2723;letter-spacing:-0.3px;line-height:1.25;">Confirma tu correo</p>
+            <p style="margin:0 0 20px;font-size:14px;color:#5B5347;line-height:1.65;">Pediste unirte como voluntario o voluntaria a <strong>{{ center_name }}</strong> en Araguaney. Confirma este correo para continuar. El enlace es de un solo uso.</p>
+            <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:4px auto 0;"><tr>
+              <td align="center" bgcolor="#1F5E8C" style="border-radius:9px;">
+                <a href="{{ confirm_url }}" style="display:inline-block;padding:13px 28px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:9px;">Confirmar mi correo</a>
+              </td>
+            </tr></table>
+          </td></tr>
+          <tr>
+            <td style="background:#FBF8F1;border-top:1px solid #EFE9DC;padding:20px 32px;">
+              <p style="margin:0;font-size:12px;color:#8A8073;line-height:1.55;">
+Si no fuiste tú, ignora este correo: sin confirmarlo no se crea ninguna cuenta y tus datos se borran solos. Dudas: <a href="mailto:{{ contact_email }}" style="color:#8A6A16;text-decoration:underline;">{{ contact_email }}</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+        {% include "_footer.html" %}
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

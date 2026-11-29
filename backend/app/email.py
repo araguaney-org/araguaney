@@ -337,3 +337,60 @@ def send_donation_received_email(to: str, code: str, center_name: str, items: li
         subject=f"Recibimos tu donación {code}",
         html=_render("donation_received.html", code=code, center_name=center_name, items=items),
     )
+
+
+# ── Invitaciones de centro (entrada de voluntariado por enlace o QR) ─────────
+
+def send_join_request_confirm_email(to: str, center_name: str, token: str) -> None:
+    """Doble opt-in: hasta confirmar, no hay cuenta ni solicitud en revisión."""
+    site_url = settings.frontend_url.split(",")[0].strip()
+    _send(
+        to=to,
+        email_type="join_request_confirm",
+        subject=f"Confirma tu correo para unirte a {center_name}",
+        html=_render(
+            "join_request_confirm.html",
+            center_name=center_name,
+            confirm_url=f"{site_url}/unirse/confirmar?token={token}",
+        ),
+    )
+
+
+def send_join_request_approved_email(to: str, center_name: str) -> None:
+    site_url = settings.frontend_url.split(",")[0].strip()
+    _send(
+        to=to,
+        email_type="join_request_approved",
+        subject=f"Ya formas parte de {center_name} en Araguaney",
+        html=_render(
+            "join_request_approved.html",
+            center_name=center_name,
+            email=to,
+            login_url=f"{site_url}/login",
+        ),
+    )
+
+
+def send_join_request_rejected_email(to: str, center_name: str, reason: str | None) -> None:
+    _send(
+        to=to,
+        email_type="join_request_rejected",
+        subject=f"Sobre tu solicitud para unirte a {center_name}",
+        html=_render("join_request_rejected.html", center_name=center_name, reason=reason),
+    )
+
+
+def send_join_request_notice_email(to: str, center_name: str, full_name: str) -> None:
+    """Avisa a la coordinación que alguien espera su aprobación."""
+    site_url = settings.frontend_url.split(",")[0].strip()
+    _send(
+        to=to,
+        email_type="join_request_notice",
+        subject=f"{full_name} quiere unirse a {center_name}",
+        html=_render(
+            "join_request_notice.html",
+            center_name=center_name,
+            full_name=full_name,
+            review_url=f"{site_url}/dashboard/team/invitaciones",
+        ),
+    )

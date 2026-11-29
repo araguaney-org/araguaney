@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/api"
@@ -149,11 +150,19 @@ export default function TeamPage() {
           </p>
         </div>
         {canManage && (
+          <div className="flex items-center gap-2">
+          <Link
+            href="/dashboard/team/invitaciones"
+            className="rounded-lg border border-cardB px-3 py-1.5 text-sm text-tx hover:bg-card2"
+          >
+            {dict.dashboard.team_invites.open_link}
+          </Link>
           <PageAction
             onClick={() => { setShowManage((v) => !v); setShowForm(false); createMutation.reset(); reinviteMutation.reset(); setSuccess(null) }}
             icon={showManage ? "x" : "userCog"}
             label={showManage ? t.cancel : t.manage_team}
           />
+          </div>
         )}
       </div>
 

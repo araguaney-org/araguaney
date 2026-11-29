@@ -190,6 +190,14 @@ export const MANUAL_GROUPS: readonly ManualGroup[] = [
         },
       },
       {
+        slug: "invitaciones",
+        title: { es: "Enlaces de invitación", en: "Invitation links" },
+        blurb: {
+          es: "Sumar voluntariado con un enlace o un QR.",
+          en: "Add volunteers with a link or a QR code.",
+        },
+      },
+      {
         slug: "solicitudes-de-centro",
         title: { es: "Solicitudes de centro", en: "Center applications" },
         blurb: {

@@ -25,7 +25,7 @@ from app.utils.rate_limit import limiter
 from app.utils.sentry_setup import api_sentry_options
 
 # ── Routers ────────────────────────────────────────────────────────────────────
-from app.routers import auth, box, campaign, catalog, center, client, dashboard, device_token, exports, intake, messaging, pallet, product_type, report, shipment, transfer, users, studio, requests as requests_router, center_application, donation, email_failures, resend_webhook, risk_review, incident
+from app.routers import auth, box, campaign, catalog, center, client, dashboard, device_token, exports, intake, messaging, pallet, product_type, report, shipment, transfer, users, studio, requests as requests_router, center_application, center_invite, donation, email_failures, resend_webhook, risk_review, incident
 
 # ── Models (ensure tables are registered with SQLAlchemy) ─────────────────────
 from app.models import user as _user_model                  # noqa: F401
@@ -325,6 +325,7 @@ app.include_router(dashboard.qr_router, prefix=_V1)
 app.include_router(studio.router, prefix=_V1)
 app.include_router(requests_router.router, prefix=_V1)
 app.include_router(center_application.router, prefix=_V1)
+app.include_router(center_invite.router, prefix=_V1)
 app.include_router(donation.router, prefix=_V1)
 app.include_router(risk_review.router, prefix=_V1)
 app.include_router(email_failures.router, prefix=_V1)

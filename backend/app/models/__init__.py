@@ -48,3 +48,4 @@ from app.models import refresh_token  # noqa: F401
 from app.models import transfer  # noqa: F401
 from app.models import user  # noqa: F401
 from app.models import user_campaign  # noqa: F401
+from app.models import center_invite  # noqa: F401

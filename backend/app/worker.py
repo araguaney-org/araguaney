@@ -104,6 +104,10 @@ _CRON_PROMISES = {
         "Los refresh tokens vencidos dejan de purgarse y su tabla crece sin "
         "límite. No hay riesgo de seguridad (un token vencido se rechaza), pero "
         "la tabla se infla.",
+    "purge_join_requests_cron":
+        "Las solicitudes para unirse a un centro dejan de purgarse: quedan "
+        "nombres, correos y hashes de contraseña de solicitudes sin confirmar o "
+        "ya cerradas. El aviso de privacidad declara un plazo para eso.",
     "heartbeat_watchdog_cron":
         "Nadie está revisando que los demás crons sigan corriendo.",
     "bounce_watchdog_cron":
@@ -331,6 +335,55 @@ async def send_center_application_admin_notice_task(ctx, application_id: str) ->
     await asyncio.to_thread(_send_admin_notice, application_id)
 
 
+async def send_join_request_confirm_email_task(ctx, to: str, center_name: str, token: str) -> None:
+    from app.email import send_join_request_confirm_email
+    await asyncio.to_thread(send_join_request_confirm_email, to, center_name, token)
+
+
+async def send_join_request_approved_email_task(ctx, to: str, center_name: str) -> None:
+    from app.email import send_join_request_approved_email
+    await asyncio.to_thread(send_join_request_approved_email, to, center_name)
+
+
+async def send_join_request_rejected_email_task(
+    ctx, to: str, center_name: str, reason: str | None
+) -> None:
+    from app.email import send_join_request_rejected_email
+    await asyncio.to_thread(send_join_request_rejected_email, to, center_name, reason)
+
+
+def _send_join_notice(request_id: str) -> None:
+    """Avisa a la coordinación del centro que alguien espera su aprobación."""
+    from uuid import UUID
+
+    from app.database import SessionLocal
+    from app.email import send_join_request_notice_email
+    from app.models.center import Center
+    from app.models.center_invite import CenterJoinRequest
+    from app.repositories.user_repository import UserRepository
+
+    with SessionLocal() as db:
+        join_request = db.get(CenterJoinRequest, UUID(request_id))
+        if join_request is None or join_request.status != "PENDING_REVIEW":
+            return
+        center = db.get(Center, join_request.center_id)
+        if center is None:
+            return
+        center_name = center.name
+        full_name = join_request.full_name
+        recipients = UserRepository(db).coordinator_emails(center.id)
+        if not recipients:
+            # Un centro sin coordinación activa no deja la solicitud sin nadie
+            # que la vea: le llega a quien revisa centros de ese país.
+            recipients = UserRepository(db).find_review_recipients(center.country_code or "")
+    for email in recipients:
+        send_join_request_notice_email(email, center_name, full_name)
+
+
+async def send_join_request_notice_task(ctx, request_id: str) -> None:
+    await asyncio.to_thread(_send_join_notice, request_id)
+
+
 async def submit_indexnow_task(ctx, path: str) -> None:
     from app.utils.indexnow import submit_url
     await submit_url(path)
@@ -436,6 +489,19 @@ async def purge_donations_cron(ctx) -> None:
     )
 
 
+def _purge_join_requests() -> int:
+    from app.database import SessionLocal
+    from app.services.center_invite_service import CenterInviteService
+    with SessionLocal() as db:
+        return CenterInviteService.purge(db)
+
+
+@alert_on_cron_failure
+async def purge_join_requests_cron(ctx) -> None:
+    deleted = await asyncio.to_thread(_purge_join_requests)
+    logger.info("Join request purge: deleted %d requests", deleted)
+
+
 @alert_on_cron_failure
 async def purge_email_failures_cron(ctx) -> None:
     from app.database import SessionLocal
@@ -523,6 +589,9 @@ async def _push_notify_user_fallback(
 def _build_fallbacks() -> dict:
     from app.utils.slack import notify_slack
     from app.email import (
+        send_join_request_approved_email,
+        send_join_request_confirm_email,
+        send_join_request_rejected_email,
         send_verification_email,
         send_password_reset_email,
         send_invitation_email,
@@ -568,6 +637,10 @@ def _build_fallbacks() -> dict:
         "send_center_application_received_email_task": send_center_application_received_email,
         "send_center_application_rejected_email_task": send_center_application_rejected_email,
         "send_center_application_admin_notice_task": _send_admin_notice,
+        "send_join_request_confirm_email_task": send_join_request_confirm_email,
+        "send_join_request_approved_email_task": send_join_request_approved_email,
+        "send_join_request_rejected_email_task": send_join_request_rejected_email,
+        "send_join_request_notice_task": _send_join_notice,
         "generate_shipment_manifest_pdf_task": run_export_job,
         "generate_shipment_manifest_xlsx_task": run_export_job,
         "generate_box_labels_pdf_task": run_export_job,
@@ -624,6 +697,10 @@ class WorkerSettings:
         alert_on_final_failure(send_center_application_received_email_task),
         alert_on_final_failure(send_center_application_rejected_email_task),
         alert_on_final_failure(send_center_application_admin_notice_task),
+        alert_on_final_failure(send_join_request_confirm_email_task),
+        alert_on_final_failure(send_join_request_approved_email_task),
+        alert_on_final_failure(send_join_request_rejected_email_task),
+        alert_on_final_failure(send_join_request_notice_task),
         # Export jobs get a longer per-task timeout than the global 60s: PDF/XLSX
         # generation for a shipment with many pallets (DB queries + reportlab/WeasyPrint
         # + R2 upload, all in one job) can plausibly exceed 60s where an email send can't.
@@ -642,6 +719,7 @@ class WorkerSettings:
         cron(purge_email_failures_cron, hour=4, minute=30),
         cron(purge_donations_cron, hour=5, minute=0),
         cron(purge_refresh_tokens_cron, hour=5, minute=30),
+        cron(purge_join_requests_cron, hour=5, minute=45),
         # Export jobs expire 1h after DONE (see ExportJobRepository.DOWNLOAD_TTL_SECONDS) —
         # runs hourly, not daily like the other purges, to keep R2/db lean on that timescale.
         cron(purge_export_jobs_cron, minute=15),

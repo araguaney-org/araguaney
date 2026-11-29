@@ -80,6 +80,26 @@ class UserRepository(BaseRepository[User]):
     def username_exists(self, username: str) -> bool:
         return self.db.query(User).filter(User.username == username).first() is not None
 
+    def add(self, user: User) -> User:
+        """Como `save`, pero sin confirmar la transacción: para quien crea la
+        cuenta junto con otras filas que tienen que quedar o caer juntas."""
+        self.db.add(user)
+        self.db.flush()
+        return user
+
+    def coordinator_emails(self, center_id) -> list[str]:
+        """Correos de la coordinación activa de un centro."""
+        rows = (
+            self.db.query(User.email)
+            .filter(
+                User.is_active.is_(True),
+                User.center_id == center_id,
+                User.center_role == "coordinator",
+            )
+            .all()
+        )
+        return [e for (e,) in rows]
+
     def save(self, user: User) -> User:
         self.db.add(user)
         self.db.commit()
