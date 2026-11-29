@@ -51,6 +51,11 @@ export const ROUTE_SLUGS: Record<string, Record<Locale, string>> = {
     es: "registrar-centro/confirmar",
     en: "register-center/confirm",
   },
+  // Entrada de voluntariado por enlace o QR de un centro. El token viaja como
+  // ?t=…: el mapa de rutas es de slugs fijos, y el middleware conserva la query.
+  // Ninguna de las dos va al sitemap: sin token no hay nada que indexar.
+  unirse: { es: "unirse", en: "join" },
+  "unirse/confirmar": { es: "unirse/confirmar", en: "join/confirm" },
   "ayuda-humanitaria": { es: "ayuda-humanitaria", en: "humanitarian-aid" },
   "alternativa-a-excel-para-donaciones": {
     es: "alternativa-a-excel-para-donaciones",

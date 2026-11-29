@@ -3,9 +3,9 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (538 tareas)
-    "Listas" : 521
-    "Pendientes" : 4
+pie title Tareas completadas (555 tareas)
+    "Listas" : 537
+    "Pendientes" : 5
     "Canceladas" : 13
 ```
 
@@ -42,7 +42,8 @@ pie title Tareas completadas (538 tareas)
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 8 | 0 | 0 | ✅ 100% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
-| **Total** | | **521** | **4** | **13** | **🟡 97%** |
+| 31 | [Entrar a un centro con un enlace o un QR](phase-31-center-join-invites.md) | 16 | 1 | 0 | 🟡 94% |
+| **Total** | | **537** | **5** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -52,7 +53,7 @@ pie title Tareas completadas (538 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (4), agrupadas por quién las destraba.** Ninguna se cierra solo con código
+> **Pendientes (5), agrupadas por quién las destraba.** Ninguna se cierra solo con código
 > en este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -61,6 +62,9 @@ pie title Tareas completadas (538 tareas)
 >   - F17 #6: el ítem de Wikidata, bloqueado a propósito hasta que la #8 deje menciones
 >     independientes.
 >   - F17 #17: grabar el video demo.
+> - **Decisión legal (1):**
+>   - F31 #17: declarar en el aviso de privacidad el plazo de conservación de las
+>     solicitudes para unirse a un centro.
 > - **Tiempo (1):**
 >   - F29 #11: Google termina de pasar `.lat` a `.org` al rastrear; la próxima medición de
 >     Search Console es alrededor del 2026-12-23.

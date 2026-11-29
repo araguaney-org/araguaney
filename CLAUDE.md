@@ -255,6 +255,16 @@ El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
 > Todo usuario recién creado queda asignado automáticamente a la campaña "Donaciones Generales".
 
+### Entrada por enlace o QR de un centro (Fase 31)
+
+La coordinación (o la administración nacional de su país) genera enlaces de
+invitación desde Equipo; quien lo abre en `/unirse?t=…` crea su propia cuenta.
+El enlace **siempre** da `volunteer`: no hay rol configurable, porque un enlace
+se reenvía y un QR lo fotografía cualquiera. La solicitud es la cuarentena, como
+en la Fase 14: la cuenta nace al confirmar el correo y, si el enlace lo pide (el
+valor por defecto), al aprobarla la coordinación. Del token solo se guarda el
+hash. Ver `app/services/center_invite_service.py`.
+
 ---
 
 ## 6. Modelo de dominio
