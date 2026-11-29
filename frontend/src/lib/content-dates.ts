@@ -20,6 +20,20 @@ export const CONTENT_DATES: Partial<Record<RouteKey, ContentDates>> = {
   "guias/software-gratis-para-gestionar-donaciones-ong": { published: "2026-07-21", modified: "2026-10-08" },
   "guias/sistema-de-inventario-para-damnificados": { published: "2026-07-21", modified: "2026-07-24" },
   "guias/inventario-de-donaciones-con-codigo-qr": { published: "2026-10-08", modified: "2026-10-08" },
+  // Fase 33: guías para quien dona y quien abre un centro, en es/en/pt.
+  "guias/que-es-un-centro-de-acopio": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/que-necesitan-los-damnificados": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/despensa-para-damnificados": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/como-donar-medicamentos": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/que-donar-a-venezuela": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/kit-de-higiene-para-damnificados": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/que-donar-en-una-inundacion": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/que-donar-en-desastres-naturales": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/que-llevar-a-un-centro-de-acopio": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/requisitos-para-abrir-un-centro-de-acopio": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/control-de-donaciones-en-excel": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/voluntario-en-un-centro-de-acopio": { published: "2026-11-28", modified: "2026-11-28" },
+  "guias/como-ayudar-despues-de-un-desastre": { published: "2026-11-28", modified: "2026-11-28" },
 }
 
 const MONTHS: Record<Locale, readonly string[]> = {

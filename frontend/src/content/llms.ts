@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/seo"
+import { GUIDE_DEFINITIONS } from "@/content/guides/registry"
 
 // llms.txt y su versión extendida se sirven desde rutas (`app/llms.txt`,
 // `app/llms-full.txt`) y no como archivos de `public/`: así cada URL sale de
@@ -41,7 +42,7 @@ humanitarias, sin límite de cajas.
 
 ## Guías
 
-- [Guías](${SITE_URL}/guias): índice de guías prácticas para operar un centro de acopio.
+- [Guías](${SITE_URL}/guias): índice de guías prácticas para donar bien y para operar un centro de acopio. Cada guía existe en español, inglés (/en/guides) y portugués (/pt/guias).
 - [Cómo hacer y organizar un centro de acopio](${SITE_URL}/guias/como-organizar-un-centro-de-acopio): cómo montar y operar un centro — roles, registro por ítem, cajas homogéneas, manifiesto y reglas de rechazo.
 - [Qué se puede donar](${SITE_URL}/guias/que-se-puede-donar): qué se acepta y qué se rechaza — categorías, reglas OMS de medicamentos (vida útil, controlados) y de alimentos.
 - [Packing list y manifiesto de carga humanitaria para aduana](${SITE_URL}/guias/como-preparar-carga-humanitaria-para-aduana): qué exige el régimen de envío y qué debe incluir el manifiesto/packing list para que la carga no se atore.
@@ -49,6 +50,7 @@ humanitarias, sin límite de cajas.
 - [Software gratis para gestionar donaciones en una ONG](${SITE_URL}/guias/software-gratis-para-gestionar-donaciones-ong): qué buscar en un software gratuito de donaciones en especie (registro por ítem, trazabilidad, manifiesto, agregación entre centros).
 - [Sistema de inventario para damnificados](${SITE_URL}/guias/sistema-de-inventario-para-damnificados): cómo montar un inventario de ayuda que sí sirva durante una emergencia.
 - [Inventario de donaciones con código QR](${SITE_URL}/guias/inventario-de-donaciones-con-codigo-qr): qué guarda de verdad un QR, un código único por caja, qué debe llevar la etiqueta y cuándo alcanza una hoja de cálculo.
+${GUIDE_DEFINITIONS.map((g) => `- [${g.content.es.title}](${SITE_URL}/${g.key}): ${g.content.es.cardDesc}`).join("\n")}
 
 ## Glosario
 

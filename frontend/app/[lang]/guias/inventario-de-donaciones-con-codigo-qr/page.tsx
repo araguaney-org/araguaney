@@ -8,7 +8,7 @@ import { FaqSection } from "@/components/FaqSection"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { TEMPLATE_FILENAME } from "@/lib/donation-template"
 import { JsonLd } from "@/components/JsonLd"
 import {
@@ -57,7 +57,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Inventario de donaciones con código QR",
     description:
@@ -144,12 +144,55 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuides: "Guides",
   },
+  pt: {
+    metaTitle: "Estoque de doações com QR code",
+    description:
+      "Como controlar um estoque de doações com QR code: um código único por caixa, o que a etiqueta deve trazer e como escaneá-la para ver lote e validade. Com uma opção gratuita.",
+    ogEyebrow: "Guia",
+    eyebrow: "Guia",
+    h1: "Estoque de doações com QR code",
+    heroP:
+      "Um QR code em cada caixa transforma um monte de volumes em um estoque que se consulta pelo celular: o que é, o que contém e em que situação está. Este guia explica como funciona, o que a etiqueta deve trazer e quando uma planilha e um gerador de QR code bastam.",
+    whatH2: "O que um QR code guarda de verdade",
+    whatP:
+      "Quase nunca guarda o estoque: guarda um link com um código único. Ao escaneá-lo, o celular abre o registro daquela caixa, e é ali que está o detalhe. Por isso o QR não fica desatualizado quando a situação da caixa muda, e por isso o importante não é o QR, e sim que o código seja único e que exista um registro por trás dele.",
+    whatP2:
+      "No Araguaney, o QR de cada caixa aponta para a sua ficha, e os códigos não podem ser enumerados: ninguém consegue percorrer o estoque testando números.",
+    stepsH2: "Como montar um estoque com QR code",
+    steps: [
+      { name: "Atribua um código único a cada caixa", text: "Uma caixa, um código. Repetir um código em duas caixas é pior do que não ter etiqueta, porque o registro dirá que são o mesmo volume." },
+      { name: "Uma caixa, um produto, um lote, uma validade", text: "O QR só serve se a caixa for homogênea: se misturar produtos, a ficha não consegue descrevê-la. Separe a doação por produto, lote e validade antes de etiquetar." },
+      { name: "Gere o QR e a etiqueta", text: "A etiqueta traz o QR, o código escrito (caso o QR se danifique), o produto, a quantidade, o lote e a validade. O Araguaney a gera ao lacrar a caixa, em um PDF tamanho carta com 10 etiquetas por folha." },
+      { name: "Cole a etiqueta ao lacrar, não depois", text: "Em um centro com pressa, ninguém reabre uma caixa fechada para etiquetá-la: ela sai com a etiqueta ou sai sem. Imprima e cole no momento de lacrar." },
+      { name: "Etiquete também o palete", text: "O palete leva o próprio QR, visível e plano: se ficar amassado sob o filme stretch ou virado para a parede, alguém terá de desmontar a carga para lê-lo. A etiqueta do palete inclui a legenda de doação humanitária sem valor comercial." },
+      { name: "Escaneie para consultar, não para digitar", text: "Cada leitura abre a ficha da caixa ou do palete: produto, quantidade, lote, validade, situação e histórico. Quando o envio é recebido no destino, a ficha pública passa a indicar que foi entregue." },
+    ],
+    sheetH2: "Quando uma planilha com QR code basta",
+    sheetP:
+      "Se são poucas caixas e uma só pessoa faz o registro, uma planilha com uma coluna de código e um gerador de QR funciona. Ela deixa a desejar quando várias pessoas registram ao mesmo tempo, quando há validades a acompanhar ou quando você precisa de um packing list para a alfândega: aí o registro e as etiquetas precisam sair do mesmo lugar. Se você vai começar pela planilha, este modelo já segue o padrão de uma linha por caixa.",
+    sheetLink: "Baixar o modelo gratuito (CSV para Excel, em espanhol)",
+    limitsH2: "O que o QR code não resolve",
+    limitsP:
+      "Ler a ficha exige conexão, porque o detalhe fica no servidor. O que pode ser registrado sem sinal é o recebimento de doações. E um QR não corrige um registro malfeito: se o lote ou a validade foram registrados errado, a etiqueta vai repeti-los com toda a confiança.",
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "Que informações a etiqueta de uma caixa de doação deve trazer?", a: "O QR, o código escrito para identificá-la mesmo que o QR se danifique, o produto, a quantidade com sua unidade, o lote e a data de validade. Nada mais: o restante do detalhe fica na ficha para a qual o QR aponta." },
+      { q: "Posso controlar um estoque com QR code no Excel ou no Google Sheets?", a: "Sim, desde que cada caixa tenha um código único e a planilha seja a única fonte da verdade. Complica quando várias pessoas registram ao mesmo tempo ou quando é preciso acompanhar validades e preparar um manifesto." },
+      { q: "Qual aplicativo serve para escanear QR codes de estoque?", a: "A câmera de qualquer celular lê um QR code. O que importa é o que ele abre: no Araguaney, a leitura é feita pelo painel e o código leva à ficha da caixa ou do palete." },
+      { q: "Quanto custa um estoque de doações com QR code no Araguaney?", a: "É gratuito para centros de coleta e coordenações humanitárias, sem limite de caixas nem custo de licença." },
+    ],
+    ctaBoxTitle: "Etiquete suas caixas com QR code desde a primeira doação",
+    ctaStart: "Começar grátis",
+    ctaGuide: "Como organizar um centro de coleta",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -166,7 +209,7 @@ export async function generateMetadata({
 export default async function QrInventoryGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -207,7 +250,7 @@ export default async function QrInventoryGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -273,7 +316,7 @@ export default async function QrInventoryGuidePage({
             <h2 style={h2Style}>{c.sheetH2}</h2>
             <p style={pStyle}>{c.sheetP}</p>
             <a
-              href={`/${TEMPLATE_FILENAME[locale]}`}
+              href={`/${TEMPLATE_FILENAME[locale === "pt" ? "es" : locale]}`}
               download
               className="inline-flex items-center justify-center px-5 py-2.5 mt-4"
               style={{ border: "1.5px solid #E6D4A6", color: "#2B2723", fontWeight: 600, fontSize: 14, borderRadius: 99 }}

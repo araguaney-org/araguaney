@@ -8,9 +8,9 @@ export const DEFAULT_LOCALE: Locale = "es"
 /* Los idiomas en los que existe el sitio público completo.
  *
  * El portugués (pt-BR) llegó para quien usa la app nativa en Brasil: existe en
- * el panel y en las páginas que la app enlaza (textos legales, registro de
- * centro, entrada por invitación), no en las guías ni en las páginas de
- * posicionamiento. Cada ruta declara en qué idiomas existe dándole o no un slug
+ * el panel, en las páginas que la app enlaza (textos legales, registro de
+ * centro, entrada por invitación) y, desde la Fase 33, en todas las guías. No
+ * en las páginas de posicionamiento. Cada ruta declara en qué idiomas existe dándole o no un slug
  * `pt` en `ROUTE_SLUGS`; las páginas que solo existen en español e inglés se
  * tipan con `SiteLocale`, y así el compilador avisa si alguna recibiera un
  * idioma que no tiene. */
@@ -94,34 +94,108 @@ export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }
   "terminos-de-donacion": { es: "terminos-de-donacion", en: "donation-terms", pt: "termos-de-doacao" },
   "politica-de-aceptacion": { es: "politica-de-aceptacion", en: "donation-acceptance-policy", pt: "politica-de-aceitacao" },
   "contacto": { es: "contacto", en: "contact" },
-  "guias": { es: "guias", en: "guides" },
+  "guias": { es: "guias", en: "guides", pt: "guias" },
   "guias/como-organizar-un-centro-de-acopio": {
     es: "guias/como-organizar-un-centro-de-acopio",
     en: "guides/how-to-organize-a-collection-center",
+    pt: "guias/como-organizar-um-centro-de-coleta",
   },
   "guias/que-se-puede-donar": {
     es: "guias/que-se-puede-donar",
     en: "guides/what-can-be-donated",
+    pt: "guias/o-que-pode-ser-doado",
   },
   "guias/como-preparar-carga-humanitaria-para-aduana": {
     es: "guias/como-preparar-carga-humanitaria-para-aduana",
     en: "guides/how-to-prepare-humanitarian-cargo-for-customs",
+    pt: "guias/como-preparar-carga-humanitaria-para-a-alfandega",
   },
   "guias/como-registrar-voluntarios-en-un-centro-de-acopio": {
     es: "guias/como-registrar-voluntarios-en-un-centro-de-acopio",
     en: "guides/how-to-register-volunteers",
+    pt: "guias/como-cadastrar-voluntarios",
   },
   "guias/software-gratis-para-gestionar-donaciones-ong": {
     es: "guias/software-gratis-para-gestionar-donaciones-ong",
     en: "guides/free-donation-software-for-ngos",
+    pt: "guias/software-gratuito-para-gerenciar-doacoes",
   },
   "guias/sistema-de-inventario-para-damnificados": {
     es: "guias/sistema-de-inventario-para-damnificados",
     en: "guides/inventory-system-for-disaster-relief",
+    pt: "guias/sistema-de-estoque-para-desabrigados",
   },
   "guias/inventario-de-donaciones-con-codigo-qr": {
     es: "guias/inventario-de-donaciones-con-codigo-qr",
     en: "guides/qr-code-inventory-for-donations",
+    pt: "guias/estoque-de-doacoes-com-qr-code",
+  },
+  // Guías de la Fase 33: existen en los tres idiomas y las pinta la ruta
+  // dinámica guias/[slug] a partir de src/content/guides.
+  "guias/que-es-un-centro-de-acopio": {
+    es: "guias/que-es-un-centro-de-acopio",
+    en: "guides/what-is-a-collection-center",
+    pt: "guias/o-que-e-um-centro-de-coleta",
+  },
+  "guias/que-necesitan-los-damnificados": {
+    es: "guias/que-necesitan-los-damnificados",
+    en: "guides/what-disaster-victims-need",
+    pt: "guias/do-que-os-desabrigados-precisam",
+  },
+  "guias/despensa-para-damnificados": {
+    es: "guias/despensa-para-damnificados",
+    en: "guides/food-kit-for-disaster-victims",
+    pt: "guias/cesta-basica-para-desabrigados",
+  },
+  "guias/como-donar-medicamentos": {
+    es: "guias/como-donar-medicamentos",
+    en: "guides/how-to-donate-medicine",
+    pt: "guias/como-doar-medicamentos",
+  },
+  "guias/que-donar-a-venezuela": {
+    es: "guias/que-donar-a-venezuela",
+    en: "guides/what-to-donate-to-venezuela",
+    pt: "guias/o-que-doar-para-a-venezuela",
+  },
+  "guias/kit-de-higiene-para-damnificados": {
+    es: "guias/kit-de-higiene-para-damnificados",
+    en: "guides/hygiene-kit-for-disaster-victims",
+    pt: "guias/kit-de-higiene-para-desabrigados",
+  },
+  "guias/que-donar-en-una-inundacion": {
+    es: "guias/que-donar-en-una-inundacion",
+    en: "guides/what-to-donate-after-a-flood",
+    pt: "guias/o-que-doar-em-enchentes",
+  },
+  "guias/que-donar-en-desastres-naturales": {
+    es: "guias/que-donar-en-desastres-naturales",
+    en: "guides/what-to-donate-after-a-natural-disaster",
+    pt: "guias/o-que-doar-em-desastres-naturais",
+  },
+  "guias/que-llevar-a-un-centro-de-acopio": {
+    es: "guias/que-llevar-a-un-centro-de-acopio",
+    en: "guides/what-to-bring-to-a-collection-center",
+    pt: "guias/o-que-levar-a-um-centro-de-coleta",
+  },
+  "guias/requisitos-para-abrir-un-centro-de-acopio": {
+    es: "guias/requisitos-para-abrir-un-centro-de-acopio",
+    en: "guides/how-to-open-a-collection-center",
+    pt: "guias/como-abrir-um-centro-de-coleta",
+  },
+  "guias/control-de-donaciones-en-excel": {
+    es: "guias/control-de-donaciones-en-excel",
+    en: "guides/donation-tracking-spreadsheet",
+    pt: "guias/controle-de-doacoes-em-planilha",
+  },
+  "guias/voluntario-en-un-centro-de-acopio": {
+    es: "guias/voluntario-en-un-centro-de-acopio",
+    en: "guides/volunteering-at-a-collection-center",
+    pt: "guias/voluntario-em-centro-de-coleta",
+  },
+  "guias/como-ayudar-despues-de-un-desastre": {
+    es: "guias/como-ayudar-despues-de-un-desastre",
+    en: "guides/how-to-help-after-a-disaster",
+    pt: "guias/como-ajudar-depois-de-um-desastre",
   },
   "glosario": { es: "glosario", en: "glossary" },
   "necesidades": { es: "necesidades", en: "needs" },

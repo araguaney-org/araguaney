@@ -1,3 +1,4 @@
+import { ALL_GUIDES } from "@/content/guides/registry"
 import type { MetadataRoute } from "next"
 import { apiFetch } from "@/lib/api"
 import { SITE_URL, absoluteUrl } from "@/lib/seo"
@@ -119,17 +120,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
       alternates: { languages: langAlternates("guias") },
     },
-    ...(
-      [
-        "guias/como-organizar-un-centro-de-acopio",
-        "guias/que-se-puede-donar",
-        "guias/como-preparar-carga-humanitaria-para-aduana",
-        "guias/como-registrar-voluntarios-en-un-centro-de-acopio",
-        "guias/software-gratis-para-gestionar-donaciones-ong",
-        "guias/sistema-de-inventario-para-damnificados",
-        "guias/inventario-de-donaciones-con-codigo-qr",
-      ] as const
-    ).map((key) => ({
+    // Todas las guías, del catálogo: una guía nueva entra sola al sitemap.
+    ...ALL_GUIDES.map(({ key }) => ({
       url: absoluteUrl(localizedPath(key, "es")),
       changeFrequency: "yearly" as const,
       priority: 0.6,

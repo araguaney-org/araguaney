@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { footerResourceLinks } from "@/lib/footer-links"
+import { footerGuideLinks, footerResourceLinks } from "@/lib/footer-links"
 import type { Dictionary, Locale } from "@/lib/i18n"
 import { localizedPath, resolveLocale } from "@/lib/routes"
 import { SOURCE_REPO_URL } from "@/lib/seo"
@@ -88,6 +88,20 @@ export default function HomeFooter({ dict, locale = "es" }: Props) {
         >
           {footerResourceLinks(locale).map((link) => (
             <Link key={link.href} href={link.href} style={LINK_STYLE}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        {/* Guías destacadas, en el idioma en que se navega. */}
+        <nav
+          aria-label={{ es: "Guías", en: "Guides", pt: "Guias" }[resolveLocale(locale)]}
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end"
+        >
+          <span style={{ fontSize: 11, color: "#A89E8C", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 700 }}>
+            {{ es: "Guías", en: "Guides", pt: "Guias" }[resolveLocale(locale)]}
+          </span>
+          {footerGuideLinks(locale).map((link) => (
+            <Link key={link.href} href={link.href} style={{ ...LINK_STYLE, fontWeight: 500 }}>
               {link.label}
             </Link>
           ))}

@@ -1,3 +1,4 @@
+import { FOOTER_GUIDE_KEYS, guideListing } from "@/content/guides/registry"
 import { localizedPath, resolveLocale, type Locale, type RouteKey } from "@/lib/routes"
 
 /** Enlaces de contenido del pie de página.
@@ -14,7 +15,7 @@ import { localizedPath, resolveLocale, type Locale, type RouteKey } from "@/lib/
  * hace falta enlazar cada hija desde aquí; basta con que ninguna quede lejos.
  */
 const RESOURCE_KEYS: readonly { key: RouteKey; label: Record<Locale, string> }[] = [
-  { key: "guias", label: { es: "Guías", en: "Guides", pt: "Guias (em espanhol)" } },
+  { key: "guias", label: { es: "Guías", en: "Guides", pt: "Guias" } },
   { key: "necesidades", label: { es: "Necesidades", en: "Needs", pt: "Necessidades (em espanhol)" } },
   { key: "ayuda-humanitaria", label: { es: "Ayuda humanitaria", en: "Humanitarian aid", pt: "Ajuda humanitária (em espanhol)" } },
   {
@@ -39,4 +40,17 @@ export function footerResourceLinks(locale: string): FooterLink[] {
     href: localizedPath(key, safe),
     label: label[safe],
   }))
+}
+
+/** Las guías destacadas del pie, en el idioma de la página.
+ *
+ * Desde la Fase 33 cada guía existe en español, inglés y portugués, así que el
+ * enlace y su texto siguen al idioma en que se navega: quien lee en portugués
+ * llega a la guía en portugués, no a la española con un aviso. */
+export function footerGuideLinks(locale: string): FooterLink[] {
+  const safe = resolveLocale(locale)
+  return FOOTER_GUIDE_KEYS.flatMap((key) => {
+    const listing = guideListing(key)
+    return listing ? [{ href: localizedPath(key, safe), label: listing.shortTitle[safe] }] : []
+  })
 }

@@ -6,6 +6,9 @@
 > versión en español. Esta fase lleva el portugués al panel completo y a esas
 > páginas, y deja fuera, a propósito, las guías y las páginas de
 > posicionamiento.
+>
+> **Actualización:** la [Fase 33](phase-33-trilingual-guides.md) llevó el
+> portugués a todas las guías. Las páginas de posicionamiento siguen sin él.
 
 ---
 

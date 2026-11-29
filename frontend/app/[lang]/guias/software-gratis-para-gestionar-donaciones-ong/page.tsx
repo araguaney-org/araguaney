@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type Locale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, faqSchema, breadcrumbSchema } from "@/lib/structured-data"
 
@@ -43,7 +43,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<SiteLocale, Content> = {
+const CONTENT: Record<Locale, Content> = {
   es: {
     metaTitle: "Software para ONG: gestionar donaciones gratis",
     description:
@@ -114,12 +114,47 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbGuides: "Guides",
   },
+  pt: {
+    metaTitle: "Software gratuito para ONGs gerenciarem doações",
+    description:
+      "O que procurar em um software gratuito para gerenciar doações em espécie: registro por item, rastreabilidade, manifesto de carga e consolidação entre centros.",
+    ogEyebrow: "Guia",
+    eyebrow: "Guia",
+    h1: "Software gratuito para gerenciar doações em uma ONG",
+    intro:
+      "Quando uma ONG ou um centro de coleta começa a receber doações em espécie, a primeira ferramenta costuma ser uma planilha. Funciona até deixar de funcionar: não valida datas de validade, não gera etiquetas nem manifestos e não permite ver o estoque de vários pontos ao mesmo tempo. Este guia explica o que procurar em um software gratuito que de fato resolva isso.",
+    criteriosH2: "O que um bom software de doações deve fazer",
+    criterios: [
+      { title: "Registro por item, não por volume", desc: "Que registre cada doação com categoria, lote e validade, e não apenas \"3 caixas\". Sem isso não há visibilidade real do estoque." },
+      { title: "Rastreabilidade da caixa ao envio", desc: "Que cada caixa, palete e envio tenha seu código e seu histórico de status, para saber sempre onde está cada coisa." },
+      { title: "Manifesto exportável", desc: "Que gere o packing list para a alfândega automaticamente, sem redigitar dados." },
+      { title: "Regras de doação integradas", desc: "Que valide a validade e bloqueie o que não pode ser doado (medicamentos vencidos, controlados) no momento do registro." },
+      { title: "Dados pessoais no mínimo", desc: "Que não obrigue você a registrar dados de beneficiários, e que os do doador sejam opcionais e com prazo de conservação: menos risco jurídico e menos atrito." },
+      { title: "Consolidação entre centros", desc: "Se você opera mais de um ponto, que some o estoque de todos em um painel único. É a diferença entre um controle de estoque e uma coordenação." },
+    ],
+    whyH2: "Por que \"gratuito\" não deveria significar \"básico\"",
+    whyP:
+      "Um software gratuito para o setor humanitário não precisa ser uma versão reduzida. O Araguaney é gratuito para centros de coleta e oferece o padrão completo: registro por item, caixas homogêneas com QR code, paletes, envios com manifesto exportável e um painel nacional que soma o estoque de todos os centros. Sem licenças, sem limite de caixas, sem instalar servidores.",
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "Existe software gratuito para gerenciar doações em espécie?", a: "Sim. O Araguaney é gratuito para centros de coleta e coordenações humanitárias: registro por item, caixas com QR code, manifestos e painel nacional consolidado, sem custo de licença." },
+      { q: "Uma planilha serve no lugar de um software?", a: "Para um único centro pequeno e por pouco tempo, pode bastar. Mas uma planilha não valida regras de doação, não gera QR codes nem manifestos e não consolida o estoque de vários centros, que é justamente o que se precisa quando a operação cresce." },
+      { q: "Preciso instalar algo ou ter servidores próprios?", a: "Não. O Araguaney é um aplicativo web: você acessa pelo navegador. O registro de doações funciona até sem conexão e sincroniza quando a internet volta." },
+      { q: "Posso usá-lo para qualquer tipo de emergência?", a: "Sim. Embora tenha nascido de um contexto específico, o padrão é genérico: terremotos, enchentes, incêndios ou crises migratórias. Não está preso a um único evento." },
+    ],
+    ctaHeading: "Comece a gerenciar suas doações com o Araguaney, de graça",
+    ctaStart: "Começar agora",
+    ctaStandard: "Ver o padrão completo",
+    relatedCompare: "Vem de uma planilha? Compare Excel e Araguaney lado a lado →",
+    crumbHome: "Início",
+    crumbGuides: "Guias",
+  },
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -136,7 +171,7 @@ export async function generateMetadata({
 export default async function SoftwareGratisGuidePage({
   params,
 }: {
-  params: Promise<{ lang: SiteLocale }>
+  params: Promise<{ lang: Locale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
@@ -168,7 +203,7 @@ export default async function SoftwareGratisGuidePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

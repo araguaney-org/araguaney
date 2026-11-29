@@ -655,8 +655,13 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
 - Auth: `auth()` en Server Components, `useSession` en Client Components.
 - `apiFetch` centralizado — sin `fetch` crudo en componentes.
 - i18n: español por default. El sitio completo existe en es/en (`SiteLocale`); el
-  portugués (pt-BR) solo en el panel y en las páginas que enlaza la app nativa:
-  cada ruta lo declara con su slug `pt` en `ROUTE_SLUGS` (Fase 32).
+  portugués (pt-BR) en el panel, en las páginas que enlaza la app nativa y en
+  todas las guías: cada ruta lo declara con su slug `pt` en `ROUTE_SLUGS`
+  (Fases 32 y 33).
+- Guías: una guía nueva es un archivo de datos en `src/content/guides/` con su
+  texto en es/en/pt, registrado en `registry.ts`; la ruta `guias/[slug]`, el
+  índice, el pie, el sitemap y `llms.txt` salen de ese catálogo. No se crea una
+  página por guía.
 - Tests: `npm test` (vitest). Lo que toca IndexedDB se prueba contra una real
   (`fake-indexeddb`), no contra un doble: la mitad de los errores de esa API
   están en el manejo de transacciones, y un doble no los reproduce.
