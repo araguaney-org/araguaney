@@ -606,7 +606,12 @@
       "manage_team": "Gestionar equipo",
       "select_center_label": "Centro",
       "select_center_placeholder": "— Seleccionar centro —",
-      "no_centers": "No hay centros disponibles."
+      "no_centers": "No hay centros disponibles.",
+      "deactivate": "Desactivar",
+      "activate": "Reactivar",
+      "confirm_deactivate": "¿Desactivar?",
+      "deactivated_ok": "Cuenta desactivada. Sus sesiones se cerraron.",
+      "activated_ok": "Cuenta reactivada."
     },
     "settings": {
       "title": "Configuración",
@@ -1060,14 +1065,18 @@
       "unnamed": "Sin nombre",
       "approval_on": "Con aprobación",
       "approval_off": "Entrada directa",
-      "revoke": "Revocar",
-      "confirm_revoke": "¿Revocar?",
+      "revoke": "Desactivar",
+      "confirm_revoke": "¿Desactivar?",
       "status": {
         "ACTIVE": "Activo",
         "EXPIRED": "Vencido",
-        "REVOKED": "Revocado",
+        "REVOKED": "Desactivado",
         "EXHAUSTED": "Agotado"
-      }
+      },
+      "never_expires": "No vence (vale hasta que lo desactives)",
+      "never_expires_hint": "Solo con aprobación: un enlace sin fecha no puede dejar entrar a nadie sin que lo revises.",
+      "no_expiry": "No vence",
+      "reactivate": "Reactivar"
     }
   },
   "studio": {

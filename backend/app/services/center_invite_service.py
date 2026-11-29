@@ -50,6 +50,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.center_invite import CenterInviteCreate, JoinRequestCreate
 from app.services.auth_service import AuthService
 from app.services.base import BaseService
+from app.services.center_scope import ensure_can_undo, managed_center
 from app.utils.errors import api_error
 
 # Plazos de conservación de las solicitudes. Los declara el aviso de
@@ -68,7 +69,7 @@ def invite_status(invite: CenterInvite, now: datetime | None = None) -> str:
     now = now or datetime.now(timezone.utc)
     if invite.revoked_at is not None:
         return "REVOKED"
-    if _aware(invite.expires_at) <= now:
+    if invite.expires_at is not None and _aware(invite.expires_at) <= now:
         return "EXPIRED"
     if invite.max_uses is not None and invite.use_count >= invite.max_uses:
         return "EXHAUSTED"
@@ -102,23 +103,7 @@ class CenterInviteService(BaseService):
     # ── Permisos ─────────────────────────────────────────────────────────────
 
     def _managed_center(self, center_id: UUID, actor: User) -> Center:
-        """El centro, si `actor` puede administrar su entrada de voluntarios.
-
-        Coordinación: solo el propio. Administración nacional: los de su país
-        (o todos, si no tiene país asignado). Superadmin: cualquiera.
-        """
-        center = CenterRepository(self.db).find_by_id(center_id)
-        if center is None:
-            raise api_error("CENTER_NOT_FOUND", "Center not found", status_code=404)
-
-        if actor.role == "superadmin":
-            return center
-        if actor.center_role == "national_admin":
-            if actor.country_code is None or actor.country_code == center.country_code:
-                return center
-        elif actor.center_role == "coordinator" and actor.center_id == center.id:
-            return center
-        raise api_error("FORBIDDEN", "You cannot manage this center's invitations", status_code=403)
+        return managed_center(self.db, center_id, actor)
 
     # ── Invitaciones (coordinación) ──────────────────────────────────────────
 
@@ -131,13 +116,25 @@ class CenterInviteService(BaseService):
         if not center.is_active:
             raise api_error("CENTER_INACTIVE", "This center is not active", status_code=409)
 
+        if data.expires_in_days is None and not data.requires_approval:
+            raise api_error(
+                "EXPIRY_REQUIRED",
+                "A link without approval must have an expiry date",
+                field="expires_in_days",
+            )
+
         raw_token = secrets.token_urlsafe(24)
+        expires_at = (
+            datetime.now(timezone.utc) + timedelta(days=data.expires_in_days)
+            if data.expires_in_days is not None
+            else None
+        )
         invite = CenterInviteRepository(self.db).add(CenterInvite(
             center_id=center.id,
             token_hash=hash_token(raw_token),
             label=data.label,
             requires_approval=data.requires_approval,
-            expires_at=datetime.now(timezone.utc) + timedelta(days=data.expires_in_days),
+            expires_at=expires_at,
             max_uses=data.max_uses,
             created_by=actor.id,
         ))
@@ -150,7 +147,7 @@ class CenterInviteService(BaseService):
                 "center_id": str(center.id),
                 "requires_approval": invite.requires_approval,
                 "max_uses": invite.max_uses,
-                "expires_at": invite.expires_at.isoformat(),
+                "expires_at": invite.expires_at.isoformat() if invite.expires_at else None,
             },
         )
         self.db.commit()
@@ -180,6 +177,47 @@ class CenterInviteService(BaseService):
             self.db.refresh(invite)
         return invite
 
+    def reactivate_invite(self, center_id: UUID, invite_id: UUID, actor: User) -> CenterInvite:
+        """Vuelve a activar un enlace desactivado: el mismo token, el mismo QR.
+
+        Desactivar es una pausa, no un borrado; el cartel impreso sigue pegado
+        en la puerta. Lo que no se reactiva es lo que dejó de servir por otra
+        razón: un enlace vencido o agotado se reemplaza por uno nuevo.
+        """
+        center = self._managed_center(center_id, actor)
+        if not center.is_active:
+            raise api_error("CENTER_INACTIVE", "This center is not active", status_code=409)
+        invite = CenterInviteRepository(self.db).find_in_center(invite_id, center.id)
+        if invite is None:
+            raise _invite_not_found()
+        if invite.revoked_at is None:
+            return invite
+        # Nadie deshace lo que desactivó un rol superior. Si la cuenta que lo
+        # desactivó ya no existe (`revoked_by` quedó en NULL), no hay a quién
+        # deferir y decide quien administra el centro.
+        if invite.revoked_by is not None:
+            ensure_can_undo(actor, UserRepository(self.db).find_by_id(invite.revoked_by))
+        invite.revoked_at = None
+        invite.revoked_by = None
+        status = invite_status(invite)
+        if status != "ACTIVE":
+            self.db.rollback()
+            raise api_error(
+                f"INVITE_{status}",
+                f"This link is {status.lower()} and cannot be reactivated",
+                status_code=409,
+            )
+        AuditRepository(self.db).log(
+            "CENTER_INVITE_REACTIVATED",
+            "center_invite",
+            user_id=actor.id,
+            entity_id=str(invite.id),
+            extra={"center_id": str(center.id)},
+        )
+        self.db.commit()
+        self.db.refresh(invite)
+        return invite
+
     # ── Flujo público ────────────────────────────────────────────────────────
 
     def _usable_invite(self, token: str) -> tuple[CenterInvite, Center]:
@@ -196,7 +234,7 @@ class CenterInviteService(BaseService):
         return {
             "center_name": center.name,
             "requires_approval": invite.requires_approval,
-            "expires_at": _aware(invite.expires_at),
+            "expires_at": _aware(invite.expires_at) if invite.expires_at else None,
         }
 
     def submit(self, data: JoinRequestCreate, background_tasks: BackgroundTasks) -> CenterJoinRequest:

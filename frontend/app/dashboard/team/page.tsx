@@ -105,11 +105,30 @@ export default function TeamPage() {
       apiFetch(`/v1/centers/${activeCenterId}/users/${userId}/reinvite`, { method: "POST", token }),
     onSuccess: () => setSuccess(t.reinvite_success),
   })
+  // Activar o desactivar una cuenta del centro. El backend decide quién puede
+  // sobre quién; aquí solo se esconde el botón donde seguro no aplica.
+  const [confirmingDeactivate, setConfirmingDeactivate] = useState<string | null>(null)
+  const statusMutation = useMutation({
+    mutationFn: ({ userId, active }: { userId: string; active: boolean }) =>
+      apiFetch<UserOut>(`/v1/centers/${activeCenterId}/users/${userId}/${active ? "activate" : "deactivate"}`, {
+        method: "POST",
+        token,
+      }),
+    onSuccess: (_u, vars) => {
+      setConfirmingDeactivate(null)
+      setSuccess(vars.active ? t.activated_ok : t.deactivated_ok)
+      qc.invalidateQueries({ queryKey: ["center-users", activeCenterId] })
+    },
+  })
+  const canToggle = (u: UserOut) =>
+    u.id !== session?.userId &&
+    (u.center_role === "volunteer" || (isNationalAdmin && u.center_role === "coordinator"))
+
   const reinviting = reinviteMutation.isPending ? (reinviteMutation.variables ?? null) : null
 
   // Error mostrado: el de la carga de miembros o el de la última acción.
   const error =
-    [usersQuery.error, createMutation.error, reinviteMutation.error].find(
+    [usersQuery.error, createMutation.error, reinviteMutation.error, statusMutation.error].find(
       (e): e is Error => e instanceof Error,
     )?.message ?? null
 
@@ -301,7 +320,35 @@ export default function TeamPage() {
                         {u.is_active ? t.status_active : t.status_inactive}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      {canToggle(u) && (
+                        u.is_active ? (
+                          confirmingDeactivate === u.id ? (
+                            <button
+                              onClick={() => { setSuccess(null); statusMutation.mutate({ userId: u.id, active: false }) }}
+                              disabled={statusMutation.isPending}
+                              className="mr-1 rounded px-2 py-1 text-xs font-medium text-dRejT hover:bg-dRejB disabled:opacity-40"
+                            >
+                              {t.confirm_deactivate}
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => setConfirmingDeactivate(u.id)}
+                              className="mr-1 rounded px-2 py-1 text-xs text-dRejT hover:bg-dRejB"
+                            >
+                              {t.deactivate}
+                            </button>
+                          )
+                        ) : (
+                          <button
+                            onClick={() => { setSuccess(null); statusMutation.mutate({ userId: u.id, active: true }) }}
+                            disabled={statusMutation.isPending}
+                            className="mr-1 rounded px-2 py-1 text-xs text-dDraftT hover:bg-dDraftB disabled:opacity-40"
+                          >
+                            {t.activate}
+                          </button>
+                        )
+                      )}
                       <button
                         onClick={() => handleReinvite(u.id)}
                         disabled={reinviting === u.id || !u.is_active}

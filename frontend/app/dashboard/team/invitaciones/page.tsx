@@ -19,7 +19,7 @@ interface Invite {
   id: string
   label: string | null
   requires_approval: boolean
-  expires_at: string
+  expires_at: string | null
   max_uses: number | null
   use_count: number
   status: "ACTIVE" | "EXPIRED" | "REVOKED" | "EXHAUSTED"
@@ -108,6 +108,7 @@ export default function TeamInvitesPage() {
   const [days, setDays] = useState(30)
   const [maxUses, setMaxUses] = useState("")
   const [requiresApproval, setRequiresApproval] = useState(true)
+  const [neverExpires, setNeverExpires] = useState(false)
   const [created, setCreated] = useState<CreatedInvite | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [rejecting, setRejecting] = useState<string | null>(null)
@@ -148,7 +149,8 @@ export default function TeamInvitesPage() {
         token,
         body: JSON.stringify({
           label: label.trim() || undefined,
-          expires_in_days: days,
+          // null explícito = no vence; el backend lo exige con aprobación.
+          expires_in_days: neverExpires && requiresApproval ? null : days,
           max_uses: maxUses ? Number(maxUses) : undefined,
           requires_approval: requiresApproval,
         }),
@@ -164,6 +166,11 @@ export default function TeamInvitesPage() {
   const revokeMutation = useMutation({
     mutationFn: (id: string) => apiFetch<Invite>(`${base}/invites/${id}/revoke`, { method: "POST", token }),
     onSuccess: () => { setRevoking(null); refresh() },
+  })
+
+  const reactivateMutation = useMutation({
+    mutationFn: (id: string) => apiFetch<Invite>(`${base}/invites/${id}/reactivate`, { method: "POST", token }),
+    onSuccess: () => refresh(),
   })
 
   const approveMutation = useMutation({
@@ -182,7 +189,7 @@ export default function TeamInvitesPage() {
   })
 
   const error =
-    [invitesQuery.error, requestsQuery.error, createMutation.error, revokeMutation.error,
+    [invitesQuery.error, requestsQuery.error, createMutation.error, revokeMutation.error, reactivateMutation.error,
       approveMutation.error, rejectMutation.error].find((e): e is Error => e instanceof Error)?.message ?? null
 
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX")
@@ -275,7 +282,7 @@ export default function TeamInvitesPage() {
               </div>
               <div>
                 <label className="text-xs text-mut">{t.field_days}</label>
-                <input type="number" min={1} max={180} required value={days} onChange={(e) => setDays(Number(e.target.value))} className={INPUT} />
+                <input type="number" min={1} max={180} required={!neverExpires} disabled={neverExpires && requiresApproval} value={days} onChange={(e) => setDays(Number(e.target.value))} className={`${INPUT} disabled:opacity-50`} />
               </div>
               <div>
                 <label className="text-xs text-mut">{t.field_max_uses}</label>
@@ -283,10 +290,17 @@ export default function TeamInvitesPage() {
               </div>
             </div>
             <label className="flex items-start gap-2 text-sm text-tx">
-              <input type="checkbox" checked={requiresApproval} onChange={(e) => setRequiresApproval(e.target.checked)} className="mt-1" />
+              <input type="checkbox" checked={requiresApproval} onChange={(e) => { setRequiresApproval(e.target.checked); if (!e.target.checked) setNeverExpires(false) }} className="mt-1" />
               <span>
                 {t.field_requires_approval}
                 <span className="block text-xs text-mut">{t.requires_approval_hint}</span>
+              </span>
+            </label>
+            <label className={`flex items-start gap-2 text-sm text-tx ${requiresApproval ? "" : "opacity-50"}`}>
+              <input type="checkbox" checked={neverExpires && requiresApproval} disabled={!requiresApproval} onChange={(e) => setNeverExpires(e.target.checked)} className="mt-1" />
+              <span>
+                {t.never_expires}
+                <span className="block text-xs text-mut">{t.never_expires_hint}</span>
               </span>
             </label>
             <div className="flex justify-end">
@@ -326,13 +340,19 @@ export default function TeamInvitesPage() {
                     <p className="text-xs text-mut">{i.requires_approval ? t.approval_on : t.approval_off}</p>
                   </td>
                   <td className="px-4 py-3 text-tx">{i.max_uses ? `${i.use_count} / ${i.max_uses}` : i.use_count}</td>
-                  <td className="px-4 py-3 text-tx">{fmt(i.expires_at)}</td>
+                  <td className="px-4 py-3 text-tx">{i.expires_at ? fmt(i.expires_at) : t.no_expiry}</td>
                   <td className="px-4 py-3">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${i.status === "ACTIVE" ? "bg-dSealB text-dSealT" : "bg-chip text-mut"}`}>
                       {t.status[i.status]}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
+                    {i.status === "REVOKED" && (
+                      <button onClick={() => reactivateMutation.mutate(i.id)} disabled={reactivateMutation.isPending}
+                        className="rounded px-2 py-1 text-xs text-dDraftT hover:bg-dDraftB disabled:opacity-40">
+                        {t.reactivate}
+                      </button>
+                    )}
                     {i.status === "ACTIVE" && (
                       revoking === i.id ? (
                         <button onClick={() => revokeMutation.mutate(i.id)} disabled={revokeMutation.isPending}

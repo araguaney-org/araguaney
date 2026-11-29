@@ -606,7 +606,12 @@
       "manage_team": "Manage team",
       "select_center_label": "Center",
       "select_center_placeholder": "— Select center —",
-      "no_centers": "No centers available."
+      "no_centers": "No centers available.",
+      "deactivate": "Deactivate",
+      "activate": "Reactivate",
+      "confirm_deactivate": "Deactivate?",
+      "deactivated_ok": "Account deactivated. Their sessions were closed.",
+      "activated_ok": "Account reactivated."
     },
     "settings": {
       "title": "Settings",
@@ -1060,14 +1065,18 @@
       "unnamed": "Unnamed",
       "approval_on": "With approval",
       "approval_off": "Direct entry",
-      "revoke": "Revoke",
-      "confirm_revoke": "Revoke?",
+      "revoke": "Turn off",
+      "confirm_revoke": "Turn off?",
       "status": {
         "ACTIVE": "Active",
         "EXPIRED": "Expired",
-        "REVOKED": "Revoked",
+        "REVOKED": "Turned off",
         "EXHAUSTED": "Used up"
-      }
+      },
+      "never_expires": "Never expires (valid until you turn it off)",
+      "never_expires_hint": "Only with approval: a link without an end date can't let anyone in without your review.",
+      "no_expiry": "Never",
+      "reactivate": "Turn back on"
     }
   },
   "studio": {

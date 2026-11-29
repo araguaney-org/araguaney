@@ -42,7 +42,7 @@ class CenterInviteRepository(TenantRepository[CenterInvite]):
             .where(
                 CenterInvite.id == invite_id,
                 CenterInvite.revoked_at.is_(None),
-                CenterInvite.expires_at > now,
+                or_(CenterInvite.expires_at.is_(None), CenterInvite.expires_at > now),
                 or_(
                     CenterInvite.max_uses.is_(None),
                     CenterInvite.use_count < CenterInvite.max_uses,

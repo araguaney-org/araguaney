@@ -20,7 +20,10 @@ INVITE_DEFAULT_DAYS = 30
 
 class CenterInviteCreate(StrictModel):
     label: str | None = Field(default=None, max_length=120)
-    expires_in_days: int = Field(default=INVITE_DEFAULT_DAYS, ge=1, le=INVITE_MAX_DAYS)
+    # `null` explícito: el enlace no vence (exige `requires_approval`). Omitido:
+    # el valor por defecto, para que un cliente que no conoce la opción siga
+    # creando enlaces con fecha.
+    expires_in_days: int | None = Field(default=INVITE_DEFAULT_DAYS, ge=1, le=INVITE_MAX_DAYS)
     max_uses: int | None = Field(default=None, ge=1, le=10_000)
     requires_approval: bool = True
 
@@ -36,7 +39,7 @@ class CenterInviteOut(StrictORMModel):
     center_id: UUID
     label: str | None
     requires_approval: bool
-    expires_at: datetime
+    expires_at: datetime | None
     max_uses: int | None
     use_count: int
     revoked_at: datetime | None
@@ -80,7 +83,7 @@ class InvitePublicOut(StrictModel):
 
     center_name: str
     requires_approval: bool
-    expires_at: datetime
+    expires_at: datetime | None
 
 
 class JoinRequestCreate(StrictModel):

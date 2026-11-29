@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.arq_pool import enqueue
 from app.database import get_db
-from app.dependencies import require_center_role, require_coordinator
+from app.dependencies import get_current_user, require_center_role, require_coordinator
 from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.campaign_repository import CampaignRepository
@@ -14,6 +14,7 @@ from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.user_domain import CENTER_ROLES, UserInvite, UserOut
 from app.services.auth_service import AuthService
+from app.services.center_member_service import CenterMemberService
 from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
 from app.schemas.common import MessageOut
@@ -129,3 +130,35 @@ def list_center_users(
     from sqlalchemy import select
     stmt = select(User).where(User.center_id == center_id)
     return list(db.execute(stmt).scalars().all())
+
+
+# ── Activar / desactivar miembros desde la coordinación del centro ───────────
+# Las reglas (alcance por centro y país, solo hacia abajo, nunca uno mismo)
+# viven en `CenterMemberService`.
+
+@router.post("/{center_id}/users/{user_id}/deactivate", response_model=UserOut)
+@limiter.limit("60/hour")
+def deactivate_center_user(
+    request: Request,
+    center_id: UUID,
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return CenterMemberService(db).set_active(
+        center_id, user_id, current_user, active=False, ip=get_client_ip(request)
+    )
+
+
+@router.post("/{center_id}/users/{user_id}/activate", response_model=UserOut)
+@limiter.limit("60/hour")
+def activate_center_user(
+    request: Request,
+    center_id: UUID,
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return CenterMemberService(db).set_active(
+        center_id, user_id, current_user, active=True, ip=get_client_ip(request)
+    )

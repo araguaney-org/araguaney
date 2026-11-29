@@ -52,7 +52,9 @@ class CenterInvite(Base):
     # ("cartel de la entrada", "grupo de WhatsApp del turno noche").
     label = Column(String(120), nullable=True)
     requires_approval = Column(Boolean, nullable=False, server_default="true")
-    expires_at = Column(DateTime(timezone=True), nullable=False)
+    # NULL: no vence; vale hasta que lo desactiven. Solo se permite con
+    # aprobación obligatoria (ver `CenterInviteService.create_invite`).
+    expires_at = Column(DateTime(timezone=True), nullable=True)
     max_uses = Column(Integer, nullable=True)
     # Cuenta las solicitudes con correo confirmado, no los envíos del
     # formulario: si contara los envíos, cualquiera podría agotar el enlace sin
@@ -70,6 +72,12 @@ class CenterInvite(Base):
     __table_args__ = (
         CheckConstraint("max_uses IS NULL OR max_uses > 0", name="ck_center_invites_max_uses"),
         CheckConstraint("use_count >= 0", name="ck_center_invites_use_count"),
+        # Un enlace que no vence y deja entrar sin aprobación sería una puerta
+        # abierta para siempre. La regla vive también en la base.
+        CheckConstraint(
+            "expires_at IS NOT NULL OR requires_approval",
+            name="ck_center_invites_open_ended_needs_approval",
+        ),
         Index("ix_center_invites_center_id", "center_id"),
     )
 

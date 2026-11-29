@@ -18,6 +18,14 @@ class User(Base):
     # Status
     is_active = Column(Boolean, nullable=False, server_default="true")
     is_verified = Column(Boolean, nullable=False, server_default="false")
+    # Quién desactivó la cuenta. Sirve para que nadie deshaga la decisión de un
+    # rol superior (ver `app/services/center_scope.py`). NULL en una cuenta
+    # inactiva: desactivada antes de existir el campo, desde Studio.
+    deactivated_by = Column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL", name="fk_users_deactivated_by"),
+        nullable=True,
+    )
     verification_token = Column(String, nullable=True)
 
     # Role & plan

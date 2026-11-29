@@ -72,6 +72,9 @@
 | # | Tarea | Descripción | Prioridad | Estado |
 |---|-------|-------------|-----------|--------|
 | 16 | Contrato para la app nativa | Avisar a `araguaney-app` las rutas y los códigos de error una vez en producción, para su pantalla. | 🟡 | ✅ Done |
+| 18 | Enlaces sin vencimiento | `expires_in_days: null` crea un enlace que vale hasta que lo desactiven. Solo con aprobación: la regla vive en el servicio y en un CHECK de la base (migración `052`). Omitir el campo conserva el valor por defecto. | 🟠 | ✅ Done |
+| 19 | Desactivar y reactivar el mismo enlace | `POST /v1/centers/{id}/invites/{invite_id}/reactivate`: mismo token, mismo QR. Si lo desactivó un rol superior, solo ese nivel lo reactiva. Un enlace vencido o agotado no se reactiva (409 `INVITE_EXPIRED` / `INVITE_EXHAUSTED`). | 🟠 | ✅ Done |
+| 20 | Desactivar y reactivar miembros desde la coordinación | `POST /v1/centers/{id}/users/{user_id}/deactivate` y `/activate`. Nunca uno mismo, solo hacia abajo (coordinación → voluntariado; nacional → voluntariado y coordinación de su país), cuentas de plataforma fuera de alcance. Desactivar revoca las sesiones de refresco. Nadie deshace lo que decidió un rol superior: `users.deactivated_by` (migración `052`) y `revoked_by` del enlace lo registran, y la reactivación responde 403 `DECIDED_BY_HIGHER_ROLE`. Auditado. | 🔴 | ✅ Done |
 | 17 | Aviso de privacidad | Declarar el plazo de conservación de las solicitudes para unirse a un centro. El dato es el mismo que el de una cuenta, pero el plazo es nuevo y el texto legal no se cambia sin revisión. | 🟠 | ⏳ Pendiente |
 
 ---
