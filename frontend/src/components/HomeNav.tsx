@@ -97,11 +97,12 @@ export default function HomeNav({ dict, locale, localeLinks }: Props) {
     })
   }
 
+  const home = localizedPath("", locale)
   const links = [
-    { href: "/", label: dict.home },
-    { href: "/#por-que", label: dict.why },
-    { href: "/#estandares", label: dict.standards },
-    { href: "/contacto", label: dict.contact },
+    { href: home, label: dict.home },
+    { href: `${home}#por-que`, label: dict.why },
+    { href: `${home}#estandares`, label: dict.standards },
+    { href: localizedPath("contacto", locale), label: dict.contact },
   ]
 
   return (
@@ -124,7 +125,7 @@ export default function HomeNav({ dict, locale, localeLinks }: Props) {
       >
         <div className="flex items-center justify-between px-5 md:px-[46px] py-[14px] md:py-5">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-[9px] md:gap-[11px]">
+          <Link href={home} className="flex items-center gap-[9px] md:gap-[11px]">
             <span
               className="w-8 h-8 md:w-[38px] md:h-[38px] flex items-center justify-center overflow-hidden bg-white flex-none"
               style={{ borderRadius: "50%", border: "1px solid #EADFC4" }}

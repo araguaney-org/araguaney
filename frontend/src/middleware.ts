@@ -156,7 +156,7 @@ export default function middleware(req: NextRequest, ctx: unknown) {
 }
 
 export const config = {
-  // Auth routes + the migrated public i18n routes (and their EN-prefixed forms).
+  // Auth routes + the migrated public i18n routes (and their EN/PT forms).
   // Extend the public list as more routes migrate (subs 2–4).
   matcher: [
     "/dashboard/:path*",
@@ -214,6 +214,29 @@ export const config = {
     "/needs/:path*",
     "/escenarios/:path*",
     "/scenarios/:path*",
+    // Slugs en portugués sin el prefijo /pt: redirigen a su URL canónica.
+    "/centro-de-coleta",
+    "/centro-de-coleta-mexico",
+    "/doar",
+    "/doar/:path*",
+    "/cadastrar-centro",
+    "/cadastrar-centro/:path*",
+    "/participar",
+    "/participar/:path*",
+    "/ajuda-humanitaria",
+    "/alternativa-a-planilha-para-doacoes",
+    "/sobre",
+    "/perguntas-frequentes",
+    "/novidades",
+    "/privacidade",
+    "/termos",
+    "/termos-de-doacao",
+    "/politica-de-aceitacao",
+    "/contato",
+    "/glossario",
+    "/necessidades",
+    "/necessidades/:path*",
+    "/cenarios/:path*",
     "/en/:path*",
     "/pt/:path*",
   ],

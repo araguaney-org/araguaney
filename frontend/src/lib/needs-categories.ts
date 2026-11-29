@@ -1,8 +1,8 @@
 // Editorial data for the per-category "qué falta" landing pages
 // (/necesidades/[category]). Each entry maps a URL slug to a backend category
 // enum plus the copy that makes the page substantial (not a thin listing).
-// Bilingual (ES/EN): the slug is the Spanish canonical slug and does not change;
-// each entry carries the editorial text in both `es` and `en`.
+// Trilingual (ES/EN/PT): the slug is the Spanish canonical slug and does not
+// change; each entry carries the editorial text in `es`, `en` and `pt`.
 // Shared by the page (render + generateStaticParams) and the sitemap.
 
 export interface NeedsCategoryText {
@@ -20,6 +20,7 @@ export interface NeedsCategory {
   emoji: string
   es: NeedsCategoryText
   en: NeedsCategoryText
+  pt: NeedsCategoryText
 }
 
 export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
@@ -63,6 +64,24 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
         "Loose medical samples or medicine outside its original packaging.",
       ],
     },
+    pt: {
+      label: "Medicamentos",
+      metaTitle: "Quais medicamentos podem ser doados em um centro de coleta",
+      metaDescription:
+        "Regras para doar medicamentos em uma emergência: validade mínima de 365 dias, DCI, lote e data de validade obrigatórios, e o que é recusado segundo a OMS.",
+      intro:
+        "Os medicamentos estão entre as doações mais úteis e, ao mesmo tempo, as mais reguladas. Para que possam ser enviados e usados, precisam cumprir as diretrizes da OMS para doação de medicamentos: identificação pela Denominação Comum Internacional (DCI/INN), lote e validade legíveis e prazo de validade restante suficiente.",
+      accepted: [
+        "Medicamentos com DCI, lote e data de validade legíveis.",
+        "Pelo menos 365 dias de validade restante na data do registro.",
+        "Embalagem original lacrada, sem abrir.",
+      ],
+      rejected: [
+        "Medicamentos com menos de 365 dias de validade ou sem validade legível.",
+        "Substâncias controladas (bloqueadas automaticamente no registro).",
+        "Amostras grátis avulsas ou medicamentos fora da embalagem original.",
+      ],
+    },
   },
   {
     slug: "insumos-medicos",
@@ -100,6 +119,23 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
       rejected: [
         "Supplies that are opened, used or lacking sterile packaging.",
         "Medical equipment requiring calibration or maintenance without documentation.",
+      ],
+    },
+    pt: {
+      label: "Insumos médicos",
+      metaTitle: "Quais insumos médicos podem ser doados",
+      metaDescription:
+        "Material de curativo, luvas, seringas e máscaras para doar em uma emergência, classificados segundo o catálogo IFRC/ICRC.",
+      intro:
+        "Os insumos médicos (material de curativo, proteção e aplicação) são essenciais para o atendimento em campo. Eles são classificados segundo o catálogo IFRC/ICRC, o que permite descrevê-los com um código de material reconhecido no manifesto de envio.",
+      accepted: [
+        "Material de curativo: gazes, ataduras e curativos, sem abrir.",
+        "Proteção: luvas, máscaras e aventais.",
+        "Aplicação: seringas e agulhas estéreis em embalagem lacrada.",
+      ],
+      rejected: [
+        "Insumos abertos, usados ou sem embalagem estéril.",
+        "Equipamento médico que exija calibração ou manutenção sem documentação.",
       ],
     },
   },
@@ -143,6 +179,24 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
         "Products without a verifiable expiry date.",
       ],
     },
+    pt: {
+      label: "Alimentos",
+      metaTitle: "Quais alimentos podem ser doados em um centro de coleta",
+      metaDescription:
+        "Alimentos não perecíveis para doar em uma emergência: validade mínima de 180 dias, lacrados de fábrica, e o que não é aceito.",
+      intro:
+        "Os alimentos doados precisam poder ser armazenados e transportados sem refrigeração e chegar em bom estado. Por isso, só são aceitos não perecíveis, lacrados de fábrica e com validade suficiente (mínimo de 180 dias, configurável por produto).",
+      accepted: [
+        "Não perecíveis: enlatados, grãos, massas, leite em pó.",
+        "Lacrados de fábrica, com data de validade legível.",
+        "Pelo menos 180 dias de validade restante.",
+      ],
+      rejected: [
+        "Perecíveis ou que precisem de refrigeração.",
+        "Comida preparada ou a granel sem embalagem lacrada.",
+        "Produtos sem data de validade verificável.",
+      ],
+    },
   },
   {
     slug: "agua",
@@ -178,6 +232,22 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
       rejected: [
         "Containers that are opened or manually refilled.",
         "Water without a factory seal or of unverifiable origin.",
+      ],
+    },
+    pt: {
+      label: "Água",
+      metaTitle: "Como doar água em uma emergência",
+      metaDescription:
+        "Água engarrafada ou em galão lacrada de fábrica para doar em um centro de coleta. O que é aceito e o que não é.",
+      intro:
+        "A água é uma das necessidades mais urgentes depois de um desastre. Para doá-la, ela precisa estar engarrafada ou em galão e lacrada de fábrica, para garantir que continue potável durante o transporte.",
+      accepted: [
+        "Água engarrafada lacrada de fábrica.",
+        "Galões lacrados, sem abrir.",
+      ],
+      rejected: [
+        "Embalagens abertas ou reenchidas manualmente.",
+        "Água sem lacre de fábrica ou de origem não verificável.",
       ],
     },
   },
@@ -219,6 +289,23 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
         "Items without original packaging.",
       ],
     },
+    pt: {
+      label: "Higiene",
+      metaTitle: "Quais itens de higiene podem ser doados",
+      metaDescription:
+        "Sabonete, creme dental, absorventes e fraldas para doar em uma emergência. O que é aceito, sem abrir.",
+      intro:
+        "Os itens de higiene previnem doenças em abrigos e áreas afetadas. São aceitos produtos de higiene pessoal novos e sem abrir, na embalagem original.",
+      accepted: [
+        "Sabonete, xampu, creme dental e escova de dentes.",
+        "Absorventes e fraldas (infantis e geriátricas).",
+        "Papel higiênico e itens de higiene, sem abrir.",
+      ],
+      rejected: [
+        "Produtos abertos, usados ou pela metade.",
+        "Itens sem a embalagem original.",
+      ],
+    },
   },
   {
     slug: "herramientas",
@@ -258,6 +345,23 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
         "Power equipment missing its cable or necessary accessories.",
       ],
     },
+    pt: {
+      label: "Ferramentas",
+      metaTitle: "Quais ferramentas podem ser doadas em uma emergência",
+      metaDescription:
+        "Pás, facões, capacetes e equipamentos para remoção de entulho e reconstrução depois de um desastre. O que é aceito.",
+      intro:
+        "Depois de um terremoto ou de uma enchente, a remoção de entulho e a reconstrução exigem ferramentas. São aceitas ferramentas em funcionamento para trabalho de campo e construção.",
+      accepted: [
+        "Pás, picaretas, facões e carrinhos de mão.",
+        "Capacetes, luvas de trabalho e equipamentos de proteção.",
+        "Ferramentas manuais funcionando e em bom estado.",
+      ],
+      rejected: [
+        "Ferramentas quebradas ou incompletas.",
+        "Equipamentos elétricos sem cabo ou sem os acessórios necessários.",
+      ],
+    },
   },
   {
     slug: "equipo-de-rescate",
@@ -295,6 +399,23 @@ export const NEEDS_CATEGORIES: readonly NeedsCategory[] = [
       rejected: [
         "Damaged gear or gear that does not meet safety specifications.",
         "Used items without a condition check.",
+      ],
+    },
+    pt: {
+      label: "Equipamento de resgate",
+      metaTitle: "Quais equipamentos de resgate podem ser doados",
+      metaDescription:
+        "Coletes, lanternas, cordas e equipamentos de emergência para doar, alinhados ao catálogo de itens de emergência da OIM.",
+      intro:
+        "Os equipamentos de resgate e emergência apoiam o trabalho das equipes de primeira resposta. Eles seguem o catálogo de itens de emergência da OIM, com especificações técnicas reconhecidas.",
+      accepted: [
+        "Coletes refletivos e salva-vidas.",
+        "Lanternas, cordas e apitos.",
+        "Equipamentos de emergência funcionando e em bom estado.",
+      ],
+      rejected: [
+        "Equipamentos danificados ou que não cumpram as especificações de segurança.",
+        "Itens usados sem verificação do estado.",
       ],
     },
   },

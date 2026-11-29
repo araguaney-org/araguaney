@@ -6,12 +6,12 @@ import { donationTemplateCsv, TEMPLATE_COLUMNS } from "@/lib/donation-template"
 // fila por caja homogénea, con lote y caducidad.
 
 describe("donationTemplateCsv", () => {
-  it.each(["es", "en"] as const)("starts with a UTF-8 BOM so Excel keeps accents (%s)", (lang) => {
+  it.each(["es", "en", "pt"] as const)("starts with a UTF-8 BOM so Excel keeps accents (%s)", (lang) => {
     expect(donationTemplateCsv(lang).charCodeAt(0)).toBe(0xfeff)
   })
 
-  it("has a header and an example row with the same number of columns", () => {
-    const lines = donationTemplateCsv("es").slice(1).trim().split("\r\n")
+  it.each(["es", "en", "pt"] as const)("has a header and an example row with the same number of columns (%s)", (lang) => {
+    const lines = donationTemplateCsv(lang).slice(1).trim().split("\r\n")
     expect(lines).toHaveLength(2)
     for (const line of lines) {
       expect(line.split(",")).toHaveLength(TEMPLATE_COLUMNS.length)

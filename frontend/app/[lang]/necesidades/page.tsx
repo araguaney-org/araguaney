@@ -12,7 +12,7 @@ import type { PublicNeedsOut } from "@/types"
 const KEY = "necesidades"
 
 // Rendered at request time, NOT prerendered at build. Under app/[lang] (which has
-// static params es/en), Next would otherwise try to prerender /es|/en/necesidades
+// static params per locale), Next would otherwise try to prerender /es|/en/necesidades
 // at build and fetch the backend — which hangs/fails the Vercel build (same
 // failure mode as app/sitemap.ts). force-dynamic keeps the live-data fetch at
 // request time.
@@ -39,6 +39,16 @@ const CATEGORY_LABELS: Record<SiteLocale, Record<string, string>> = {
     TOOL: "Tools",
     RESCUE_GEAR: "Rescue gear",
     OTHER: "Other",
+  },
+  pt: {
+    MEDICINE: "Medicamentos",
+    MEDICAL_SUPPLY: "Insumos médicos",
+    FOOD: "Alimentos",
+    WATER: "Água",
+    HYGIENE: "Higiene",
+    TOOL: "Ferramentas",
+    RESCUE_GEAR: "Equipamento de resgate",
+    OTHER: "Outros",
   },
 }
 
@@ -70,6 +80,16 @@ const UI: Record<SiteLocale, {
     donateLink: "What can be donated? →",
     privacy: "This page is public and contains no personal data.",
     ogEyebrow: "Needs",
+  },
+  pt: {
+    h1: "Estoque disponível",
+    subtitle: "Estoque lacrado consolidado dos centros de coleta ativos. Atualizado a cada 5 minutos.",
+    empty: "Não há estoque disponível no momento.",
+    boxes: "caixas",
+    units: "unidades",
+    donateLink: "O que pode ser doado? →",
+    privacy: "Esta página é pública e não contém dados pessoais.",
+    ogEyebrow: "O que falta",
   },
 }
 
@@ -116,7 +136,11 @@ export default async function NecesidadesPage({
       <HomeNav
         dict={dict.nav}
         locale={locale}
-        localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+        localeLinks={{
+          es: localizedPath(KEY, "es"),
+          en: localizedPath(KEY, "en"),
+          pt: localizedPath(KEY, "pt"),
+        }}
       />
       {/* Compensa el HomeNav fijo en móvil para que el título no quede debajo. */}
       <div className="h-[56px] md:hidden" />

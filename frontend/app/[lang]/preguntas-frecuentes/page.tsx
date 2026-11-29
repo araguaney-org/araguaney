@@ -158,6 +158,65 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbSelf: "FAQ",
   },
+  pt: {
+    metaTitle: "Perguntas frequentes",
+    ogTitle: "Perguntas frequentes — Araguaney",
+    description:
+      "Respostas diretas sobre o Araguaney: o que é, quanto custa, o que pode ser doado, regras para medicamentos, como funciona da coleta ao envio e sua postura de privacidade.",
+    ogEyebrow: "Perguntas frequentes",
+    eyebrow: "Perguntas frequentes",
+    h1: "Perguntas frequentes",
+    heroP:
+      "Tudo o que é essencial sobre o Araguaney e a coordenação de centros de coleta, em respostas diretas. Faltou alguma coisa? Fale com a gente.",
+    groups: [
+      {
+        title: "Produto e plataforma",
+        faqs: [
+          { q: "O que é o Araguaney?", a: "É um software gratuito que padroniza como os centros de coleta registram doações em espécie, as embalam em caixas homogêneas com QR, as consolidam em paletes e envios com manifesto exportável e veem o estoque somado de todos os centros em tempo real." },
+          { q: "Quanto custa o Araguaney?", a: "É gratuito para centros de coleta e coordenações humanitárias: registro por item, caixas com QR, manifestos e painel agregado, sem custo de licença nem limite de caixas." },
+          { q: "Preciso instalar algo ou ter servidores próprios?", a: "Não. O Araguaney é um aplicativo web: você acessa pelo navegador, sem instalar nada nem administrar servidores." },
+          { q: "Serve para qualquer tipo de emergência?", a: "Sim. O padrão é genérico: terremotos, enchentes, incêndios ou crises migratórias. Não está preso a um evento específico." },
+          { q: "Serve para um banco de alimentos?", a: "Para o estoque, sim: um banco de alimentos pode registrar o que recebe por produto, lote e validade, e embalar em caixas com QR. Atenção: a validade mínima para alimentos foi pensada para envios humanitários, que demoram, então produtos frescos ou de validade curta são recusados, a menos que o catálogo defina outro mínimo para esse produto. Para a entrega, não: o Araguaney não registra as famílias nem as pessoas que recebem a ajuda, nem mantém cadastros ou turnos de entrega. Se a sua operação depende dessa parte, você precisa de outra ferramenta para ela." },
+          { q: "Qual a diferença para uma planilha?", a: "Ele valida as regras de doação (validade, controlados), gera QR e manifestos automaticamente, registra a rastreabilidade de cada caixa até o envio e soma o estoque de vários centros em um painel nacional, coisas que uma planilha não faz." },
+        ],
+      },
+      {
+        title: "Doações e regras",
+        faqs: [
+          { q: "O que é um centro de coleta?", a: "Um ponto físico onde doações em espécie são recebidas, classificadas e preparadas para serem encaminhadas às áreas atingidas por uma emergência. Não entrega ajuda ao beneficiário final: prepara e consolida a carga para o envio." },
+          { q: "O que pode ser doado?", a: "Medicamentos, insumos médicos, alimentos, água, higiene, ferramentas e equipamentos de resgate, desde que cumpram as regras de qualidade (validade, lacrados, não controlados)." },
+          { q: "O que é uma caixa homogênea e por que ela importa?", a: "Uma caixa com um só tipo de produto, um só lote e uma só validade. É o que torna a carga rastreável e aceitável dentro de um envio humanitário formal." },
+          { q: "Quais regras se aplicam aos medicamentos?", a: "Seguem as diretrizes da OMS: validade mínima (≥ 365 dias na data do registro), denominação INN, lote e validade obrigatórios, e bloqueio de substâncias controladas." },
+          { q: "Quais doações são recusadas?", a: "O que está vencido ou perto de vencer, os medicamentos controlados e os produtos abertos ou sem lacre. As regras são aplicadas no momento do registro, não depois." },
+        ],
+      },
+      {
+        title: "Operação",
+        faqs: [
+          { q: "Como funciona, da coleta ao envio?", a: "Cada doação é registrada por item, embalada em caixas homogêneas com QR, as caixas são consolidadas em paletes e os paletes em envios com um manifesto exportável, pronto para a alfândega." },
+          { q: "O que é um manifesto ou packing list?", a: "O documento detalhado de tudo o que vai em um envio, gerado automaticamente a partir dos seus paletes e caixas: o que o regime de envio humanitário exige para passar pela alfândega." },
+          { q: "Como cadastro meu centro de coleta?", a: "Pela página de cadastro ou de contato você pede para incluir seu centro; a equipe revisa a solicitação e dá acesso a você como coordenador." },
+          { q: "Posso coordenar vários centros ao mesmo tempo?", a: "Sim. O painel nacional soma o estoque de todos os centros conectados, e as transferências permitem mover estoque entre eles." },
+        ],
+      },
+      {
+        title: "Privacidade e dados",
+        faqs: [
+          { q: "O Araguaney guarda dados pessoais de doadores ou beneficiários?", a: "De pessoas beneficiárias não é guardado absolutamente nada. De quem doa, depende de como a doação chega: no balcão ela é anônima por padrão e os dados só são registrados se a pessoa pedir (é uma caixa opcional que vem desmarcada). Registrar a doação on-line pede nome e e-mail, porque o QR code e o link para alterá-la ou cancelá-la chegam por ali; sem e-mail não haveria para onde enviá-los. Um pré-cadastro que ninguém confirma é excluído, e os prazos estão no aviso de privacidade." },
+          { q: "O Araguaney gerencia dinheiro ou doações financeiras?", a: "Não. O Araguaney gerencia apenas doações em espécie e estoque; não lida com dinheiro nem com doações financeiras." },
+        ],
+      },
+    ],
+    crossH2: "Continue explorando",
+    crossLinks: [
+      { routeKey: "centro-de-acopio", label: "Software para centro de coleta" },
+      { routeKey: "guias", label: "Guias práticos" },
+      { routeKey: "alternativa-a-excel-para-donaciones", label: "Alternativa à planilha para doações" },
+      { routeKey: "nosotros", label: "Sobre o Araguaney" },
+    ],
+    crumbHome: "Início",
+    crumbSelf: "Perguntas frequentes",
+  },
 }
 
 export async function generateMetadata({
@@ -200,7 +259,7 @@ export default async function FaqHubPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

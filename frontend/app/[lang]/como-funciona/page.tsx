@@ -225,6 +225,81 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbSelf: "How it works",
   },
+  pt: {
+    metaTitle: "Como funciona o Araguaney",
+    ogTitle: "Como funciona o Araguaney | Araguaney",
+    description:
+      "Como funciona o Araguaney, da coleta ao envio? Registrar doações por item, embalá-las em caixas homogêneas com QR, consolidá-las em paletes e remessas com manifesto e ver o estoque nacional em tempo real.",
+    ogEyebrow: "Como funciona",
+    heroEyebrow: "Como funciona",
+    h1: "Que cada doação chegue organizada",
+    heroP:
+      "O Araguaney dá aos centros de coleta um mesmo padrão para receber doações em espécie, embalá-las com controle de qualidade e prepará-las para o envio, com rastreabilidade da caixa à remessa e um painel que soma o estoque de todos os centros.",
+    heroPills: ["Gratuito para centros de coleta", "Para qualquer emergência", "Sem dados de beneficiários"],
+    flow: {
+      eyebrow: "O fluxo",
+      h2: "Da coleta ao envio, em cinco passos",
+      note: "Cada doação percorre o mesmo caminho. A ordem é o que impede que a carga fique travada: nada avança até que a peça anterior esteja pronta.",
+    },
+    stages: [
+      { title: "Recebimento", desc: "A doação é registrada por item: produto, quantidade, lote, validade." },
+      { title: "Caixa", desc: "Um produto, um lote, uma validade. Lacrada com QR e etiqueta." },
+      { title: "Palete", desc: "Agrupa caixas lacradas. Pode ser mista. Também tem seu QR." },
+      { title: "Remessa", desc: "Agrupa paletes fechados. Ao ser despachada, tudo fica congelado." },
+      { title: "Manifesto", desc: "Packing list exportável, caixa por caixa, pronto para a alfândega." },
+    ],
+    concepts: {
+      eyebrow: "As peças",
+      h2: "Um vocabulário comum para todos os centros",
+      note: "O estoque de dezenas de centros pode ser somado porque todos falam a mesma língua.",
+    },
+    conceptItems: [
+      { h: "Caixa homogênea", p: "Um só produto, um só lote e uma só validade por caixa. É o que permite verificar o conteúdo sem abri-la: o requisito-chave do envio humanitário." },
+      { h: "Palete", p: "Agrupa caixas lacradas para o transporte. Pode levar produtos diferentes. Tem seu próprio QR code para ser acompanhado." },
+      { h: "Remessa", p: "Agrupa paletes e gera o manifesto. Ao ser despachada, congela seu conteúdo para preservar a rastreabilidade." },
+      { h: "Painel nacional", p: "Soma o estoque disponível de todos os centros conectados: o que há, quanto e onde, em tempo real." },
+    ],
+    traceability: {
+      eyebrow: "Rastreabilidade",
+      h2: "Cada peça deixa rastro",
+      note: "Caixas, paletes e remessas avançam por estados em um só sentido, e cada mudança fica registrada. Assim sempre se sabe onde está cada coisa.",
+    },
+    tracks: [
+      { name: "Caixa", steps: ["Registrada", "Lacrada", "Enviada"] },
+      { name: "Palete", steps: ["Aberto", "Fechado", "Enviado"] },
+      { name: "Remessa", steps: ["Aberta", "Fechada", "Despachada"] },
+    ],
+    rules: {
+      eyebrow: "Controle de qualidade",
+      h2: "Regras que o sistema aplica sozinho",
+      note: "O Araguaney valida cada doação ao registrá-la, para que não se prepare nem se envie o que não deveria.",
+    },
+    ruleItems: [
+      { h: "Caixa homogênea", p: "Uma caixa leva um só produto, lote e validade. Se chega uma mistura, ela é separada em várias caixas." },
+      { h: "Validade mínima", p: "Medicamentos: pelo menos 365 dias restantes (diretrizes da OMS). Alimentos e água: pelo menos 180 dias. Abaixo disso, a doação é recusada." },
+      { h: "Medicamentos identificados", p: "São exigidos denominação (INN), forma, concentração e lote. Sem isso, não é possível lacrar." },
+      { h: "Controlados bloqueados", p: "Os produtos controlados são recusados no momento do recebimento, sem exceção." },
+    ],
+    standards: {
+      eyebrow: "Respaldo",
+      h2: "Padrões que nos respaldam",
+      note: "A qualidade e a rastreabilidade não foram inventadas por nós: elas se apoiam em padrões abertos e reconhecidos.",
+    },
+    standardItems: [
+      "Diretrizes da OMS para a doação de medicamentos.",
+      "Catálogo de materiais de emergência com código e especificações.",
+      "Catálogo de artigos de emergência (Emergency Relief Items).",
+      "Taxonomia internacional de categorias de produto.",
+      "Códigos de barras (GTIN) para validar e preencher produtos automaticamente.",
+    ],
+    ctaH2: "Você coordena um centro de coleta?",
+    ctaP: "Junte seu centro ao padrão comum e prepare remessas que cheguem organizadas, cumprindo o regime humanitário.",
+    ctaPrimary: "Começar agora",
+    ctaSecondary: "Ver o padrão completo",
+    howToName: "Como funciona o Araguaney, da coleta ao envio",
+    crumbHome: "Início",
+    crumbSelf: "Como funciona",
+  },
 }
 
 const eyebrowStyle: React.CSSProperties = {
@@ -291,8 +366,7 @@ export default async function ComoFuncionaPage({
     breadcrumbSchema(crumbs),
   ]
 
-  const collectionCenterHref =
-    locale === "es" ? "/centro-de-acopio" : localizedPath("centro-de-acopio", "en")
+  const collectionCenterHref = localizedPath("centro-de-acopio", locale)
 
   return (
     <>
@@ -301,7 +375,7 @@ export default async function ComoFuncionaPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

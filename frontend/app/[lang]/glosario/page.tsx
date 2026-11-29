@@ -228,6 +228,104 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbSelf: "Glossary",
   },
+  pt: {
+    metaTitle: "Glossário de ajuda humanitária e centros de coleta",
+    ogTitle: "Glossário de ajuda humanitária e centros de coleta — Araguaney",
+    description:
+      "Definições claras dos termos-chave da logística humanitária: centro de coleta, caixa homogênea, palete, manifesto, INN, UNSPSC, GS1 e mais.",
+    ogEyebrow: "Glossário",
+    eyebrow: "Glossário",
+    h1: "Glossário de ajuda humanitária",
+    intro:
+      "Os termos-chave da logística de doações e dos centros de coleta, explicados em linguagem clara. Baseados em padrões reconhecidos (OMS, IFRC/ICRC, IOM, UNSPSC, GS1).",
+    terms: [
+      {
+        term: "Centro de coleta",
+        definition:
+          "Ponto físico onde doações em espécie são recebidas, classificadas e preparadas para serem encaminhadas às áreas atingidas por uma emergência. Não entrega ajuda ao beneficiário final: prepara e consolida carga.",
+      },
+      {
+        term: "Doação em espécie",
+        definition:
+          "Doação de bens físicos (medicamentos, alimentos, água, higiene, ferramentas) em vez de dinheiro. É o único tipo de doação que um centro de coleta gerencia.",
+      },
+      {
+        term: "Caixa homogênea",
+        definition:
+          "Caixa que contém um só tipo de produto, um só lote e uma só data de validade, sem misturas. É o requisito central do regime de envio humanitário: permite verificar o conteúdo sem abrir a caixa.",
+      },
+      {
+        term: "Palete (pallet)",
+        definition:
+          "Plataforma de transporte que agrupa várias caixas lacradas. Ao contrário da caixa, o palete pode ser misto: pode levar produtos diferentes. Tem seu próprio QR code para rastreabilidade.",
+      },
+      {
+        term: "Envio (shipment)",
+        definition:
+          "Conjunto de paletes que sai rumo ao destino. Ao ser fechado, gera o manifesto e, uma vez marcado como enviado, congela todo o seu conteúdo para manter a rastreabilidade.",
+      },
+      {
+        term: "Manifesto / packing list",
+        definition:
+          "Documento que lista, caixa por caixa, o conteúdo de um envio: código do material, descrição, quantidade, unidade e peso. É o que a alfândega usa para verificar a carga sem inspeção física completa.",
+      },
+      {
+        term: "Intake (recebimento)",
+        definition:
+          "Registro de uma doação que chega ao centro de coleta. É feito por item (categoria, lote, validade) e aplica as regras de recusa. O doador pode ficar anônimo, que é o padrão, ou se identificar se preferir.",
+      },
+      {
+        term: "Caixa homogênea vs. volume",
+        definition:
+          'Um volume é uma caixa ou sacola genérica contada por quantidade ("3 caixas de remédios"). Uma caixa homogênea é contada por item, com lote e validade. Essa diferença é o que permite saber o que há disponível, e não só quanto.',
+      },
+      {
+        term: "INN (Denominação Comum Internacional)",
+        definition:
+          'Nome genérico oficial de um princípio ativo farmacêutico, definido pela OMS (por exemplo, "ibuprofeno"). É obrigatório para lacrar uma caixa de medicamentos, porque identifica o fármaco sem depender de marcas comerciais.',
+      },
+      {
+        term: "Lote (batch)",
+        definition:
+          "Identificador de produção de um produto, impresso pelo fabricante. Junto com a validade, define a rastreabilidade de uma caixa homogênea e é obrigatório em medicamentos.",
+      },
+      {
+        term: "Validade restante",
+        definition:
+          "Dias entre a data de registro e o vencimento do produto. Os medicamentos exigem pelo menos 365 dias (diretrizes da OMS) e os alimentos pelo menos 180 dias; abaixo disso, a doação é recusada.",
+      },
+      {
+        term: "UNSPSC",
+        definition:
+          "United Nations Standard Products and Services Code: taxonomia internacional para classificar produtos e serviços. O Araguaney a usa para categorizar doações de forma padronizada.",
+      },
+      {
+        term: "GS1 / GTIN",
+        definition:
+          "A GS1 é a organização que administra os códigos de barras globais; o GTIN é o número que identifica um produto comercial. O Araguaney o usa opcionalmente para validar e preencher produtos pelo código de barras.",
+      },
+      {
+        term: "IFRC/ICRC e IOM",
+        definition:
+          "Federação Internacional da Cruz Vermelha (IFRC/ICRC) e Organização Internacional para as Migrações (OIM/IOM): seus catálogos de materiais de emergência definem especificações e códigos de material para itens não alimentícios.",
+      },
+      {
+        term: "Regime de envio humanitário",
+        definition:
+          "Conjunto de requisitos para que uma carga humanitária passe pela alfândega sem travar: caixas homogêneas mais um manifesto detalhado. Sem essa ordem, os envios ficam parados no desembaraço aduaneiro.",
+      },
+      {
+        term: "Painel agregado nacional",
+        definition:
+          "Visão que soma o estoque disponível de todos os centros de coleta de uma coordenação, por categoria, produto e centro. É o que permite ver, em nível nacional, o que há e o que falta em tempo real.",
+      },
+    ],
+    ctaHeading: "Começando um centro de coleta? Estes guias ajudam",
+    ctaGuides: "Ver os guias",
+    ctaStandard: "Conheça o padrão",
+    crumbHome: "Início",
+    crumbSelf: "Glossário",
+  },
 }
 
 export async function generateMetadata({
@@ -272,7 +370,7 @@ export default async function GlosarioPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

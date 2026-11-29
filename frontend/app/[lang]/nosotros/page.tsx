@@ -173,6 +173,61 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbSelf: "About",
   },
+  pt: {
+    metaTitle: "Sobre",
+    ogTitle: "Sobre — Araguaney",
+    description:
+      "Araguaney é o padrão comum para coordenar centros de coleta e a logística de ajuda humanitária: registro por item, caixas com QR, manifestos e painel nacional. Sem dados de beneficiários.",
+    ogEyebrow: "Sobre",
+    eyebrow: "Sobre",
+    h1: "O padrão comum para a logística de ajuda humanitária em espécie",
+    heroP:
+      "O Araguaney nasceu para resolver um problema concreto: quando acontece uma emergência, dezenas de centros de coleta trabalham separados, cada um com seu método, e ninguém consegue ver o panorama nacional nem preparar envios que cumpram as regras. Somos o padrão que os conecta.",
+    whyH2: "Por que o Araguaney existe",
+    whyP:
+      "Depois de um desastre, a ajuda em espécie se acumula mais rápido do que é possível organizar. Sem um padrão comum, cada centro registra do seu jeito, as caixas são montadas sem critério e os envios ficam travados na alfândega por falta de manifesto. O resultado: suprimentos que não chegam a tempo. O Araguaney faz todos os centros falarem a mesma língua para que a ajuda flua.",
+    howH2: "Como fazemos",
+    steps: [
+      { icon: "📝", title: "Registro por item", desc: "Cada doação é registrada com categoria, lote e validade, com regras de qualidade que recusam o que não cumpre." },
+      { icon: "📦", title: "Caixa homogênea com QR", desc: "Um só produto, lote e validade por caixa. QR e etiqueta impressos ao lacrar: rastreável de ponta a ponta." },
+      { icon: "📋", title: "Palete e envio com manifesto", desc: "As caixas são consolidadas em paletes e envios com packing list exportável, pronto para a alfândega." },
+      { icon: "🗺️", title: "Painel nacional agregado", desc: "O estoque de todos os centros conectados, somado em tempo real: o que há, quanto e onde." },
+    ],
+    standardsH2: "Padrões que seguimos",
+    standardsP:
+      "Não inventamos critérios: nos apoiamos em padrões abertos e reconhecidos internacionalmente, para que o estoque seja confiável e rastreável.",
+    standards: [
+      { name: "WHO", desc: "Diretrizes para a doação de medicamentos (validade, INN, controlados)." },
+      { name: "IFRC / ICRC", desc: "Catálogo de materiais e especificações de itens não alimentícios." },
+      { name: "IOM", desc: "Emergency Relief Items Catalogue para equipamentos de emergência." },
+      { name: "UNSPSC", desc: "Taxonomia padrão de categorias de produtos." },
+      { name: "GS1", desc: "Códigos de barras / GTIN para validar produtos." },
+    ],
+    privacyH2: "Privacidade desde a concepção",
+    privacyP:
+      "O Araguaney não registra nenhum dado das pessoas beneficiárias: gerencia estoque, rastreável da caixa ao envio. Quanto a quem doa, depende da pessoa. No centro, a doação é anônima por padrão: registrar os dados é uma caixa opcional que alguém precisa marcar de propósito. Registrar a doação on-line pede um e-mail, porque o QR code e o link para alterá-la ou cancelá-la chegam por ali. Nos dois casos, esses dados têm prazo declarado e são apagados automaticamente: o que ninguém confirma é excluído. Menos dados sensíveis expostos, menos risco, e uma ferramenta concentrada no que importa: que a ajuda chegue.",
+    openSourceH2: "Código aberto e auditável",
+    openSourceP:
+      "O código do Araguaney é público e livre, sob a licença AGPL-3.0. Qualquer pessoa pode revisar como ele funciona por dentro: que o estoque de cada centro fica isolado dos demais, que nenhum dado de pessoas beneficiárias é guardado e exatamente o que é guardado de quem doa e por quanto tempo. É a diferença entre pedir que você confie e mostrar como verificar. Além disso, se um dia este projeto parar, os centros podem continuar operando a própria instância.",
+    openSourceCta: "Ver o código no GitHub ↗",
+    founderH2: "Quem está por trás",
+    founderRole: "Engenheiro de Software e responsável pela plataforma por trás do Araguaney",
+    founderBio:
+      "Trabalho há mais de 20 anos com tecnologia como desenvolvedor de software, resolvendo problemas concretos de operação. Hoje lidero um departamento global de gestão de incidentes de tecnologia em uma empresa internacional: sistemas que precisam funcionar quando algo quebra e há pessoas esperando. O Araguaney foi construído com esse mesmo critério.",
+    founderQuote:
+      "O Araguaney não nasceu em um escritório. Nasceu organizando doações para a Venezuela depois do terremoto de junho de 2026, apoiando várias etapas do processo. Ali vi os dois lados: pessoas dando tudo para que a ajuda chegasse ao destino, e uma logística que travava por falta de ordem (caixas montadas sem critério, estoques no papel e requisitos de envio internacional impossíveis de cumprir a tempo). Essa energia merece uma ferramenta à altura. Isso é o Araguaney, e é gratuito para quem precisar.",
+    founderFreeTitle: "O Araguaney é gratuito, e vai continuar sendo.",
+    founderFreeBody:
+      "Sem licenças, sem limite de caixas e sem custo para centros de coleta nem coordenações humanitárias. A ferramenta não cobra para organizar a ajuda.",
+    founderLinkLabel: "LinkedIn ↗",
+    finalH2: "Junte seu centro ao padrão nacional",
+    finalCta: "Cadastrar meu centro de coleta",
+    crossFuncText: "Quer ver o fluxo completo? ",
+    crossFuncLink: "Como o Araguaney funciona →",
+    crossPillarLink: "Software para centro de coleta →",
+    crumbHome: "Início",
+    crumbSelf: "Sobre",
+  },
 }
 
 export async function generateMetadata({
@@ -221,7 +276,7 @@ export default async function AboutPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

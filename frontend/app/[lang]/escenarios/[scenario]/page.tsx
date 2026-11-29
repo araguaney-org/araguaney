@@ -40,6 +40,17 @@ const UI: Record<SiteLocale, { eyebrow: string; needsCta: string; howH2: string;
     crumbPillar: "Humanitarian aid",
     ogEyebrow: "Scenario",
   },
+  pt: {
+    eyebrow: "Cenário",
+    needsCta: "Ver disponibilidade e regras",
+    howH2: "Como o Araguaney ajuda",
+    finalCta: "Cadastrar meu centro de coleta",
+    crossPillar: "Araguaney para qualquer ajuda humanitária →",
+    crossNeeds: "Ver o que falta agora nos centros →",
+    crumbHome: "Início",
+    crumbPillar: "Ajuda humanitária",
+    ogEyebrow: "Cenário",
+  },
 }
 
 export async function generateMetadata({
@@ -92,7 +103,11 @@ export default async function ScenarioPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(key, "es"), en: localizedPath(key, "en") }}
+          localeLinks={{
+            es: localizedPath(key, "es"),
+            en: localizedPath(key, "en"),
+            pt: localizedPath(key, "pt"),
+          }}
         />
         <div className="h-[56px] md:hidden" />
 

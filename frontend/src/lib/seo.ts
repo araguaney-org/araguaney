@@ -52,6 +52,7 @@ export const FOUNDER = {
   jobTitle: {
     es: "Ingeniero de Software y responsable de la plataforma",
     en: "Software Engineer, responsible for the platform",
+    pt: "Engenheiro de Software e responsável pela plataforma",
   },
 } as const
 

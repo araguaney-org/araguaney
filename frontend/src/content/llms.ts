@@ -27,6 +27,8 @@ humanitarias, sin límite de cajas.
 
 ## Páginas públicas
 
+Todo el sitio público existe en español (sin prefijo), inglés (/en) y portugués de Brasil (/pt).
+
 - [Inicio](${SITE_URL}/): qué es Araguaney, cómo funciona el flujo del acopio al envío y qué estándares (WHO, IFRC/ICRC, IOM, UNSPSC, GS1) respalda. Para quien evalúa la plataforma.
 - [Cómo funciona](${SITE_URL}/como-funciona): responde "¿cómo se pasa de una donación suelta a un envío con manifiesto?" — recepción, caja homogénea, tarima, envío, trazabilidad y reglas de calidad, paso a paso.
 - [Qué es un centro de acopio](${SITE_URL}/centro-de-acopio): qué es un centro de acopio y qué software necesita — el estándar de registro por ítem, empaque en cajas con QR y envío con manifiesto. Para coordinadores y voluntarios.

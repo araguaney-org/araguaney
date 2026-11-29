@@ -170,7 +170,7 @@ const CONTENT: Record<Locale, Content> = {
     sheetH2: "Quando uma planilha com QR code basta",
     sheetP:
       "Se são poucas caixas e uma só pessoa faz o registro, uma planilha com uma coluna de código e um gerador de QR funciona. Ela deixa a desejar quando várias pessoas registram ao mesmo tempo, quando há validades a acompanhar ou quando você precisa de um packing list para a alfândega: aí o registro e as etiquetas precisam sair do mesmo lugar. Se você vai começar pela planilha, este modelo já segue o padrão de uma linha por caixa.",
-    sheetLink: "Baixar o modelo gratuito (CSV para Excel, em espanhol)",
+    sheetLink: "Baixar o modelo gratuito (CSV para Excel)",
     limitsH2: "O que o QR code não resolve",
     limitsP:
       "Ler a ficha exige conexão, porque o detalhe fica no servidor. O que pode ser registrado sem sinal é o recebimento de doações. E um QR não corrige um registro malfeito: se o lote ou a validade foram registrados errado, a etiqueta vai repeti-los com toda a confiança.",
@@ -316,7 +316,7 @@ export default async function QrInventoryGuidePage({
             <h2 style={h2Style}>{c.sheetH2}</h2>
             <p style={pStyle}>{c.sheetP}</p>
             <a
-              href={`/${TEMPLATE_FILENAME[locale === "pt" ? "es" : locale]}`}
+              href={`/${TEMPLATE_FILENAME[locale]}`}
               download
               className="inline-flex items-center justify-center px-5 py-2.5 mt-4"
               style={{ border: "1.5px solid #E6D4A6", color: "#2B2723", fontWeight: 600, fontSize: 14, borderRadius: 99 }}

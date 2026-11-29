@@ -71,7 +71,7 @@ const CONTENT: Record<Locale, Content> = {
     donorsH2: "Para quem quer doar ou ajudar",
     centersH2: "Para quem opera um centro de coleta",
     glossaryText: "Dúvidas com algum termo? ",
-    glossaryLink: "Consulte o glossário de ajuda humanitária (em espanhol) →",
+    glossaryLink: "Consulte o glossário de ajuda humanitária →",
     crumbHome: "Início",
     crumbSelf: "Guias",
   },

@@ -110,7 +110,7 @@ export function aboutPageSchema({ path, locale }: { path: string; locale: SiteLo
     "@context": "https://schema.org",
     "@type": "AboutPage",
     url,
-    inLanguage: locale,
+    inLanguage: contentLanguage(locale),
     mainEntity: { "@type": "Organization", name: "Araguaney", url: SITE_URL },
   }
 }
@@ -240,7 +240,7 @@ export function definedTermSetSchema(
     "@type": "DefinedTermSet",
     name,
     url,
-    inLanguage: locale,
+    inLanguage: contentLanguage(locale),
     hasDefinedTerm: terms.map((entry) => ({
       "@type": "DefinedTerm",
       name: entry.term,
