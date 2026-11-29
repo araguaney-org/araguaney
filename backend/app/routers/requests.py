@@ -12,6 +12,7 @@ from app.repositories.request_repository import RequestRepository, REQUEST_STATU
 from app.repositories.user_repository import UserRepository
 from app.schemas.studio import (
     RequestCreate,
+    RequestMatchOut,
     RequestMessageCreate,
     RequestOut,
     RequestMessageOut,
@@ -125,7 +126,7 @@ def add_message(
     return msg
 
 
-@router.get("/{request_id}/matches", response_model=list[dict])
+@router.get("/{request_id}/matches", response_model=list[RequestMatchOut])
 @limiter.limit("30/minute")
 def match_request_with_stock(
     request: Request,

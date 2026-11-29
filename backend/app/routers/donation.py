@@ -24,6 +24,7 @@ from app.schemas.donation import (
     DonationCreate,
     DonationPhotoOut,
     DonationItemInput,
+    DonationCenterOut,
     DonationOut,
     DonationPublicOut,
     PhotoConfirmIn,
@@ -269,7 +270,7 @@ class ReceiveIn(StrictModel):
     center_id: StrictUUID | None = None
 
 
-@router.get("/donations", response_model=list[DonationOut])
+@router.get("/donations", response_model=list[DonationCenterOut])
 @limiter.limit("120/minute")
 def list_donations(
     request: Request,
@@ -286,7 +287,18 @@ def list_donations(
     return DonationRepository(db).list_for_center(scope, incoming=incoming)
 
 
-@router.get("/donations/{code}", response_model=DonationOut)
+def _sees_donor(user: User, donation) -> bool:
+    """Quién ve el nombre de quien dona: la administración nacional y el centro
+    que la donación eligió o en el que se recibió. Nadie más."""
+    if user.center_role == "national_admin":
+        return True
+    return user.center_id is not None and user.center_id in (
+        donation.intended_center_id,
+        donation.received_center_id,
+    )
+
+
+@router.get("/donations/{code}", response_model=DonationCenterOut)
 @limiter.limit("120/minute")
 def get_donation(
     request: Request,
@@ -304,7 +316,13 @@ def get_donation(
     donation = DonationRepository(db).find_by_code(code)
     if donation is None or donation.status in ("PENDING_EMAIL", "EXPIRED"):
         raise _err("NOT_FOUND", "Donación no encontrada", status_code=404)
-    return donation
+    out = DonationCenterOut.model_validate(donation)
+    # Cualquier centro puede abrir el código, pero el nombre de quien dona es de
+    # control interno del centro que elige o que recibe: el aviso de privacidad
+    # promete que no se comparte con otros centros.
+    if not _sees_donor(current_user, donation):
+        out = out.model_copy(update={"donor_name": None})
+    return out
 
 
 @router.get("/donations/{code}/photos/{photo_id}/url", response_model=SignedUrlOut)
@@ -372,7 +390,7 @@ def read_label(
     return {"suggested": campos}
 
 
-@router.post("/donations/{code}/receive", response_model=DonationOut)
+@router.post("/donations/{code}/receive", response_model=DonationCenterOut)
 @limiter.limit("60/minute")
 def receive_donation(
     request: Request,

@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, Query, Request, U
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import require_center_role, resolve_write_center_id, tenant_scope
+from app.dependencies import list_center_scope, require_center_role, resolve_write_center_id, tenant_scope
 from app.models.user import User
 from app.repositories.donor_repository import DonorRepository
 from app.schemas.donor import DonorOut
@@ -49,7 +49,7 @@ def list_intakes(
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(require_center_role),
-    scope: UUID | None = Depends(tenant_scope),
+    scope: UUID | None = Depends(list_center_scope),
 ):
     from app.services.intake_service import IntakeService
     intakes = IntakeService(db).list(center_id=scope, limit=limit, offset=offset)

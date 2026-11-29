@@ -67,6 +67,18 @@ class Donation(Base):
     received_at = Column(DateTime(timezone=True), nullable=True)
 
     donor = relationship("Donor", lazy="joined")
+
+    @property
+    def donor_name(self) -> str | None:
+        """Nombre de quien anunció la donación, o `None` si sus datos ya se
+        purgaron. Una persona moral se muestra con su razón social."""
+        donor = self.donor
+        if donor is None:
+            return None
+        person = " ".join(p for p in (donor.first_name, donor.last_name) if p).strip()
+        if donor.legal_name:
+            return f"{donor.legal_name} ({person})" if person else donor.legal_name
+        return person or None
     items = relationship(
         "DonationItem", cascade="all, delete-orphan", lazy="selectin", back_populates="donation"
     )

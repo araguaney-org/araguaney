@@ -108,6 +108,18 @@ class UserRepository(BaseRepository[User]):
         )
         return [e for (e,) in rows]
 
+    def display_names(self, user_ids: set) -> dict:
+        """Nombre visible de cada cuenta: el nombre completo o, sin él, el
+        usuario. Nunca el correo."""
+        if not user_ids:
+            return {}
+        rows = (
+            self.db.query(User.id, User.full_name, User.username)
+            .filter(User.id.in_(user_ids))
+            .all()
+        )
+        return {uid: (full or username or None) for uid, full, username in rows}
+
     def save(self, user: User) -> User:
         self.db.add(user)
         self.db.commit()

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.arq_pool import enqueue
 from app.database import get_db
 from app.dependencies import (
+    list_center_scope,
     require_coordinator,
     require_national_admin,
     resolve_write_center_id,
@@ -15,6 +16,7 @@ from app.models.user import User
 from app.repositories.export_job_repository import ExportJobRepository
 from app.repositories.shipment_repository import ShipmentRepository
 from app.schemas.export_job import ExportJobOut
+from app.schemas.qr_ficha import OperationalEventOut, with_actor_names
 from app.schemas.shipment import (
     DeliveredIn,
     MilestoneIn,
@@ -36,7 +38,6 @@ from app.services.reception_service import ReceptionService
 from app.services.shipment_service import ShipmentService
 from app.repositories.audit_repository import AuditRepository
 from app.utils.cloudflare import get_client_ip
-from app.schemas.qr_ficha import QrEventOut
 from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/v1/shipments", tags=["shipments"])
@@ -51,7 +52,7 @@ def list_shipments(
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(require_coordinator),
-    scope: UUID | None = Depends(tenant_scope),
+    scope: UUID | None = Depends(list_center_scope),
 ):
     return ShipmentService(db).list(center_id=scope, status=status, limit=limit, offset=offset)
 
@@ -398,7 +399,7 @@ def download_manifest_xlsx(
     return ExportJobOut(id=job.id, kind=job.kind, status=job.status, error=None)
 
 
-@router.get("/{shipment_id}/events", response_model=list[QrEventOut])
+@router.get("/{shipment_id}/events", response_model=list[OperationalEventOut])
 @limiter.limit("120/minute")
 def list_shipment_events(
     request: Request,
@@ -411,4 +412,4 @@ def list_shipment_events(
     if not shipment:
         from app.utils.errors import api_error
         raise api_error("SHIPMENT_NOT_FOUND", "Shipment not found", status_code=404)
-    return ShipmentRepository(db).list_events(shipment_id)
+    return with_actor_names(db, ShipmentRepository(db).list_events(shipment_id))

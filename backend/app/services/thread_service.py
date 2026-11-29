@@ -49,7 +49,9 @@ class ThreadService:
         """Raise 403 if user cannot access this thread."""
         if thread.thread_type == "PRIVATE":
             if not self.repo.is_participant(thread.id, user.id):
-                raise api_error("FORBIDDEN", "No tienes acceso a este hilo", status_code=403)
+                raise api_error(
+                    "NOT_THREAD_PARTICIPANT", "No tienes acceso a este hilo", status_code=403
+                )
         else:
             if not self.repo.is_campaign_member(thread.campaign_id, user.id):
                 raise api_error("NOT_CAMPAIGN_MEMBER", "No eres miembro de esta campaña", status_code=403)
@@ -308,7 +310,9 @@ class ThreadService:
             return  # PUBLIC threads don't track reads
         participant = self.repo.get_participant(thread_id, user.id)
         if not participant:
-            raise api_error("FORBIDDEN", "No eres participante de este hilo", status_code=403)
+            raise api_error(
+                "NOT_THREAD_PARTICIPANT", "No eres participante de este hilo", status_code=403
+            )
         participant.last_read_at = datetime.now(timezone.utc)
         self.repo.commit()
 
