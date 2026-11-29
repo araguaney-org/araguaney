@@ -1,9 +1,28 @@
 // Locale constants live here (not in i18n.ts) because this module is imported
 // by the middleware (edge runtime) and client components — it must NOT pull in
 // `server-only`. i18n.ts re-exports these for server code.
-export type Locale = "es" | "en"
-export const LOCALES: Locale[] = ["es", "en"]
+export type Locale = "es" | "en" | "pt"
+export const LOCALES: Locale[] = ["es", "en", "pt"]
 export const DEFAULT_LOCALE: Locale = "es"
+
+/* Los idiomas en los que existe el sitio público completo.
+ *
+ * El portugués (pt-BR) llegó para quien usa la app nativa en Brasil: existe en
+ * el panel y en las páginas que la app enlaza (textos legales, registro de
+ * centro, entrada por invitación), no en las guías ni en las páginas de
+ * posicionamiento. Cada ruta declara en qué idiomas existe dándole o no un slug
+ * `pt` en `ROUTE_SLUGS`; las páginas que solo existen en español e inglés se
+ * tipan con `SiteLocale`, y así el compilador avisa si alguna recibiera un
+ * idioma que no tiene. */
+export type SiteLocale = "es" | "en"
+export const SITE_LOCALES: SiteLocale[] = ["es", "en"]
+
+export function resolveSiteLocale(value: string | undefined): SiteLocale {
+  return value === "en" ? "en" : "es"
+}
+
+/** Etiqueta BCP 47 de cada idioma, para `<html lang>`, hreflang y `Intl`. */
+export const LOCALE_TAGS: Record<Locale, string> = { es: "es-MX", en: "en-US", pt: "pt-BR" }
 
 export function isLocale(v: string): v is Locale {
   return (LOCALES as string[]).includes(v)
@@ -38,24 +57,28 @@ export function resolveLocale(value: string | undefined): Locale {
 //
 // Only keys listed here are "migrated" — the i18n middleware rewrites their URLs
 // into the app/[lang] tree; everything else falls through to its flat page.
-export const ROUTE_SLUGS: Record<string, Record<Locale, string>> = {
+// `pt` es opcional: solo lo tienen las rutas que existen en portugués. Una ruta
+// sin slug `pt`, pedida con el prefijo /pt, redirige a su versión en español.
+export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }> = {
   "": { es: "", en: "" }, // home
   "centro-de-acopio": { es: "centro-de-acopio", en: "collection-center" },
-  "registrar-centro": { es: "registrar-centro", en: "register-center" },
+  "registrar-centro": { es: "registrar-centro", en: "register-center", pt: "cadastrar-centro" },
   donar: { es: "donar", en: "donate" },
   "donar/confirmar": {
     es: "donar/confirmar",
     en: "donate/confirm",
+    pt: "doar/confirmar",
   },
   "registrar-centro/confirmar": {
     es: "registrar-centro/confirmar",
     en: "register-center/confirm",
+    pt: "cadastrar-centro/confirmar",
   },
   // Entrada de voluntariado por enlace o QR de un centro. El token viaja como
   // ?t=…: el mapa de rutas es de slugs fijos, y el middleware conserva la query.
   // Ninguna de las dos va al sitemap: sin token no hay nada que indexar.
-  unirse: { es: "unirse", en: "join" },
-  "unirse/confirmar": { es: "unirse/confirmar", en: "join/confirm" },
+  unirse: { es: "unirse", en: "join", pt: "participar" },
+  "unirse/confirmar": { es: "unirse/confirmar", en: "join/confirm", pt: "participar/confirmar" },
   "ayuda-humanitaria": { es: "ayuda-humanitaria", en: "humanitarian-aid" },
   "alternativa-a-excel-para-donaciones": {
     es: "alternativa-a-excel-para-donaciones",
@@ -66,10 +89,10 @@ export const ROUTE_SLUGS: Record<string, Record<Locale, string>> = {
   "centro-de-acopio-mexico": { es: "centro-de-acopio-mexico", en: "collection-center-mexico" },
   "preguntas-frecuentes": { es: "preguntas-frecuentes", en: "faq" },
   "novedades": { es: "novedades", en: "whats-new" },
-  "aviso-de-privacidad": { es: "aviso-de-privacidad", en: "privacy" },
-  "terminos": { es: "terminos", en: "terms" },
-  "terminos-de-donacion": { es: "terminos-de-donacion", en: "donation-terms" },
-  "politica-de-aceptacion": { es: "politica-de-aceptacion", en: "donation-acceptance-policy" },
+  "aviso-de-privacidad": { es: "aviso-de-privacidad", en: "privacy", pt: "privacidade" },
+  "terminos": { es: "terminos", en: "terms", pt: "termos" },
+  "terminos-de-donacion": { es: "terminos-de-donacion", en: "donation-terms", pt: "termos-de-doacao" },
+  "politica-de-aceptacion": { es: "politica-de-aceptacion", en: "donation-acceptance-policy", pt: "politica-de-aceitacao" },
   "contacto": { es: "contacto", en: "contact" },
   "guias": { es: "guias", en: "guides" },
   "guias/como-organizar-un-centro-de-acopio": {
@@ -133,12 +156,20 @@ export function isMigrated(key: string): key is RouteKey {
  * `resolveLocale`). Sin esto, un tramo desconocido produce `undefined` y el
  * fallo aparece más adelante, en quien use el resultado, lejos de la causa. */
 export function localizedPath(key: RouteKey, locale: string): string {
-  const safe = resolveLocale(locale)
+  const requested = resolveLocale(locale)
+  // Sin versión en ese idioma, la española: un enlace desde una página en
+  // portugués a una guía lleva a la guía que sí existe.
+  const safe: Locale = ROUTE_SLUGS[key][requested] !== undefined ? requested : DEFAULT_LOCALE
   const slug = ROUTE_SLUGS[key][safe]
   if (safe === DEFAULT_LOCALE) {
     return slug ? `/${slug}` : "/"
   }
   return slug ? `/${safe}/${slug}` : `/${safe}`
+}
+
+/** Los idiomas en los que existe una ruta. */
+export function routeLocales(key: RouteKey): Locale[] {
+  return LOCALES.filter((l) => ROUTE_SLUGS[key][l] !== undefined)
 }
 
 // Reverse lookup: a localized slug (as seen in the URL for that locale) → key.

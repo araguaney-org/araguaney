@@ -10,6 +10,13 @@ const HEADER = {
       "Cómo funciona la app y cómo usar cada módulo, paso a paso. Empieza por " +
       "“Cómo funciona” para ver el flujo completo, o entra directo al módulo que necesites.",
   },
+  pt: {
+    eyebrow: "Ajuda",
+    title: "Manual do Araguaney",
+    lede:
+      "Como o app funciona e como usar cada módulo, passo a passo. Comece por " +
+      "“Como o Araguaney funciona” para ver o fluxo completo, ou vá direto ao módulo de que precisa.",
+  },
   en: {
     eyebrow: "Help",
     title: "Araguaney manual",

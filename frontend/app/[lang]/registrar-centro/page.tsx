@@ -13,13 +13,14 @@ const KEY = "registrar-centro"
 
 // Compact, curated country list for the origin of a collection center. ISO-2
 // uppercase codes (what the backend stores); labels are localized per page.
-const COUNTRY_CODES = ["MX", "VE", "CO", "US", "ES", "AR", "CL", "PE", "EC", "PA", "DO", "CA"] as const
+const COUNTRY_CODES = ["MX", "VE", "CO", "BR", "US", "ES", "AR", "CL", "PE", "EC", "PA", "DO", "CA"] as const
 
 const COUNTRY_LABELS: Record<Locale, Record<(typeof COUNTRY_CODES)[number], string>> = {
   es: {
     MX: "🇲🇽 México",
     VE: "🇻🇪 Venezuela",
     CO: "🇨🇴 Colombia",
+    BR: "🇧🇷 Brasil",
     US: "🇺🇸 Estados Unidos",
     ES: "🇪🇸 España",
     AR: "🇦🇷 Argentina",
@@ -34,6 +35,7 @@ const COUNTRY_LABELS: Record<Locale, Record<(typeof COUNTRY_CODES)[number], stri
     MX: "🇲🇽 Mexico",
     VE: "🇻🇪 Venezuela",
     CO: "🇨🇴 Colombia",
+    BR: "🇧🇷 Brazil",
     US: "🇺🇸 United States",
     ES: "🇪🇸 Spain",
     AR: "🇦🇷 Argentina",
@@ -43,6 +45,21 @@ const COUNTRY_LABELS: Record<Locale, Record<(typeof COUNTRY_CODES)[number], stri
     PA: "🇵🇦 Panama",
     DO: "🇩🇴 Dominican Rep.",
     CA: "🇨🇦 Canada",
+  },
+  pt: {
+    MX: "🇲🇽 México",
+    VE: "🇻🇪 Venezuela",
+    CO: "🇨🇴 Colômbia",
+    BR: "🇧🇷 Brasil",
+    US: "🇺🇸 Estados Unidos",
+    ES: "🇪🇸 Espanha",
+    AR: "🇦🇷 Argentina",
+    CL: "🇨🇱 Chile",
+    PE: "🇵🇪 Peru",
+    EC: "🇪🇨 Equador",
+    PA: "🇵🇦 Panamá",
+    DO: "🇩🇴 Rep. Dominicana",
+    CA: "🇨🇦 Canadá",
   },
 }
 
@@ -138,6 +155,46 @@ const CONTENT: Record<Locale, Content> = {
         "Check your email to confirm your application. After you confirm it, our team will review it and let you know once your center is active.",
     },
   },
+  pt: {
+    metaTitle: "Cadastre seu centro de coleta",
+    description:
+      "Solicite o cadastro do seu centro de coleta na coordenação de ajuda humanitária. Sem custo, com padrão comum e painel agregado.",
+    eyebrow: "Cadastro de centro",
+    h1: "Cadastre seu centro de coleta",
+    lead: "Preencha os dados do seu centro e de um contato responsável. Vamos analisar sua solicitação e, ao aprová-la, criaremos seu centro e seu acesso de coordenação.",
+    privacyLabel: "Privacidade.",
+    privacyText:
+      " Este formulário não pede dados de doadores nem de beneficiários. O que você escreve aqui serve apenas para cadastrar seu centro e entrar em contato com a pessoa responsável.",
+    form: {
+      centerName: "Nome do centro",
+      centerNamePlaceholder: "Centro de Coleta Solidariedade",
+      country: "País",
+      countryPlaceholder: "Selecione um país",
+      stateName: "Estado / Província",
+      stateNamePlaceholder: "Ex.: São Paulo",
+      address: "Endereço",
+      addressPlaceholder: "Rua, número, bairro",
+      contactName: "Nome do contato",
+      contactNamePlaceholder: "Seu nome",
+      contactEmail: "E-mail do contato",
+      contactEmailPlaceholder: "voce@email.org",
+      contactPhone: "Telefone",
+      contactPhonePlaceholder: "+55 11 91234 5678",
+      backingOrg: "Organização que apoia",
+      backingOrgPlaceholder: "Fundação ou coletivo",
+      socialUrl: "Rede social ou site",
+      socialUrlPlaceholder: "https://instagram.com/seu-centro",
+      message: "Mensagem",
+      messagePlaceholder: "Conte-nos sobre seu centro e como ele funciona.",
+      optional: "opcional",
+      submit: "Enviar solicitação",
+      submitting: "Enviando…",
+      turnstileError: "Conclua a verificação de segurança.",
+      successTitle: "Solicitação enviada",
+      successBody:
+        "Verifique seu e-mail para confirmar sua solicitação. Depois que você confirmar, nossa equipe vai analisá-la e avisará quando seu centro estiver ativo.",
+    },
+  },
 }
 
 export async function generateMetadata({
@@ -173,7 +230,7 @@ export default async function RegisterCenterPage({
       <HomeNav
         dict={dict.nav}
         locale={locale}
-        localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+        localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
       />
       <div className="h-[56px] md:hidden" />
 

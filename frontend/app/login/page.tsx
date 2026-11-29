@@ -8,6 +8,7 @@ import { loginAction } from "@/lib/actions"
 import { useUrlSearchParam } from "@/hooks/useUrlSearchParam"
 import { useDict } from "@/context/DictionaryContext"
 import { useLocale } from "@/context/LocaleContext"
+import { localizedPath } from "@/lib/routes"
 
 const LOGO = "https://res.cloudinary.com/dtvdqlxtd/image/upload/v1782794310/image_degkq9.png"
 const SESSION_KEY = "araguaney_partial_token"
@@ -17,8 +18,8 @@ export default function LoginPage() {
   const dict = useDict()
   const t = dict.auth.login
   const locale = useLocale()
-  const termsHref = locale === "en" ? "/terms" : "/terminos"
-  const privacyHref = locale === "en" ? "/privacy" : "/aviso-de-privacidad"
+  const termsHref = localizedPath("terminos", locale)
+  const privacyHref = localizedPath("aviso-de-privacidad", locale)
   const [state, formAction, isPending] = useActionState(loginAction, null)
 
   // Bandera ?expired=1 que el middleware pone al rebotar una sesión vencida.

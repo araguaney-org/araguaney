@@ -1,0 +1,143 @@
+<div class="doc"><div class="wrap">
+
+  <header>
+    <span class="eyebrow">Módulo · Catálogo</span>
+    <h1>O catálogo de produtos</h1>
+    <p class="lede">O catálogo são os tipos de produto (SKU) que você pode registrar no app. Cada tipo define sua categoria e seus atributos, e é o que faz dois centros falarem a mesma língua.</p>
+    <p class="crumbs">Painel › <b>Catálogo</b> · /dashboard/catalog</p>
+  </header>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">O que é</span>
+      <h2>Para que serve o catálogo</h2>
+      <p class="sect-note">É a base sobre a qual todo o resto se apoia: sem um tipo de produto, você não consegue registrar uma doação nem lacrar uma caixa.</p>
+    </div>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Mantém os tipos de produto que podem ser registrados em toda a operação. Quando você cadastra uma doação, sempre escolhe um tipo de produto do catálogo.</p>
+      <p><b>Por que importa.</b> Um <code>ProductType</code> bem definido é o que permite validar as doações (validade, medicamentos controlados) e somar o estoque entre centros. Se todos nomeiam e classificam igual, o painel nacional consegue somar com um único <code>GROUP BY</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Estrutura</span>
+      <h2>Anatomia de um tipo de produto</h2>
+      <p class="sect-note">Estes são os campos que definem cada tipo de produto. Os medicamentos usam atributos adicionais.</p>
+    </div>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Nome</div>
+        <div class="rv">O nome visível do produto (<code>display_name</code>). É o que você verá ao buscar e ao escolher um tipo no recebimento.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Categoria</div>
+        <div class="rv">Uma de 8: Medicamentos, Insumos médicos, Alimentos, Água, Higiene, Ferramentas, Equipamento de resgate e Outros. Determina quais regras se aplicam ao produto.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Atributos de medicamento</div>
+        <div class="rv">Para medicamentos: <code>inn_name</code> (denominação), <code>form</code> (forma) e <code>strength</code> (concentração). Distinguem um medicamento de outro.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Controlado</div>
+        <div class="rv"><code>is_controlled</code>: se estiver ativo, o produto é bloqueado no recebimento e não pode ser recebido.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Código de barras</div>
+        <div class="rv"><code>gtin</code>, opcional. É validado como EAN-8, UPC-A ou EAN-13.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Vida útil mínima</div>
+        <div class="rv"><code>min_shelf_life_days</code>, opcional. Se você não a definir, aplica-se o mínimo próprio da categoria.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Unidade padrão</div>
+        <div class="rv">A unidade sugerida ao registrar quantidades (<code>default_unit</code>).</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Regra-chave</span>
+      <h2>Um atributo muda o SKU</h2>
+      <p class="sect-note">Os atributos não são cosméticos: definem a identidade do produto.</p>
+    </div>
+    <div class="intro-card">
+      <p><b>Ibuprofeno 500 mg</b> e <b>Ibuprofeno 900 mg</b> são tipos de produto diferentes, porque sua concentração (<code>strength</code>) difere.</p>
+      <p>Isso é intencional: permite contar cada um separadamente e evita misturar produtos que não são iguais. Se o atributo muda, o SKU muda.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Reutilização</span>
+      <h2>Promover a global</h2>
+      <p class="sect-note">Para que um tipo criado em um centro sirva para toda a rede.</p>
+    </div>
+    <div class="intro-card">
+      <p>Um tipo de produto criado dentro de um centro pode <b>ser promovido a global</b> para que todos os centros o reutilizem. Assim se evita que cada centro crie sua própria versão do mesmo produto.</p>
+      <p>Só o <code>national_admin</code> promove um tipo de produto a global.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Erros</span>
+      <h2>Quando algo falha</h2>
+      <p class="sect-note">Se uma ação não funcionar, o app diz por quê. Estes são os avisos mais comuns e o que significam.</p>
+    </div>
+    <div>
+      <div class="reason">
+        <div class="x">!</div>
+        <div>
+          <h3>A busca é muito curta</h3>
+          <p>Você digitou poucas letras. A busca precisa de pelo menos 2 caracteres para retornar resultados.</p>
+          <span class="msg">Search query must be at least 2 characters</span>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="x">!</div>
+        <div>
+          <h3>Categoria inválida</h3>
+          <p>A categoria escolhida não está entre as 8 permitidas. Selecione uma da lista.</p>
+          <span class="msg">Category must be one of: …</span>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="x">!</div>
+        <div>
+          <h3>Código de barras inválido</h3>
+          <p>O código de barras não tem um formato válido. Precisa ser EAN-8, UPC-A ou EAN-13.</p>
+          <span class="msg">GTIN must be a valid EAN-8, UPC-A, or EAN-13</span>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="x">!</div>
+        <div>
+          <h3>Não existe</h3>
+          <p>O tipo de produto que você procura não está no catálogo. Pode ter sido excluído ou o link pode estar desatualizado.</p>
+          <span class="msg">Product type not found</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Permissões</span>
+      <h2>Quem pode fazer o quê</h2>
+      <p class="sect-note">O catálogo é consultado por toda a equipe operacional; editá-lo é tarefa da administração nacional.</p>
+    </div>
+    <div class="perm">
+      <p><b>Buscar e ver o catálogo</b> é algo que todos os papéis operacionais fazem: <code>volunteer</code>, <code>coordinator</code> e <code>national_admin</code>.</p>
+      <p><b>Criar e editar</b> tipos de produto e <b>promover a global</b> é tarefa do <code>national_admin</code>.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Catálogo</span>
+    <span>Alimenta: Recebimento e Caixas</span>
+  </div>
+
+</div></div>

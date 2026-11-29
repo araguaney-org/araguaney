@@ -1,0 +1,137 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Solicitações de centro</span>
+      <h1>Revisar e aprovar centros novos</h1>
+      <p class="lede">Quando um centro se cadastra sozinho pela web, a solicitação chega aqui para sua revisão. Ao aprová-la, o centro é criado e seu responsável fica como coordenação.</p>
+      <p class="crumbs">Painel › Administração › <b>Solicitações de centro</b> · /dashboard/admin/center-applications</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> É a fila de revisão do autocadastro de centros. Uma solicitação <u>ainda não é</u> um centro: só vira centro quando você a aprova.</p>
+        <p><b>Por que existe.</b> O cadastro é aberto, mas a revisão humana evita centros falsos. A solicitação é a quarentena.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Como uma solicitação chega à sua fila</h2>
+        <p class="sect-note">O solicitante passa por dois filtros antes de você vê-la.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <div>
+            <h3>Cadastra-se pela web</h3>
+            <p>Preenche o formulário público <code>/registrar-centro</code> (dados do centro + responsável + sinais de confiança), com Turnstile antibot.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <div>
+            <h3>Confirma o e-mail</h3>
+            <p>Recebe um e-mail e clica para verificar. Só então a solicitação passa para <code>PENDING_REVIEW</code> e aparece na sua fila.</p>
+            <span class="hint">Se não confirmar o e-mail, a solicitação fica em <code>PENDING_EMAIL</code> e nunca chega até você.</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <div>
+            <h3>Avisamos você</h3>
+            <p>Você recebe um e-mail avisando que há uma solicitação pronta para revisar. Também a vê com um badge no menu.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>O que você vê e o que revisar</h2>
+        <p class="sect-note">Cada solicitação traz sinais de confiança para ajudar você a decidir.</p>
+      </div>
+      <div class="tscroll">
+        <table class="vtable">
+          <thead>
+            <tr>
+              <th>Campo</th>
+              <th>Para que serve</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">Centro · País · Estado · Endereço</td>
+              <td>Localizar e validar o centro.</td>
+            </tr>
+            <tr>
+              <td class="mono">Responsável · E-mail · Telefone</td>
+              <td>O contato operacional que ficará como coordenação.</td>
+            </tr>
+            <tr>
+              <td class="mono">Organização que apoia</td>
+              <td>Sinal de confiança: quem endossa o centro.</td>
+            </tr>
+            <tr>
+              <td class="mono">Rede social / site</td>
+              <td>Link público para verificar que o centro é real.</td>
+            </tr>
+            <tr>
+              <td class="mono">Mensagem</td>
+              <td>Contexto livre que o solicitante deixou.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Aprovar ou rejeitar</h2>
+        <p class="sect-note">Dois caminhos, cada um com seu efeito e seu e-mail automático.</p>
+      </div>
+      <div class="reqs">
+        <div class="rrow">
+          <div class="rk">Aprovar</div>
+          <div class="rv">O <code>Centro</code> é criado (só agora entra no agregado nacional), o responsável fica como <code>coordinator</code> do centro e recebe um e-mail de convite com uma <b>senha temporária</b>. Fica atribuído à campanha Doações Gerais.</div>
+        </div>
+        <div class="rrow">
+          <div class="rk">Rejeitar</div>
+          <div class="rv">Você escreve um <b>motivo</b>. O solicitante recebe um e-mail com esse motivo e pode se cadastrar de novo corrigindo o que for necessário.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Quais solicitações você vê</h2>
+        <p class="sect-note">O alcance depende do seu papel.</p>
+      </div>
+      <div class="reqs">
+        <div class="rrow">
+          <div class="rk">national_admin</div>
+          <div class="rv">Só as solicitações do <code>seu país</code>.</div>
+        </div>
+        <div class="rrow">
+          <div class="rk">superadmin</div>
+          <div class="rv">Todas, no <code>Studio</code> › Solicitações de centro. Também recebe o aviso se um país ainda não tem national_admin.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <h2>Se o convite não chegar</h2>
+      </div>
+      <div class="perm">
+        <p>Ao aprovar, o convite é enviado com a senha temporária. Se o e-mail voltar (endereço digitado errado), o superadmin vê isso em <code>Studio › Emails</code> e pode <b>reenviá-lo</b> (gera uma nova senha e reenvia).</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Solicitações de centro</span>
+      <span>Relacionado: Usuários · Centros</span>
+    </div>
+
+  </div>
+</div>

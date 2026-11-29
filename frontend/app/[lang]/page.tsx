@@ -6,7 +6,7 @@ import HomeFooter from "@/components/HomeFooter"
 import { CtaLink } from "@/components/CtaLink"
 import { getDictionary } from "@/lib/i18n"
 import { alternates, ogImageUrl } from "@/lib/seo"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { FaqSection } from "@/components/FaqSection"
 import {
@@ -21,7 +21,7 @@ const LOGO =
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const dict = await getDictionary(lang)
@@ -69,7 +69,7 @@ const HOME_FAQ = [
 export default async function HomePage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

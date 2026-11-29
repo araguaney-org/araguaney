@@ -6,6 +6,7 @@ import {
   rejectCenterApplication,
   type CenterApplication,
 } from "@/lib/center-application-actions"
+import { LOCALE_TAGS, resolveLocale } from "@/lib/routes"
 
 export interface QueueLabels {
   count_one: string
@@ -47,7 +48,7 @@ export default function CenterApplicationsQueue({ initial, labels: t, locale }: 
   const [reason, setReason] = useState("")
   const [error, setError] = useState<string | null>(null)
 
-  const dateFmt = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-MX", {
+  const dateFmt = new Intl.DateTimeFormat(LOCALE_TAGS[resolveLocale(locale)], {
     dateStyle: "medium",
   })
 

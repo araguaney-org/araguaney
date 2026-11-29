@@ -1,0 +1,87 @@
+<div class="doc"><div class="wrap">
+
+  <span class="eyebrow">Módulo · Auditoria</span>
+  <h1>O registro de tudo o que acontece</h1>
+  <p class="lede">A auditoria é o diário somente leitura das ações sensíveis: quem fez o quê, sobre o quê e quando.</p>
+  <p class="crumbs">Painel › <b>Auditoria</b> · /dashboard/admin/audit</p>
+
+  <section>
+    <div class="sect-head">
+      <h2>Para que serve</h2>
+    </div>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Deixa registradas as ações importantes do sistema para a prestação de contas. Cada ação sensível fica anotada com seu autor, seu objeto e seu momento.</p>
+      <p><b>Por que importa.</b> Em uma operação com muitas mãos, poder responder <b>"quem fez isto"</b> evita apontar às cegas. O registro substitui a suspeita por um fato consultável.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que cada entrada registra</h2>
+      <p class="sect-note">Toda entrada do diário reúne os mesmos cinco dados, para que qualquer ação seja identificável sem ambiguidade.</p>
+    </div>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Ação</div>
+        <div class="rv">O que foi feito. Por exemplo, fechar ou despachar uma remessa.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Entidade afetada</div>
+        <div class="rv">Sobre o que a ação recaiu: a caixa, o palete, a remessa, o usuário…</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Usuário</div>
+        <div class="rv">Quem a executou.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Data e hora</div>
+        <div class="rv">O momento exato em que aconteceu.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Contexto</div>
+        <div class="rv">Dados extras da mudança, para entender o que foi modificado e com quais valores.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Duas camadas de rastro</h2>
+      <p class="sect-note">O rastro é guardado em dois níveis complementares: o histórico de cada peça e a visão de todo o sistema.</p>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Eventos por peça</h3>
+        <p>Cada caixa, palete e remessa guarda seu próprio histórico de mudanças de status, visível na sua ficha. Ali você vê a linha do tempo daquela peça específica.</p>
+      </div>
+      <div class="card">
+        <h3>Auditoria transversal</h3>
+        <p>Este módulo reúne as ações de todo o sistema em um só lugar. Serve para olhar a operação completa, não uma peça isolada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Somente leitura</h2>
+    </div>
+    <div class="intro-card">
+      <p>A auditoria <b>não é editada nem apagada</b> pelo app. É um registro para consultar, não para modificar. Essa imutabilidade é justamente o que lhe dá valor como evidência.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>A auditoria de domínio é consultada pelo <code>national_admin</code>. O superadmin também vê a auditoria geral da plataforma pelo Studio. Os perfis <code>volunteer</code> e <code>coordinator</code> não acessam a auditoria.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Auditoria</span>
+    <span>Relacionado: cada ficha guarda seu histórico</span>
+  </div>
+
+</div></div>

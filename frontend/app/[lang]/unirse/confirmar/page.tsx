@@ -54,6 +54,30 @@ const LABELS: Record<Locale, { metaTitle: string; labels: ConfirmJoinLabels }> =
       loginCta: "Sign in",
     },
   },
+  pt: {
+    metaTitle: "Confirmar e-mail",
+    labels: {
+      formTitle: "Escolha sua senha",
+      formBody: "Com isso você confirma seu e-mail. Você usará esta senha para entrar.",
+      password: "Senha",
+      passwordHint: "Pelo menos 8 caracteres, com letras e números.",
+      submit: "Confirmar",
+      submitting: "Confirmando…",
+      weakPassword: "A senha precisa ter pelo menos 8 caracteres, com letras e números.",
+      alreadyRegistered: "Este e-mail já tem uma conta. Entre com ela.",
+      pendingTitle: "E-mail confirmado",
+      pendingBody:
+        "Sua solicitação para participar de {center} chegou à coordenação do centro. Avisaremos por e-mail quando for aprovada; até lá, você não precisa fazer nada.",
+      approvedTitle: "Agora você faz parte de {center}",
+      approvedBody: "Sua conta de voluntariado está pronta. Entre com seu e-mail e a senha que você escolheu.",
+      invalidTitle: "Link inválido",
+      invalidBody:
+        "Este link já foi usado, expirou ou o convite do centro deixou de estar ativo. Se você já confirmou, verifique seu e-mail.",
+      errorTitle: "Algo deu errado",
+      errorBody: "Não foi possível confirmar seu e-mail agora. Tente novamente mais tarde.",
+      loginCta: "Entrar",
+    },
+  },
 }
 
 export async function generateMetadata({

@@ -13,10 +13,11 @@ import { ALL_SLUGS, MANUAL_GROUPS } from "../../../app/dashboard/ayuda/manuals"
 const BASE = path.join(process.cwd(), "content", "manuals")
 
 describe("registro de manuales", () => {
-  it("cada slug tiene su archivo en español y en inglés", () => {
+  it("cada slug tiene su archivo en español, inglés y portugués", () => {
     const faltantes = ALL_SLUGS.flatMap((slug) => [
       ...(fs.existsSync(path.join(BASE, `${slug}.html`)) ? [] : [`es/${slug}`]),
       ...(fs.existsSync(path.join(BASE, "en", `${slug}.html`)) ? [] : [`en/${slug}`]),
+      ...(fs.existsSync(path.join(BASE, "pt", `${slug}.html`)) ? [] : [`pt/${slug}`]),
     ])
 
     expect(faltantes).toEqual([])
@@ -34,9 +35,11 @@ describe("registro de manuales", () => {
     expect(huerfanos).toEqual([])
   })
 
-  it("cada manual se anuncia en los dos idiomas", () => {
+  it("cada manual se anuncia en los tres idiomas", () => {
     const sinTraducir = MANUAL_GROUPS.flatMap((g) =>
-      g.items.filter((i) => !i.title.es || !i.title.en || !i.blurb.es || !i.blurb.en)
+      g.items.filter(
+        (i) => !i.title.es || !i.title.en || !i.title.pt || !i.blurb.es || !i.blurb.en || !i.blurb.pt,
+      )
     )
 
     expect(sinTraducir.map((i) => i.slug)).toEqual([])

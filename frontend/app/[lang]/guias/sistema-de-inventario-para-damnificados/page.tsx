@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, howToSchema, breadcrumbSchema } from "@/lib/structured-data"
 
@@ -37,7 +37,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<Locale, Content> = {
+const CONTENT: Record<SiteLocale, Content> = {
   es: {
     metaTitle: "Sistema de inventario para damnificados en una emergencia",
     description:
@@ -123,7 +123,7 @@ const CONTENT: Record<Locale, Content> = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -140,7 +140,7 @@ export async function generateMetadata({
 export default async function InventarioDamnificadosGuidePage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

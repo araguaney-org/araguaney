@@ -7,7 +7,7 @@ import { CtaLink } from "@/components/CtaLink"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
-import { type Locale, type RouteKey, localizedPath } from "@/lib/routes"
+import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
 import { findScenario } from "@/lib/scenarios"
@@ -17,7 +17,7 @@ import { findNeedsCategory } from "@/lib/needs-categories"
 // mirrors /necesidades/[category] to avoid a build-time hang.
 export const revalidate = 300
 
-const UI: Record<Locale, { eyebrow: string; needsCta: string; howH2: string; finalCta: string; crossPillar: string; crossNeeds: string; crumbHome: string; crumbPillar: string; ogEyebrow: string }> = {
+const UI: Record<SiteLocale, { eyebrow: string; needsCta: string; howH2: string; finalCta: string; crossPillar: string; crossNeeds: string; crumbHome: string; crumbPillar: string; ogEyebrow: string }> = {
   es: {
     eyebrow: "Escenario",
     needsCta: "Ver disponibilidad y reglas",
@@ -45,7 +45,7 @@ const UI: Record<Locale, { eyebrow: string; needsCta: string; howH2: string; fin
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale; scenario: string }>
+  params: Promise<{ lang: SiteLocale; scenario: string }>
 }): Promise<Metadata> {
   const { lang, scenario } = await params
   const entry = findScenario(scenario)
@@ -67,7 +67,7 @@ export async function generateMetadata({
 export default async function ScenarioPage({
   params,
 }: {
-  params: Promise<{ lang: Locale; scenario: string }>
+  params: Promise<{ lang: SiteLocale; scenario: string }>
 }) {
   const { lang: locale, scenario } = await params
   const entry = findScenario(scenario)

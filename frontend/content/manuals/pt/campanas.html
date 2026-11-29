@@ -1,0 +1,88 @@
+<div class="doc"><div class="wrap">
+
+  <header>
+    <span class="eyebrow">Módulo · Campanhas</span>
+    <h1>Organizar doações por causa</h1>
+    <p class="lede">Uma campanha agrupa as doações de um evento ou de uma causa —um terremoto, uma arrecadação— e lhe dá sua própria página pública de "o que falta".</p>
+    <p class="crumbs">Painel › <b>Campanhas</b> · /dashboard/campaigns</p>
+  </header>
+
+  <section>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Permite criar e administrar campanhas: cada uma é um contêiner com nome próprio sob o qual as doações são registradas.</p>
+      <p><b>Por que importa.</b> Separa e comunica o que é arrecadado para cada causa sem misturar estoques. Assim você pode relatar o avanço de cada evento separadamente e direcionar as pessoas para a causa certa.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Estrutura</span>
+      <h2>O que define uma campanha</h2>
+      <p class="sect-note">Três dados descrevem cada campanha. O link público é montado sozinho; você só escolhe o nome e o status.</p>
+    </div>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Nome</div>
+        <div class="rv">O título da causa ou do evento. É o que você vê no painel e o que dá origem ao link público.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Link público</div>
+        <div class="rv">O <code>slug</code> da campanha. É gerado automaticamente a partir do nome. Se coincidir com o de outra campanha, o Araguaney adiciona um sufixo para que continue único.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Status</div>
+        <div class="rv">A campanha pode estar <b>ativa</b> ou <b>inativa</b>. Isso controla se ela continua em operação ou fica encerrada.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Campanha padrão</span>
+      <h2>Doações Gerais</h2>
+    </div>
+    <div class="intro-card">
+      <p><b>Doações Gerais</b> é a campanha padrão. Ela sempre existe e funciona como rede de segurança.</p>
+      <p>Todo usuário novo é atribuído a ela automaticamente, e todo recebimento que não indique uma campanha específica cai ali. Nada se perde: se você não escolheu campanha, a doação fica registrada em Doações Gerais.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Página pública</span>
+      <h2>Cada campanha tem sua página pública</h2>
+      <p class="sect-note">O ímã de tráfego por evento: um link que você pode compartilhar para que as pessoas vejam o que é necessário.</p>
+    </div>
+    <div class="intro-card">
+      <p>Em <code>/eventos/{slug}</code> qualquer pessoa vê, <b>sem login</b>, o estoque disponível para essa campanha.</p>
+      <p>A página é atualizada a cada 5 minutos, então reflete o que há no momento. Compartilhe esse link nas redes ou por mensagem para atrair doações para a causa certa.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Quem pode registrar</span>
+      <h2>Membros</h2>
+    </div>
+    <div class="intro-card">
+      <p>Só os <b>membros</b> de uma campanha podem registrar doações nela. Ser membro é o que habilita uma pessoa a somar recebimentos a essa causa.</p>
+      <p>O <b>coordinator</b> gerencia os membros de campanha do próprio centro. O <b>national_admin</b> gerencia as campanhas e seus membros em nível nacional.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <span class="eyebrow">Permissões</span>
+      <h2>Quem pode fazer o quê</h2>
+    </div>
+    <div class="perm">
+      <p>Criar e editar campanhas é tarefa do <code>national_admin</code>. O <code>coordinator</code> gerencia os membros de campanha do seu centro, mas não cria nem edita campanhas.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Campanhas</span>
+    <span>Relacionado: Recebimento · O que falta</span>
+  </div>
+
+</div></div>

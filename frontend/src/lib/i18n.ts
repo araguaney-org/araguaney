@@ -1,8 +1,16 @@
 import "server-only"
 import { cookies, headers } from "next/headers"
-import { type Locale, LOCALES, DEFAULT_LOCALE, isLocale, resolveLocale } from "@/lib/routes"
+import {
+  type Locale,
+  type SiteLocale,
+  LOCALES,
+  DEFAULT_LOCALE,
+  isLocale,
+  resolveLocale,
+  resolveSiteLocale,
+} from "@/lib/routes"
 
-export { type Locale, LOCALES, DEFAULT_LOCALE, isLocale, resolveLocale }
+export { type Locale, type SiteLocale, LOCALES, DEFAULT_LOCALE, isLocale, resolveLocale, resolveSiteLocale }
 
 export const LOCALE_COOKIE = "locale"
 
@@ -23,6 +31,8 @@ const dictionaries = {
     import("@/dictionaries/es.json").then((m) => m.default),
   en: () =>
     import("@/dictionaries/en.json").then((m) => m.default),
+  pt: () =>
+    import("@/dictionaries/pt.json").then((m) => m.default),
 }
 
 /* Acepta `string` y no `Locale` a propósito.

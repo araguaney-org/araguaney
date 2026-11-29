@@ -14,6 +14,7 @@ import { BrowserQRCodeSvgWriter } from "@zxing/library"
 import { apiFetch } from "@/lib/api"
 import type { Center } from "@/types"
 import { useDict, useLocale } from "@/context/DictionaryContext"
+import { LOCALE_TAGS } from "@/lib/routes"
 
 interface Invite {
   id: string
@@ -192,7 +193,7 @@ export default function TeamInvitesPage() {
     [invitesQuery.error, requestsQuery.error, createMutation.error, revokeMutation.error, reactivateMutation.error,
       approveMutation.error, rejectMutation.error].find((e): e is Error => e instanceof Error)?.message ?? null
 
-  const fmt = (iso: string) => new Date(iso).toLocaleDateString(locale === "en" ? "en-US" : "es-MX")
+  const fmt = (iso: string) => new Date(iso).toLocaleDateString(LOCALE_TAGS[locale])
   const invites = invitesQuery.data ?? []
   const requests = requestsQuery.data ?? []
 

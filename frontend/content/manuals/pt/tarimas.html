@@ -1,0 +1,121 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Paletes</span>
+      <h1>Montar um palete</h1>
+      <p class="lede">O passo 3. Um palete agrupa caixas já lacradas para movê-las juntas. Diferente da caixa, o palete pode ser misto: pode levar produtos diferentes. Tem seu próprio código QR e, uma vez fechado, entra em uma remessa.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Paletes</b> &nbsp;·&nbsp; /dashboard/pallets</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> Permite criar paletes, colocar caixas lacradas neles e fechá-los. É a ponte entre caixas soltas e uma remessa consolidada.</p>
+        <p><b>A regra de ouro.</b> Só entram caixas <b>lacradas</b>, do seu centro, que não estejam em outro palete. Enquanto o palete estiver aberto, você pode adicionar e remover; ao fechá-lo, ele fica fixo.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O estado do palete</span>
+        <h2>Aberto, fechado, despachado</h2>
+        <p class="sect-note">É preenchido enquanto está <span class="hl">OPEN</span>; fica congelado ao passar para <span class="hl">CLOSED</span>; e passa para <span class="hl">SHIPPED</span> automaticamente quando sua remessa é despachada.</p>
+      </div>
+      <div class="machine">
+        <p class="desc">Cada mudança fica registrada com quem e quando. Não há volta: um palete fechado não é reaberto.</p>
+        <div class="flow">
+          <span class="pill">OPEN</span><span class="arrow">→</span>
+          <span class="pill blue">CLOSED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Passo a passo</span>
+        <h2>Como montar e fechar um palete</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Crie um palete</h3>
+          <p>Em <b>Paletes</b>, crie um novo. Ele nasce aberto (<b>OPEN</b>) e com seu próprio código QR. Você pode adicionar uma nota.</p>
+        </div></div>
+        <div class="step"><span class="n">2</span><div>
+          <h3>Adicione caixas lacradas</h3>
+          <p>Escaneie o QR de cada caixa ou digite o código para incluí-la no palete. Só aceita caixas lacradas do seu centro que não estejam em outro palete.</p>
+          <span class="hint">Uma caixa não entra? Quase sempre é porque ainda está em rascunho: lacre-a primeiro.</span>
+        </div></div>
+        <div class="step"><span class="n">3</span><div>
+          <h3>Revise e ajuste</h3>
+          <p>Enquanto o palete continuar aberto, você pode remover caixas adicionadas por engano. Aproveite para confirmar que o conteúdo é o que você quer enviar.</p>
+        </div></div>
+        <div class="step"><span class="n">4</span><div>
+          <h3>Feche o palete</h3>
+          <p>Quando estiver completo, feche-o. Ele passa para <b>CLOSED</b> e já não aceita nem libera caixas. Não é possível fechar um palete vazio.</p>
+        </div></div>
+        <div class="step"><span class="n">5</span><div>
+          <h3>Etiquete e inclua na remessa</h3>
+          <p>Cole a etiqueta QR. Um palete fechado já pode ser adicionado a uma remessa no próximo módulo.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Requisitos</span>
+        <h2>Que caixa pode entrar</h2>
+      </div>
+      <div class="reqs">
+        <div class="rrow"><div class="rk">Estado da caixa</div><div class="rv">Deve estar <b>lacrada</b>. Uma caixa em rascunho, rejeitada ou já despachada não entra.</div></div>
+        <div class="rrow"><div class="rk">Mesmo centro</div><div class="rv">A caixa deve pertencer ao seu centro. Não se misturam caixas de outro centro.</div></div>
+        <div class="rrow"><div class="rk">Sem atribuição dupla</div><div class="rv">Uma caixa só pode estar em um palete de cada vez.</div></div>
+        <div class="rrow"><div class="rk">Palete aberto</div><div class="rv">Só um palete <b>OPEN</b> aceita ou libera caixas. Ao ser fechado, fica fixo.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Diagnóstico</span>
+        <h2>Por que algo não é permitido</h2>
+        <p class="sect-note">Os avisos exatos do Araguaney. O texto diz o que corrigir.</p>
+      </div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>A caixa não está lacrada</h3>
+        <p>Só entram caixas lacradas. Lacre a caixa no módulo Caixas e tente de novo.</p>
+        <span class="msg">Only SEALED boxes can be added to a pallet</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>O palete já está fechado</h3>
+        <p>Um palete fechado não aceita mais caixas. Se precisar de mudanças, crie outro palete.</p>
+        <span class="msg">Only OPEN pallets accept boxes</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>A caixa já está em outro palete</h3>
+        <p>Cada caixa vai em um só palete. Remova-a do outro se ela realmente precisar mudar.</p>
+        <span class="msg">Box … is already assigned to a pallet</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Palete vazio</h3>
+        <p>Não é possível fechar um palete sem caixas. Adicione pelo menos uma.</p>
+        <span class="msg">Cannot close an empty pallet</span>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Permissões</span>
+        <h2>Quem monta paletes</h2>
+      </div>
+      <div class="perm">
+        <p>Criar e fechar paletes é tarefa do <code>coordinator</code> no seu centro e do <code>national_admin</code> em qualquer um. O <code>volunteer</code> prepara e lacra as caixas, mas não fecha paletes nem remessas.</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Paletes</span>
+      <span>← Antes: Caixas &nbsp;·&nbsp; Próximo: Remessas →</span>
+    </div>
+
+  </div>
+</div>

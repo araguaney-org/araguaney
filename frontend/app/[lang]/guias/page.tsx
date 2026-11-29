@@ -4,7 +4,7 @@ import HomeNav from "@/components/HomeNav"
 import HomeFooter from "@/components/HomeFooter"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates, absoluteUrl } from "@/lib/seo"
-import { type Locale, type RouteKey, localizedPath } from "@/lib/routes"
+import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
@@ -39,7 +39,7 @@ interface Content {
   guides: GuideCard[]
 }
 
-const CONTENT: Record<Locale, Content> = {
+const CONTENT: Record<SiteLocale, Content> = {
   es: {
     metaTitle: "Guías para centros de acopio y ayuda humanitaria",
     description:
@@ -89,7 +89,7 @@ const CONTENT: Record<Locale, Content> = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -106,7 +106,7 @@ export async function generateMetadata({
 export default async function GuiasIndexPage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

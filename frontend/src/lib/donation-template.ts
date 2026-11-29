@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/routes"
+import type { SiteLocale } from "@/lib/routes"
 
 // Plantilla gratuita para controlar donaciones en Excel o Google Sheets.
 //
@@ -33,14 +33,14 @@ export const TEMPLATE_COLUMNS: readonly Column[] = [
   { es: "Notas", en: "Notes", exampleEs: "", exampleEn: "" },
 ]
 
-export const TEMPLATE_FILENAME: Record<Locale, string> = {
+export const TEMPLATE_FILENAME: Record<SiteLocale, string> = {
   es: "plantilla-control-de-donaciones.csv",
   en: "donation-tracking-template.csv",
 }
 
 const BOM = "﻿"
 
-export function donationTemplateCsv(locale: Locale): string {
+export function donationTemplateCsv(locale: SiteLocale): string {
   const header = TEMPLATE_COLUMNS.map((c) => c[locale])
   const example = TEMPLATE_COLUMNS.map((c) => (locale === "es" ? c.exampleEs : c.exampleEn))
   return `${BOM}${header.join(",")}\r\n${example.join(",")}\r\n`

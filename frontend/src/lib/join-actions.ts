@@ -9,7 +9,7 @@
 import { z } from "zod"
 import { apiFetch, ApiError } from "@/lib/api"
 import { verifyTurnstile } from "@/lib/turnstile"
-import type { Locale } from "@/lib/routes"
+import { isLocale, type Locale } from "@/lib/routes"
 
 export interface InvitePreview {
   center_name: string
@@ -38,7 +38,7 @@ const joinSchema = z.object({
   email: z.string().trim().email().max(254),
   accepted_terms_version: z.string().min(1).max(20),
   turnstileToken: z.string().min(1),
-  locale: z.enum(["es", "en"]),
+  locale: z.enum(["es", "en", "pt"]),
 })
 
 export type JoinResult = { ok: true } | { ok: false; error: string }
@@ -47,37 +47,44 @@ const MESSAGES: Record<string, Record<Locale, string>> = {
   ALREADY_REGISTERED: {
     es: "Este correo ya tiene una cuenta. Inicia sesión.",
     en: "This email already has an account. Please sign in.",
+    pt: "Este e-mail já tem uma conta. Faça login.",
   },
   JOIN_REQUEST_PENDING: {
     es: "Ya hay una solicitud con este correo esperando la aprobación del centro.",
     en: "There is already a request with this email waiting for the center's approval.",
+    pt: "Já existe uma solicitação com este e-mail aguardando a aprovação do centro.",
   },
   INVITE_NOT_FOUND: {
     es: "Este enlace ya no es válido. Pide uno nuevo al centro.",
     en: "This link is no longer valid. Ask the center for a new one.",
+    pt: "Este link não é mais válido. Peça um novo ao centro.",
   },
   TERMS_VERSION_MISMATCH: {
     es: "Los términos se actualizaron. Recarga la página e intenta de nuevo.",
     en: "The terms were updated. Reload the page and try again.",
+    pt: "Os termos foram atualizados. Recarregue a página e tente novamente.",
   },
   INVALID: {
     es: "Revisa los datos del formulario.",
     en: "Please check the form.",
+    pt: "Revise os dados do formulário.",
   },
   TURNSTILE: {
     es: "Verificación de seguridad fallida. Intenta de nuevo.",
     en: "Security check failed. Please try again.",
+    pt: "A verificação de segurança falhou. Tente novamente.",
   },
   GENERIC: {
     es: "No pudimos enviar tu solicitud. Intenta más tarde.",
     en: "We couldn't send your request. Please try again later.",
+    pt: "Não foi possível enviar sua solicitação. Tente novamente mais tarde.",
   },
 }
 
 export async function submitJoinRequest(input: unknown): Promise<JoinResult> {
   const parsed = joinSchema.safeParse(input)
-  const fallbackLocale: Locale =
-    typeof input === "object" && input !== null && (input as { locale?: unknown }).locale === "en" ? "en" : "es"
+  const requested = typeof input === "object" && input !== null ? String((input as { locale?: unknown }).locale) : ""
+  const fallbackLocale: Locale = isLocale(requested) ? requested : "es"
   if (!parsed.success) return { ok: false, error: MESSAGES.INVALID[fallbackLocale] }
 
   const { turnstileToken, locale, ...body } = parsed.data

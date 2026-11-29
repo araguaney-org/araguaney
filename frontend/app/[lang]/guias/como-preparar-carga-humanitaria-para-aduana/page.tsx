@@ -8,7 +8,7 @@ import { FaqSection } from "@/components/FaqSection"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { CONTENT_DATES, formatContentDate, updatedLabel, authorByline } from "@/lib/content-dates"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { articleSchema, howToSchema, breadcrumbSchema, faqSchema, type Faq } from "@/lib/structured-data"
 
@@ -52,7 +52,7 @@ interface Content {
   crumbGuides: string
 }
 
-const CONTENT: Record<Locale, Content> = {
+const CONTENT: Record<SiteLocale, Content> = {
   es: {
     eyebrow: "Guía",
     ogEyebrow: "Guía",
@@ -190,7 +190,7 @@ const CONTENT: Record<Locale, Content> = {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const c = CONTENT[lang]
@@ -207,7 +207,7 @@ export async function generateMetadata({
 export default async function AduanaGuidePage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

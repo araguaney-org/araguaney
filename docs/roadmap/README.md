@@ -3,8 +3,8 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (558 tareas)
-    "Listas" : 540
+pie title Tareas completadas (568 tareas)
+    "Listas" : 550
     "Pendientes" : 5
     "Canceladas" : 13
 ```
@@ -43,7 +43,8 @@ pie title Tareas completadas (558 tareas)
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
 | 31 | [Entrar a un centro con un enlace o un QR](phase-31-center-join-invites.md) | 19 | 1 | 0 | 🟡 95% |
-| **Total** | | **540** | **5** | **13** | **🟡 97%** |
+| 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
+| **Total** | | **550** | **5** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el

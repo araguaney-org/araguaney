@@ -1,9 +1,9 @@
 import {
   type Locale,
   type RouteKey,
-  LOCALES,
   DEFAULT_LOCALE,
   localizedPath,
+  routeLocales,
 } from "@/lib/routes"
 
 import { SITE_URL } from "@/lib/site-url"
@@ -77,13 +77,14 @@ export function ogImageUrl(title: string, eyebrow?: string): string {
 }
 
 // Canonical + hreflang alternates for a migrated route, for `metadata.alternates`.
-// Emits one `hreflang` per supported locale plus `x-default` (the default locale).
-// Paths are relative; Next resolves them against metadataBase. Generic over
-// LOCALES so a new language is included automatically.
+// Emits one `hreflang` per locale the route exists in, plus `x-default` (the
+// default locale). Paths are relative; Next resolves them against metadataBase.
 export function alternates(key: RouteKey, locale: string) {
   const languages: Record<string, string> = {}
-  for (const l of LOCALES) {
-    languages[l] = localizedPath(key, l)
+  // Solo los idiomas en que existe la página: anunciar un hreflang que
+  // redirige a otro idioma es decirle al buscador algo falso.
+  for (const l of routeLocales(key)) {
+    languages[l === "pt" ? "pt-BR" : l] = localizedPath(key, l)
   }
   languages["x-default"] = localizedPath(key, DEFAULT_LOCALE)
   return {

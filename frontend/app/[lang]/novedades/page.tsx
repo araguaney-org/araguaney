@@ -4,7 +4,7 @@ import HomeFooter from "@/components/HomeFooter"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { breadcrumbSchema } from "@/lib/structured-data"
 import { CHANGELOG, tagLabel } from "@/lib/changelog"
@@ -12,7 +12,7 @@ import { formatContentDate } from "@/lib/content-dates"
 
 const KEY = "novedades"
 
-const UI: Record<Locale, { metaTitle: string; ogTitle: string; description: string; ogEyebrow: string; eyebrow: string; h1: string; lead: string; latestLabel: string; crumbHome: string; crumbSelf: string }> = {
+const UI: Record<SiteLocale, { metaTitle: string; ogTitle: string; description: string; ogEyebrow: string; eyebrow: string; h1: string; lead: string; latestLabel: string; crumbHome: string; crumbSelf: string }> = {
   es: {
     metaTitle: "Novedades",
     ogTitle: "Novedades — Araguaney",
@@ -46,7 +46,7 @@ const TAG_STYLE = { background: "#FBEFC9", color: "#8A6A16", border: "1px solid 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }): Promise<Metadata> {
   const { lang } = await params
   const t = UI[lang]
@@ -63,7 +63,7 @@ export async function generateMetadata({
 export default async function ChangelogPage({
   params,
 }: {
-  params: Promise<{ lang: Locale }>
+  params: Promise<{ lang: SiteLocale }>
 }) {
   const { lang: locale } = await params
   const dict = await getDictionary(locale)

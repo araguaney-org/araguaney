@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 import { apiFetch } from "@/lib/api"
 import { SITE_URL, absoluteUrl } from "@/lib/seo"
-import { type RouteKey, LOCALES, localizedPath } from "@/lib/routes"
+import { type RouteKey, localizedPath, routeLocales } from "@/lib/routes"
 import { NEEDS_CATEGORIES } from "@/lib/needs-categories"
 import { SCENARIOS } from "@/lib/scenarios"
 import { expandLocaleEntries } from "@/lib/sitemap-locales"
@@ -9,7 +9,7 @@ import { expandLocaleEntries } from "@/lib/sitemap-locales"
 // hreflang alternates map for a migrated route, for a sitemap entry.
 function langAlternates(key: RouteKey): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const l of LOCALES) out[l] = absoluteUrl(localizedPath(key, l))
+  for (const l of routeLocales(key)) out[l === "pt" ? "pt-BR" : l] = absoluteUrl(localizedPath(key, l))
   return out
 }
 import type { PublicCampaignListItem } from "@/types"

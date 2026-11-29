@@ -1,0 +1,83 @@
+<div class="doc"><div class="wrap">
+
+  <span class="eyebrow">Módulo · Escanear</span>
+  <h1>Ler um QR</h1>
+  <p class="lede">Escanear o QR de uma caixa ou de um palete abre a ficha na hora: o que contém, em que status está e seu histórico.</p>
+  <p class="crumbs">Painel › <b>Escanear</b> · /dashboard/scan</p>
+
+  <div class="intro-card" style="margin-top:34px">
+    <p><b>O que faz.</b> Procura uma caixa ou um palete pelo código QR e mostra sua ficha.</p>
+    <p><b>Como funciona.</b> É uma busca por código: você aponta para o QR, não navega por uma lista. Os códigos não são enumeráveis por projeto.</p>
+  </div>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que aparece ao escanear</h2>
+      <p class="sect-note">Conforme o QR que você ler, a ficha se adapta ao que é a peça física.</p>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Caixa</h3>
+        <p>Produto, quantidade, lote, validade, status e quando foi lacrada, além do histórico de mudanças.</p>
+      </div>
+      <div class="card">
+        <h3>Palete</h3>
+        <p>As caixas que agrupa e seu status.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Como usar</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Abra Escanear</h3>
+          <p>Entre no módulo Escanear pelo painel.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Aponte a câmera para o código</h3>
+          <p>Enquadre o código QR impresso na etiqueta da caixa ou do palete.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>A ficha se abre</h3>
+          <p>Use-a para confirmar o que é a caixa ou o palete físico que está à sua frente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>A ficha também é pública</h2>
+    </div>
+    <div class="intro-card">
+      <p>A mesma ficha mínima é pública em <code>/qr/{code}</code>: qualquer pessoa com o QR a vê sem login.</p>
+      <p>Ela só mostra informações de estoque, <b>nunca dados pessoais</b>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>Qualquer operador (<code>volunteer</code>, <code>coordinator</code>, <code>national_admin</code>) pode escanear dentro do painel. A ficha pública por QR não exige login.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Escanear</span>
+    <span>Relacionado: Caixas · Paletes</span>
+  </div>
+
+</div></div>

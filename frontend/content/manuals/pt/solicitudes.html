@@ -1,0 +1,113 @@
+<div class="doc"><div class="wrap">
+
+  <header>
+    <span class="eyebrow">Módulo · Solicitações</span>
+    <h1>Pedir e resolver</h1>
+    <p class="lede">As solicitações são um canal com conversa de mensagens para pedir algo ou relatar um assunto, e acompanhá-lo até encerrá-lo.</p>
+    <p class="crumbs">Painel › <b>Solicitações</b> · /dashboard/requests</p>
+  </header>
+
+  <section>
+    <div class="sect-head">
+      <h2>Em resumo</h2>
+    </div>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Permite abrir uma solicitação com título e descrição, conversar na sua conversa e acompanhar seu estado.</p>
+      <p><b>Quando se usa.</b> Quando um operador precisa de algo da coordenação ou é preciso deixar registrada uma pendência.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O estado de uma solicitação</h2>
+      <p class="sect-note">O estado comunica em que ponto está cada solicitação.</p>
+    </div>
+    <div class="machine">
+      <p class="desc">De aberta a fechada, a solicitação percorre estes estados.</p>
+      <div class="flow">
+        <span class="pill">OPEN</span>
+        <span class="arrow">→</span>
+        <span class="pill blue">IN_PROGRESS</span>
+        <span class="arrow">→</span>
+        <span class="pill green">RESOLVED</span>
+        <span class="arrow">→</span>
+        <span class="pill">CLOSED</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Passo a passo</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Crie a solicitação</h3>
+          <p>Abra uma solicitação com um título claro e uma descrição do que você precisa ou relata.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Converse na conversa</h3>
+          <p>Cada resposta fica registrada na conversa e notifica as partes por e-mail.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Acompanhe o avanço</h3>
+          <p>Quem a gerencia atualiza o estado conforme a solicitação avança.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <div>
+          <h3>Feche-a</h3>
+          <p>Ao ser resolvida, ela é fechada; uma solicitação fechada fica como registro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Regras da conversa</h2>
+    </div>
+    <div class="reqs" style="padding:4px 18px;">
+      <div class="reason">
+        <div class="x">✕</div>
+        <div>
+          <h3>Não se responde uma solicitação fechada</h3>
+          <p>Uma vez fechada, a conversa fica como registro e não admite novas respostas.</p>
+          <span class="msg">Cannot reply to a closed request</span>
+        </div>
+      </div>
+      <div class="reason">
+        <div class="x">✕</div>
+        <div>
+          <h3>Estado inválido</h3>
+          <p>O estado só pode assumir um dos valores definidos da máquina de estados.</p>
+          <span class="msg">Status must be one of ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>Qualquer operador cria solicitações e participa da conversa das suas. Mudar o estado e gerenciá-las cabe ao <code>national_admin</code> (e ao <code>coordinator</code>, conforme seu alcance). O e-mail avisa as partes quando há novidades.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Solicitações</span>
+    <span>Relacionado: Mensagens</span>
+  </div>
+
+</div></div>

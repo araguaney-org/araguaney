@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react"
 import { getManual, readManualHtml } from "../manuals"
 import { getLocale } from "@/lib/i18n"
 
-const BACK_LABEL = { es: "Ayuda", en: "Help" } as const
+const BACK_LABEL = { es: "Ayuda", en: "Help", pt: "Ajuda" } as const
 
 export default async function ManualPage({
   params,

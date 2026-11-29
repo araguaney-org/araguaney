@@ -1,0 +1,76 @@
+<div class="doc"><div class="wrap">
+
+  <header>
+    <span class="eyebrow">Módulo · Painel Nacional</span>
+    <h1>A visão de todos os centros</h1>
+    <p class="lede">O painel nacional soma o estoque de todos os centros conectados e responde, num relance, o que há, quanto e onde.</p>
+    <p class="crumbs">Painel › <b>Nacional</b> · /dashboard/national</p>
+  </header>
+
+  <section>
+    <div class="intro-card">
+      <p><b>O que faz.</b> Agrega o estoque da coordenação completa: reúne em uma só visão o que cada centro tem registrado.</p>
+      <p><b>Por que existe.</b> É o diferencial do Araguaney. Não é mais um controle de estoque, é o padrão comum mais a agregação.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que agrega</h2>
+      <p class="sect-note">O painel resume o estoque nacional por quatro ângulos complementares.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Por categoria</h3>
+        <p>Quanto há de cada tipo: medicamentos, alimentos, água e as demais categorias.</p>
+      </div>
+      <div class="card">
+        <h3>Por centro</h3>
+        <p>Quanto cada centro conectado tem, para comparar e equilibrar entre eles.</p>
+      </div>
+      <div class="card">
+        <h3>Por medicamento (INN)</h3>
+        <p>Os princípios ativos disponíveis em nível nacional, identificados pelo INN.</p>
+      </div>
+      <div class="card">
+        <h3>Totais e peso</h3>
+        <p>Resumo geral e peso agregado por campanha ou por centro.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Por que só o national_admin vê</h2>
+    </div>
+    <div class="intro-card">
+      <p>O <code>national_admin</code> não tem centro atribuído: seu <code>center_id</code> é nulo. Como sua visão não é filtrada por um centro, ele vê tudo.</p>
+      <p>Os demais papéis têm centro atribuído, então veem só o próprio centro, e não o agregado nacional.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Do estoque à coordenação</h2>
+    </div>
+    <div class="intro-card">
+      <p>Um estoque isolado ajuda um centro. A agregação ajuda uma região inteira.</p>
+      <p>Como todos os centros usam o mesmo padrão, o estoque deles é somado com uma única consulta e permite decidir em nível nacional.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>O painel nacional é exclusivo do <code>national_admin</code>. Os perfis <code>volunteer</code> e <code>coordinator</code> veem o estoque do próprio centro, não o agregado.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Painel Nacional</span>
+    <span>Relacionado: Centros · Relatórios</span>
+  </div>
+
+</div></div>

@@ -1,0 +1,198 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Manual · Como o Araguaney funciona</span>
+      <h1>Da coleta à remessa, em ordem</h1>
+      <p class="lede">O Araguaney dá a todos os centros de coleta um mesmo padrão: registrar doações por item, embalá-las em caixas homogêneas com QR, consolidá-las em paletes e remessas com manifesto, e ver o estoque de todos os centros em um painel nacional.</p>
+      <div class="meta">
+        <span class="tag">Para volunteers, coordinators e national_admins</span>
+        <span class="tag">Opera em /dashboard</span>
+        <span class="tag">Doação anônima por padrão</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O fluxo</span>
+        <h2>Cinco passos, uma peça de cada vez</h2>
+        <p class="sect-note">Toda doação percorre o mesmo caminho. Nada pula etapas: uma caixa não entra em um palete até estar lacrada, e um palete não entra em uma remessa até estar fechado.</p>
+      </div>
+      <div class="pipe">
+        <div class="stage">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 3h6l2-3h4"/><path d="M5 12V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M3 12v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></div>
+          <h3>1 · Recebimento</h3>
+          <span>A doação é registrada por item: produto, quantidade, lote, validade.</span>
+        </div>
+        <div class="stage">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg></div>
+          <h3>2 · Caixa</h3>
+          <span>Um produto, um lote, uma validade. É lacrada com QR e etiqueta.</span>
+        </div>
+        <div class="stage">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="10" width="18" height="5" rx="1"/><path d="M6 15v4M18 15v4M6 19h12"/></svg></div>
+          <h3>3 · Palete</h3>
+          <span>Agrupa caixas lacradas. Pode ser misto. Também tem seu QR.</span>
+        </div>
+        <div class="stage">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg></div>
+          <h3>4 · Remessa</h3>
+          <span>Agrupa paletes fechados. Ao ser despachada, tudo fica congelado.</span>
+        </div>
+        <div class="stage">
+          <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg></div>
+          <h3>5 · Manifesto</h3>
+          <span>Packing list exportável, caixa por caixa, pronto para a alfândega.</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Vocabulário</span>
+        <h2>Os seis conceitos básicos</h2>
+        <p class="sect-note">Tudo no Araguaney gira em torno destas peças. Se você entende estas seis, entende o aplicativo.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Centro <span class="k">tenant</span></h3><p>Cada centro de coleta é um espaço isolado. Você vê só o seu inventário; o painel nacional soma o de todos.</p></div>
+        <div class="card"><h3>ProductType <span class="k">o SKU</span></h3><p>O tipo de produto, distinguido por seus atributos. Ibuprofeno 500 mg e 900 mg são produtos diferentes.</p></div>
+        <div class="card"><h3>Recebimento <span class="k">intake</span></h3><p>O registro de uma doação que chega. É anônima por padrão; o doador só é registrado quando necessário.</p></div>
+        <div class="card"><h3>Caixa <span class="k">box</span></h3><p>Homogênea: um produto, um lote, uma validade. Tem código QR e etiqueta imprimível.</p></div>
+        <div class="card"><h3>Palete <span class="k">pallet</span></h3><p>Agrupa caixas lacradas para transporte. Pode levar produtos diferentes. Com QR próprio.</p></div>
+        <div class="card"><h3>Remessa <span class="k">shipment</span></h3><p>Agrupa paletes e gera o manifesto. Ao ser marcada como despachada, congela seu conteúdo.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Estados</span>
+        <h2>Cada peça tem sua máquina de estados</h2>
+        <p class="sect-note">Os estados avançam em um só sentido, e cada mudança fica registrada (quem e quando). Uma peça não avança se a anterior não estiver pronta.</p>
+      </div>
+
+      <div class="machine">
+        <p class="who">Caixa</p>
+        <p class="desc">Nasce como rascunho ao ser registrada. Só uma caixa lacrada pode entrar em um palete.</p>
+        <div class="flow">
+          <span class="pill">DRAFT</span><span class="arrow">→</span>
+          <span class="pill blue">SEALED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span>
+          <span class="arrow" style="margin-left:6px">·</span>
+          <span class="branch">ou</span>
+          <span class="pill red">REJECTED</span>
+          <span class="branch">a partir de DRAFT se não cumprir as regras</span>
+        </div>
+      </div>
+
+      <div class="machine">
+        <p class="who">Palete</p>
+        <p class="desc">É aberto, recebe caixas lacradas e é fechado. Só um palete fechado entra em uma remessa.</p>
+        <div class="flow">
+          <span class="pill">OPEN</span><span class="arrow">→</span>
+          <span class="pill blue">CLOSED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span><span class="arrow">→</span>
+          <span class="pill green">DELIVERED</span><span class="arrow">→</span>
+          <span class="pill green">RECONCILED</span>
+        </div>
+      </div>
+
+      <div class="machine">
+        <p class="who">Remessa</p>
+        <p class="desc">É aberta, recebe paletes fechados e é fechada. Ao ser marcada como despachada, tudo fica congelado.</p>
+        <div class="flow">
+          <span class="pill">OPEN</span><span class="arrow">→</span>
+          <span class="pill blue">CLOSED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span><span class="arrow">→</span>
+          <span class="pill green">DELIVERED</span><span class="arrow">→</span>
+          <span class="pill green">RECONCILED</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Papéis</span>
+        <h2>Quem faz o quê</h2>
+        <p class="sect-note">Todos operam no mesmo painel, mas cada papel vê e pode coisas diferentes. Seu papel de domínio (center_role) define seu alcance.</p>
+      </div>
+      <div class="role">
+        <div><div class="rname">Voluntário</div><span class="rkey">volunteer</span></div>
+        <ul>
+          <li>Registra recebimentos e cria, enche e lacra caixas.</li>
+          <li>Imprime etiquetas e QR.</li>
+          <li>Vê suas próprias solicitações. Trabalha só no seu centro.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div><div class="rname">Coordenação</div><span class="rkey">coordinator</span></div>
+        <ul>
+          <li>Tudo o que o voluntário faz, mais criar e fechar paletes e remessas.</li>
+          <li>Gera o manifesto de cada remessa.</li>
+          <li>Adiciona voluntários ao seu centro e redefine as senhas deles.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div><div class="rname">Administração nacional</div><span class="rkey">national_admin</span></div>
+        <ul>
+          <li>Vê o agregado nacional de todos os centros.</li>
+          <li>Cria e edita centros, campanhas, catálogo e qualquer usuário.</li>
+          <li>Resolve as revisões por volume atípico e consulta a auditoria.</li>
+          <li>Não tem centro próprio: ao registrar, escolhe em nome de qual.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div><div class="rname">Superadmin</div><span class="rkey">/studio</span></div>
+        <ul>
+          <li>Opera em <b>/studio</b>, não no painel: é a plataforma, não um centro.</li>
+          <li>Cria administração nacional e redefine a senha de qualquer pessoa.</li>
+          <li>Vê a auditoria geral, as devoluções de e-mail e o gasto com IA.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Regras</span>
+        <h2>O que o sistema aplica sozinho</h2>
+        <p class="sect-note">Você não precisa decorá-las: o Araguaney as valida no momento de registrar e lacrar.</p>
+      </div>
+      <div class="rule"><span class="num">01</span><div><h3>Caixa homogênea</h3><p>Uma caixa referencia um só produto, um só lote e uma só validade. Se chegar uma mistura, ela é dividida em várias caixas.</p></div></div>
+      <div class="rule"><span class="num">02</span><div><h3>Vida útil mínima</h3><p>Medicamentos: pelo menos 365 dias restantes (OMS). Alimentos e água: pelo menos 180 dias. Abaixo disso, a caixa é rejeitada automaticamente.</p></div></div>
+      <div class="rule"><span class="num">03</span><div><h3>Medicamentos completos</h3><p>Para lacrar um medicamento são necessários denominação (INN), forma, concentração e número de lote. Se algo faltar, não é lacrado.</p></div></div>
+      <div class="rule"><span class="num">04</span><div><h3>Controlados bloqueados</h3><p>Um produto marcado como controlado é rejeitado no recebimento, sem exceção.</p></div></div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Navegação</span>
+        <h2>Os módulos do painel</h2>
+        <p class="sect-note">Cada um tem seu próprio manual. Este é o mapa; comece por Recebimento, que é o passo 1.</p>
+      </div>
+      <div class="mods">
+        <div class="mod"><span class="path">/intake</span><div><p>Recebimento</p><p>Registrar doações que chegam, por item.</p></div></div>
+        <div class="mod"><span class="path">/boxes</span><div><p>Caixas</p><p>Encher, lacrar e imprimir etiquetas de caixas.</p></div></div>
+        <div class="mod"><span class="path">/pallets</span><div><p>Paletes</p><p>Agrupar caixas lacradas e fechar paletes.</p></div></div>
+        <div class="mod"><span class="path">/shipments</span><div><p>Remessas</p><p>Consolidar paletes e gerar manifestos.</p></div></div>
+        <div class="mod"><span class="path">/catalog</span><div><p>Catálogo</p><p>Os tipos de produto (SKU) e seus atributos.</p></div></div>
+        <div class="mod"><span class="path">/scan</span><div><p>Escanear</p><p>Ler um QR para localizar uma caixa ou um palete.</p></div></div>
+        <div class="mod"><span class="path">/national</span><div><p>Nacional</p><p>Estoque agregado de todos os centros (admin).</p></div></div>
+        <div class="mod"><span class="path">/transfers</span><div><p>Transferências</p><p>Mover inventário entre centros.</p></div></div>
+        <div class="mod"><span class="path">/campaigns</span><div><p>Campanhas</p><p>Organizar doações por causa, com página pública.</p></div></div>
+        <div class="mod"><span class="path">/centers</span><div><p>Centros</p><p>Cadastro e administração de centros de coleta (admin).</p></div></div>
+        <div class="mod"><span class="path">/reviews</span><div><p>Revisões</p><p>Resolver escalonamentos por volume atípico.</p></div></div>
+        <div class="mod"><span class="path">/requests</span><div><p>Solicitações</p><p>Pedir e resolver, com conversa de mensagens.</p></div></div>
+        <div class="mod"><span class="path">/messages</span><div><p>Mensagens</p><p>Conversas entre usuários.</p></div></div>
+        <div class="mod"><span class="path">/reports</span><div><p>Relatórios</p><p>Resumo por campanha de quanto já foi reunido.</p></div></div>
+        <div class="mod"><span class="path">/intake/pending</span><div><p>Pendentes</p><p>O que foi registrado sem conexão e ainda não chegou ao servidor.</p></div></div>
+        <div class="mod"><span class="path">/ayuda</span><div><p>Ajuda</p><p>Estes manuais, dentro do aplicativo.</p></div></div>
+      </div>
+      <p class="sect-note" style="margin-top:10px">O recebimento no destino e as ocorrências ficam dentro da ficha de cada remessa, não em um módulo à parte: fazem parte da vida dessa remessa.</p>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual geral</span>
+      <span>Padrões: WHO · IFRC/ICRC · IOM · UNSPSC · GS1</span>
+    </div>
+
+  </div>
+</div>

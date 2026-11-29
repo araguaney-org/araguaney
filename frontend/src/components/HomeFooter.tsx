@@ -13,6 +13,7 @@ const LOGO =
 const LEGAL_LINKS: Record<Locale, { privacy: string; terms: string }> = {
   es: { privacy: "/aviso-de-privacidad", terms: "/terminos" },
   en: { privacy: "/privacy", terms: "/terms" },
+  pt: { privacy: "/pt/privacidade", terms: "/pt/termos" },
 }
 
 interface Props {
@@ -29,15 +30,15 @@ export default function HomeFooter({ dict, locale = "es" }: Props) {
   const links: readonly { href: string; label: string; external?: boolean }[] = [
     {
       href: localizedPath("nosotros", locale),
-      label: locale === "es" ? "Nosotros" : "About",
+      label: { es: "Nosotros", en: "About", pt: "Sobre nós (em espanhol)" }[resolveLocale(locale)],
     },
     {
       href: localizedPath("preguntas-frecuentes", locale),
-      label: locale === "es" ? "Preguntas frecuentes" : "FAQ",
+      label: { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes (em espanhol)" }[resolveLocale(locale)],
     },
     {
       href: localizedPath("novedades", locale),
-      label: locale === "es" ? "Novedades" : "What's new",
+      label: { es: "Novedades", en: "What's new", pt: "Novidades (em espanhol)" }[resolveLocale(locale)],
     },
     { href: legal.privacy, label: dict.privacyLink },
     { href: legal.terms, label: dict.termsLink },
@@ -82,7 +83,7 @@ export default function HomeFooter({ dict, locale = "es" }: Props) {
             fila y siempre puede partirse en varias líneas: la de abajo no se
             parte en escritorio y no admite más enlaces sin desbordar. */}
         <nav
-          aria-label={locale === "en" ? "Resources" : "Recursos"}
+          aria-label={{ es: "Recursos", en: "Resources", pt: "Recursos" }[resolveLocale(locale)]}
           className="flex flex-wrap items-center gap-x-4 gap-y-2 md:justify-end"
         >
           {footerResourceLinks(locale).map((link) => (

@@ -9,7 +9,7 @@ import { CtaLink } from "@/components/CtaLink"
 import { apiFetch } from "@/lib/api"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
-import { type Locale, type RouteKey, localizedPath } from "@/lib/routes"
+import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
 import { findNeedsCategory } from "@/lib/needs-categories"
 import type { PublicNeedsOut } from "@/types"
@@ -18,7 +18,7 @@ import type { PublicNeedsOut } from "@/types"
 // Vercel build (see app/sitemap.ts). Unknown slugs 404 via findNeedsCategory.
 export const revalidate = 300
 
-const UI: Record<Locale, {
+const UI: Record<SiteLocale, {
   eyebrow: string; donate: (l: string) => string; availableNow: string
   boxes: string; updatedEvery: string; units: string
   accepted: string; rejected: string; registerCta: (l: string) => string
@@ -64,7 +64,7 @@ const UI: Record<Locale, {
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ lang: Locale; category: string }>
+  params: Promise<{ lang: SiteLocale; category: string }>
 }): Promise<Metadata> {
   const { lang, category } = await params
   const entry = findNeedsCategory(category)
@@ -99,7 +99,7 @@ async function fetchTotals(categoryEnum: string): Promise<{ units: number; boxes
 export default async function NeedsCategoryPage({
   params,
 }: {
-  params: Promise<{ lang: Locale; category: string }>
+  params: Promise<{ lang: SiteLocale; category: string }>
 }) {
   const { lang: locale, category } = await params
   const entry = findNeedsCategory(category)

@@ -136,6 +136,20 @@ export default function LegalDoc({ dict, locale, localeLinks, doc }: Props) {
             <time dateTime={doc.updatedISO}>{doc.updatedLabel}</time>
           </p>
 
+          {/* El texto que revisó el abogado es el español. Las demás versiones
+              son traducciones de cortesía, y en portugués se dice así, con un
+              enlace al original. */}
+          {locale === "pt" && localeLinks.es && (
+            <div
+              role="note"
+              className="text-[13px] md:text-[14px]"
+              style={{ padding: "12px 16px", background: "#FBF3DE", border: "1px solid #EAD9B0", borderRadius: 12, color: "#5C4A1E", lineHeight: 1.55, margin: "0 0 24px" }}
+            >
+              Esta é uma tradução de cortesia. Em caso de divergência, prevalece a{" "}
+              <Link href={localeLinks.es} style={{ textDecoration: "underline" }}>versão em espanhol</Link>.
+            </div>
+          )}
+
           <p className="text-[15px] md:text-[16.5px]" style={{ color: "#4A4236", lineHeight: 1.65, margin: "0 0 32px" }}>
             {doc.intro}
           </p>

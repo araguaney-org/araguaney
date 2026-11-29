@@ -7,6 +7,7 @@ import { QueuedCaptureRows } from "@/components/QueuedCaptureRows"
 import type { IntakeOut } from "@/types"
 
 import { PageAction } from "@/components/PageAction"
+import { LOCALE_TAGS } from "@/lib/routes"
 
 export const revalidate = 30
 
@@ -17,7 +18,7 @@ export default async function IntakePage() {
   const locale = await getLocale()
   const dict = await getDictionary(locale)
   const t = dict.dashboard.intake
-  const dateFmt = locale === "en" ? "en-US" : "es-MX"
+  const dateFmt = LOCALE_TAGS[locale]
 
   let intakes: IntakeOut[] = []
   try {

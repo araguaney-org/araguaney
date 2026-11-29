@@ -1,0 +1,173 @@
+<div class="doc"><div class="wrap">
+
+  <span class="eyebrow">Módulo · Sem conexão</span>
+  <h1>Registrar em um subsolo</h1>
+  <p class="lede">Muitos centros de coleta operam em subsolos e depósitos onde não há sinal. O Araguaney guarda o registro no celular e o envia sozinho quando o sinal volta.</p>
+  <p class="crumbs">Painel › Recebimento › <b>Pendentes</b> · /dashboard/intake/pending</p>
+
+  <div class="intro-card" style="margin-top:34px">
+    <p><b>O que faz.</b> Registrar doações sem sinal, com a etiqueta impressa na hora, e enviá-las ao servidor assim que houver sinal.</p>
+    <p><b>Como funciona.</b> O registro é salvo no dispositivo com um identificador próprio. Esse identificador não muda, então tentar o envio de novo nunca duplica o inventário, mesmo que a resposta tenha se perdido no meio do caminho.</p>
+    <p><b>O que não faz.</b> Não lacra caixas, não monta paletes e não fecha remessas sem conexão: essas operações dependem do estado de caixas que pode estar mudando em outro dispositivo.</p>
+  </div>
+
+  <section>
+    <div class="sect-head">
+      <h2>Antes de descer</h2>
+      <p class="sect-note">Com sinal é o único momento em que dá para se preparar. São trinta segundos.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Abra o aplicativo com sinal</h3>
+          <p>Ao abri-lo, ele baixa o catálogo de produtos das suas campanhas e reserva um bloco de códigos de caixa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Confira se há com o que trabalhar</h3>
+          <p>Em <code>Recebimento › Pendentes</code> você vê quantos produtos tem baixados e quantos códigos reservados. Se os códigos estiverem baixos, eles são repostos sozinhos ao abrir o aplicativo com sinal.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Desça com o aplicativo aberto</h3>
+          <p>Não o feche. Se você fechá-lo e o subsolo não tiver sinal, o aplicativo não vai conseguir carregar de novo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que você pode fazer sem sinal</h2>
+      <p class="sect-note">Tudo o que depende só do que está na sua frente.</p>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Registrar um recebimento</h3>
+        <p>Campanha, doador, notas e todas as caixas que forem necessárias, igual a quando há conexão.</p>
+      </div>
+      <div class="card">
+        <h3>Escolher produtos do catálogo</h3>
+        <p>A busca usa o catálogo que você baixou, com as mesmas campanhas que você veria on-line.</p>
+      </div>
+      <div class="card">
+        <h3>Ler códigos de barras conhecidos</h3>
+        <p>Se o código já estava associado a um produto, ele é resolvido no dispositivo. Se não, você escolhe o produto manualmente.</p>
+      </div>
+      <div class="card">
+        <h3>Imprimir a etiqueta</h3>
+        <p>O QR é desenhado no celular com o código reservado de antemão e aponta para a mesma ficha pública para a qual vai apontar depois.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O que você não pode fazer sem sinal</h2>
+      <p class="sect-note">Não é uma limitação técnica pendente de correção: são operações que dependem do estado de outras caixas.</p>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Lacrar caixas, montar paletes, fechar remessas</h3>
+        <p>Uma caixa pode ter entrado em um palete a partir de outro dispositivo. Decidir isso às cegas deixaria duas versões da mesma caixa.</p>
+      </div>
+      <div class="card">
+        <h3>Consultar um código de barras novo</h3>
+        <p>A consulta à base mundial de produtos precisa de internet. Escolha o produto manualmente e o catálogo aprende essa associação ao sincronizar.</p>
+      </div>
+      <div class="card">
+        <h3>Painel nacional, relatórios, transferências</h3>
+        <p>São leituras do servidor. O que mostrassem sem conexão estaria desatualizado, e não há como saber quanto.</p>
+      </div>
+      <div class="card">
+        <h3>Editar um registro já salvo</h3>
+        <p>Ou se registra, ou não se registra. Se algo deu errado, o registro fica visível em Pendentes para ser descartado e feito de novo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>O passo que mais importa</h2>
+    </div>
+    <div class="intro-card">
+      <p><b>Ao sair do subsolo, abra o aplicativo e espere o contador chegar a zero.</b></p>
+      <p>O contador de registros pendentes fica na moldura do painel e aparece em qualquer tela. Enquanto não marcar zero, esses registros existem só naquele celular.</p>
+      <p>Se você fechar o aplicativo com registros pendentes, o navegador avisa. Não ignore: ninguém mais pode enviá-los por você, nem de outro dispositivo nem de outra conta.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Se algo não chegar</h2>
+      <p class="sect-note">Nada é descartado sozinho. Tudo termina diante dos olhos de uma pessoa.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>O servidor rejeitou o registro</h3>
+          <p>Por uma regra que o dispositivo não podia verificar: uma validade curta demais, um produto controlado, uma campanha que já encerrou. Ele aparece em Pendentes com o motivo exato. Tentar de novo daria no mesmo, então ele espera que alguém o corrija ou descarte.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Falhou várias vezes seguidas</h3>
+          <p>Depois de várias tentativas, ele para de tentar sozinho e passa para revisão. Tentar para sempre gastaria bateria e dados escondendo o problema atrás de um contador que nunca baixa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Sua sessão expirou enquanto esperava</h3>
+          <p>A fila não é mexida: entre de novo e ela é enviada sozinha. Os registros não se perdem porque a sessão expirou.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Limites que é bom conhecer</h2>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>Um dispositivo, uma pessoa</h3>
+        <p>A fila só envia os registros de quem os fez. Se você emprestar o celular, os registros da outra pessoa esperam até ela entrar.</p>
+      </div>
+      <div class="card">
+        <h3>Recarregar no subsolo</h3>
+        <p>O aplicativo é carregado da cópia salva pelo navegador. Uma tela que você nunca visitou com sinal pode não abrir.</p>
+      </div>
+      <div class="card">
+        <h3>Se os códigos acabarem</h3>
+        <p>O registro é salvo mesmo assim (perdê-lo seria muito pior), mas sem etiqueta imprimível. As etiquetas saem do PDF do servidor quando o sinal voltar.</p>
+      </div>
+      <div class="card">
+        <h3>Navegação privada</h3>
+        <p>Alguns navegadores não deixam salvar nada no dispositivo. O aplicativo avisa em vez de fingir que salvou.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Permissões</h2>
+    </div>
+    <div class="perm">
+      <p>O registro sem conexão é de quem opera um centro (<code>volunteer</code>, <code>coordinator</code>). Um <code>national_admin</code> não tem centro próprio e, portanto, não tem bloco de códigos de onde tirar etiquetas: registra em nome de um centro, com conexão.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Araguaney · Manual do módulo Sem conexão</span>
+    <span>Relacionado: Recebimento · Caixas · Escanear</span>
+  </div>
+
+</div></div>

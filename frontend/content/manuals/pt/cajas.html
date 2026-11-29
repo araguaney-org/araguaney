@@ -1,0 +1,137 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Caixas</span>
+      <h1>Lacrar uma caixa</h1>
+      <p class="lede">O passo 2. Uma caixa nasce como rascunho no recebimento; lacrá-la é o que a torna oficial: ela recebe seu código QR e sua etiqueta e fica pronta para entrar em um palete. Só uma caixa lacrada pode viajar.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Caixas</b> &nbsp;·&nbsp; /dashboard/boxes</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> Reúne todas as caixas do centro e permite que você as <b>lacre</b> e <b>imprima suas etiquetas</b>. Você pode filtrar por status (rascunho, lacradas, recusadas, enviadas) para ver exatamente o que é com você.</p>
+        <p><b>Por que importa.</b> A lacração congela o conteúdo da caixa e lhe dá uma identidade rastreável. A partir daí ela não é mais editada: o que foi lacrado é o que viaja.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O status da caixa</span>
+        <h2>De rascunho a lacrada</h2>
+        <p class="sect-note">Lacrar move a caixa de <span class="hl">DRAFT</span> para <span class="hl">SEALED</span>. Esse passo é a porta de entrada para tudo o que vem depois.</p>
+      </div>
+      <div class="machine">
+        <p class="desc">Cada mudança fica registrada com quem e quando. A lacração é irreversível: se algo estiver errado, a caixa é tratada à parte, não é "deslacrada".</p>
+        <div class="flow">
+          <span class="pill">DRAFT</span><span class="arrow">→</span>
+          <span class="pill blue">SEALED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span>
+          <span class="arrow" style="margin-left:6px">·</span>
+          <span class="branch">ou</span>
+          <span class="pill red">REJECTED</span>
+          <span class="branch">desde o recebimento, se não cumpriu as regras</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Passo a passo</span>
+        <h2>Como lacrar</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Abra Caixas e filtre por rascunho</h3>
+          <p>Entre em <b>Caixas</b> no menu. Filtre por <b>Rascunho</b> para ver só as que faltam lacrar.</p>
+        </div></div>
+        <div class="step"><span class="n">2</span><div>
+          <h3>Revise a caixa</h3>
+          <p>Confirme que produto, quantidade, lote e validade estão corretos. Lembre-se: uma caixa é um só produto, um só lote, uma só validade.</p>
+        </div></div>
+        <div class="step"><span class="n">3</span><div>
+          <h3>Toque em Lacrar</h3>
+          <p>O Araguaney valida a caixa na hora. Se for um medicamento, confira se ele tem os dados completos (veja os requisitos abaixo). Se estiver tudo certo, a caixa passa para <b>Lacrada</b>.</p>
+          <span class="hint">Antes de lacrar, você pode ver uma prévia do QR da etiqueta.</span>
+        </div></div>
+        <div class="step"><span class="n">4</span><div>
+          <h3>Imprima as etiquetas</h3>
+          <p>Toque em <b>Baixar etiquetas</b> para gerar um PDF tamanho carta com as etiquetas (10 por folha) das caixas do filtro. A geração é feita em segundo plano; assim que estiver pronta, você baixa o PDF.</p>
+        </div></div>
+        <div class="step"><span class="n">5</span><div>
+          <h3>Cole a etiqueta e leve ao palete</h3>
+          <p>Cole a etiqueta com o QR na caixa física. Já lacrada, a caixa fica disponível para ser agrupada em um palete.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Requisitos</span>
+        <h2>O que uma caixa precisa para ser lacrada</h2>
+        <p class="sect-note">A maioria das categorias não pede nada extra ao lacrar — a validade já foi verificada no recebimento. Os medicamentos são a exceção.</p>
+      </div>
+      <div class="reqs">
+        <div class="rrow"><div class="rk">Qualquer caixa</div><div class="rv">Precisa estar no status rascunho (<code>DRAFT</code>). Uma caixa já lacrada, enviada ou recusada não pode ser lacrada de novo.</div></div>
+        <div class="rrow"><div class="rk">Medicamentos</div><div class="rv">Além disso, o tipo de produto precisa ter <b>denominação (INN)</b>, <b>forma</b> e <b>concentração</b>; e a caixa precisa ter <b>lote</b> e <b>validade</b>.</div></div>
+        <div class="rrow"><div class="rk">Outras categorias</div><div class="rv">Não exigem campos adicionais para lacrar (insumos, alimentos, água, higiene, ferramentas, equipamento de resgate).</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Diagnóstico</span>
+        <h2>Por que uma caixa não pode ser lacrada</h2>
+        <p class="sect-note">Estes são os avisos exatos do Araguaney. Cada um diz o que corrigir para poder lacrar.</p>
+      </div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Não está em rascunho</h3>
+        <p>Só é possível lacrar caixas em rascunho. Uma já lacrada ou enviada não se aplica.</p>
+        <span class="msg">Box is in status 'SEALED'; only DRAFT boxes can be sealed</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Faltam dados do medicamento</h3>
+        <p>Falta INN, forma ou concentração no tipo de produto. Complete esses dados no Catálogo e lacre de novo.</p>
+        <span class="msg">Cannot seal: product type missing required fields: inn_name, form, strength</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Falta o lote</h3>
+        <p>Um medicamento não é lacrado sem número de lote.</p>
+        <span class="msg">Batch is required to seal a medicine box</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Falta a validade</h3>
+        <p>Um medicamento não é lacrado sem data de validade.</p>
+        <span class="msg">Expiry date is required to seal a medicine box</span>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Depois de lacrar</span>
+        <h2>O que a caixa ganha</h2>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Código QR + etiqueta</h3><p>Cada caixa lacrada tem seu QR único. Ao escaneá-lo, qualquer pessoa vê sua ficha pública mínima.</p></div>
+        <div class="card"><h3>Pronta para o palete</h3><p>Só as caixas lacradas podem ser agrupadas em um palete. É o requisito do próximo passo.</p></div>
+        <div class="card"><h3>Conteúdo congelado</h3><p>Não é mais editada. O que foi lacrado é o que vai aparecer no manifesto da remessa.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Permissões</span>
+        <h2>Quem pode lacrar</h2>
+      </div>
+      <div class="perm">
+        <p>Lacram caixas e imprimem etiquetas o <code>volunteer</code> e o <code>coordinator</code> no próprio centro, e o <code>national_admin</code> em qualquer centro. A geração de etiquetas em PDF é limitada por segurança (rate limit), então em horários de pico pode levar alguns segundos.</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Caixas</span>
+      <span>← Antes: Recebimento &nbsp;·&nbsp; Próximo: Paletes →</span>
+    </div>
+
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/routes"
+import type { SiteLocale } from "@/lib/routes"
 
 // Curated public changelog for /novedades. Append a new entry (at the top —
 // newest first) whenever a user-facing feature or notable improvement ships.
@@ -130,7 +130,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   },
 ]
 
-export function tagLabel(tag: ChangelogTag, locale: Locale): string {
+export function tagLabel(tag: ChangelogTag, locale: SiteLocale): string {
   const labels: Record<ChangelogTag, { es: string; en: string }> = {
     new: { es: "Nuevo", en: "New" },
     improvement: { es: "Mejora", en: "Improvement" },

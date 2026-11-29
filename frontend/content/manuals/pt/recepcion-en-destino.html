@@ -1,0 +1,102 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Recebimento no destino</span>
+      <h1>Registrar o que realmente chegou</h1>
+      <p class="lede">A rastreabilidade não termina quando a remessa sai. Aqui se anota por onde ela vai, quando chegou e o que foi recebido caixa por caixa, com a perda e as ocorrências que tenham surgido no caminho.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Remessas</b> &rsaquo; Detalhe da remessa &nbsp;·&nbsp; /dashboard/shipments</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>Quem registra.</b> A coordenação nacional, com o relato de quem recebe no destino. O consignatário não tem conta no sistema: criar usuários para uma zona de desastre resolveria o problema errado.</p>
+        <p><b>O que o centro de origem vê.</b> A coordenação do centro que despachou vê todo o percurso e o recebimento da sua carga, e pode abrir ocorrências, embora não registre a chegada.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O estado da remessa</span>
+        <h2>Já não termina em despachada</h2>
+        <p class="sect-note">Dois estados novos depois de <span class="hl">SHIPPED</span>: um diz que chegou, o outro que já se registrou o que chegou.</p>
+      </div>
+      <div class="machine">
+        <p class="desc">Entregue e conciliada são coisas diferentes. Uma remessa pode estar entregue há dias sem que ninguém tenha contado as caixas ainda.</p>
+        <div class="flow">
+          <span class="pill">OPEN</span><span class="arrow">→</span>
+          <span class="pill blue">CLOSED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span><span class="arrow">→</span>
+          <span class="pill green">DELIVERED</span><span class="arrow">→</span>
+          <span class="pill green">RECONCILED</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">No caminho</span>
+        <h2>Marcos: por onde vai a carga</h2>
+        <p class="sect-note">Um marco registra um acontecimento sem mudar o estado da remessa.</p>
+      </div>
+      <p>São registrados sete: saída do depósito, chegada ao aeroporto, embarque no avião, decolagem, chegada ao destino, liberação na alfândega e entrega ao consignatário. Eles aparecem na linha do tempo da remessa, intercalados com as mudanças de estado e desenhados de forma diferente, para que se leia de relance o que foi uma mudança e o que foi um avanço.</p>
+      <div class="callout">
+        <p><b>A data é você quem informa, não o sistema.</b> O relato do consignatário chega tarde e quase sempre descreve algo de ontem. O campo de data existe para que o marco fique registrado quando aconteceu, e não quando você ficou sabendo.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O que pedir ao consignatário</span>
+        <h2>Antes de registrar o recebimento</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <p><b>Uma ata ou mensagem com o que chegou.</b> Basta o canal que a conectividade permitir: e-mail, WhatsApp, uma foto do papel assinado. O que importa é que alguém do outro lado declare o que recebeu.</p>
+        </div></div>
+        <div class="step"><span class="n">2</span><div>
+          <p><b>Os códigos das caixas com problema.</b> Só as que faltaram, chegaram avariadas ou ficaram retidas. As que chegaram bem não precisam ser listadas.</p>
+        </div></div>
+        <div class="step"><span class="n">3</span><div>
+          <p><b>O peso de cada palete, se houver balança.</b> É opcional. Quando há, o sistema o compara com o peso de saída e abre uma ocorrência se a diferença passar da margem.</p>
+        </div></div>
+        <div class="step"><span class="n">4</span><div>
+          <p><b>Fotos, se houver.</b> Não são enviadas ao sistema: guarde-as onde sua operação as tenha à mão e mencione-as na nota. Servem para sustentar uma reclamação, não para viver no inventário.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O registro</span>
+        <h2>Só se marca o que deu errado</h2>
+        <p class="sect-note">O checklist já vem preenchido como recebido. A perda é a minoria.</p>
+      </div>
+      <p>Ao abrir o recebimento, aparecem todas as caixas da remessa, agrupadas por palete e já marcadas como recebidas. Altere só as que tiverem problema, com o motivo: <b>faltante</b>, <b>avariada</b> ou <b>retida na alfândega</b>. Cada uma abre sua ocorrência automaticamente.</p>
+      <p>Se uma remessa chegou completa, confirmar é um único clique, sejam três caixas ou trezentas. Um formulário que obrigue a confirmar caixa por caixa o que de fato chegou é mal preenchido justamente quando a remessa é grande.</p>
+      <div class="callout warn">
+        <p><b>Registra-se uma única vez.</b> Não há como reabrir um recebimento. Se depois aparecer algo que não foi anotado, abre-se uma ocorrência com a correção: a ata original fica como ficou, porque já foi para um relatório e para uma métrica.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O que não muda</span>
+        <h2>As caixas despachadas ficam intactas</h2>
+      </div>
+      <p>Registrar o recebimento não modifica nenhuma caixa nem nenhum palete: eles continuam em <span class="hl">SHIPPED</span>, exatamente como saíram. Enviado e recebido são dois fatos distintos e o sistema guarda os dois.</p>
+      <p>Essa separação é o que torna a perda mensurável. Se o recebimento reescrevesse o inventário, a diferença entre o que saiu e o que chegou deixaria de existir no exato momento de registrá-la.</p>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Depois</span>
+        <h2>Ocorrências e perda</h2>
+      </div>
+      <p>Cada falta, avaria, retenção ou diferença de peso fica como <b>ocorrência</b> com estado aberto. Elas são resolvidas a partir do detalhe da remessa ou em <b>Ocorrências</b> no menu de administração, e encerrar uma exige escrever como foi resolvida: sem essa nota, "resolvida" não significa nada seis meses depois.</p>
+      <p>A <b>perda</b> da campanha aparece em Relatórios: a porcentagem de caixas que não chegaram bem, com o detalhamento. Só conta remessas com recebimento registrado, porque uma remessa que ninguém recebeu ainda não tem perda zero, tem perda desconhecida.</p>
+      <p>E a ficha pública de cada caixa e palete passa a dizer <b>"Entregue no destino"</b>, então quem escanear o QR vê que chegou sem precisar entrar no painel.</p>
+    </section>
+
+  </div>
+</div>

@@ -1,0 +1,152 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Recebimento</span>
+      <h1>Registrar uma doação</h1>
+      <p class="lede">O recebimento (intake) é o passo 1 e o mais usado: é aqui que cada doação entra no Araguaney, item por item. Todo o resto (caixas, paletes, remessas, manifestos) nasce do que é registrado aqui.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Recebimento</b> &rsaquo; Novo recebimento &nbsp;·&nbsp; /dashboard/intake/new</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> Transforma uma doação que acabou de chegar em uma ou mais <b>caixas homogêneas</b> registradas, cada uma com seu produto, quantidade, lote e validade. Um mesmo recebimento pode gerar várias caixas.</p>
+        <p><b>Quando se usa.</b> Toda vez que algo chega ao centro: uma pessoa recebe, outra registra. Registrar bem aqui é o que depois permite saber o que há e preparar remessas que passem pela alfândega.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Passo a passo</span>
+        <h2>Como registrar um recebimento</h2>
+        <p class="sect-note">Uma caixa de cada vez. Se a mesma doação traz dois produtos, ou o mesmo produto em dois lotes, são duas caixas.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Abra um novo recebimento</h3>
+          <p>Entre em <b>Recebimento</b> no menu e toque em <b>Novo recebimento</b>. O formulário abre com a primeira caixa pronta para preencher.</p>
+        </div></div>
+        <div class="step"><span class="n">2</span><div>
+          <h3>Identifique o produto</h3>
+          <p>Escaneie o código de barras ou busque pelo nome. Se o código existir, o Araguaney preenche o produto automaticamente. Se o produto não estiver no catálogo, ele é criado como um novo tipo de produto.</p>
+          <span class="hint">Se o produto estiver marcado como controlado, a caixa é bloqueada aqui mesmo: não é aceita.</span>
+        </div></div>
+        <div class="step"><span class="n">3</span><div>
+          <h3>Registre os dados da caixa</h3>
+          <p>Quantidade e unidade, número do lote, data de validade e, se você tiver, o peso. Esses dados definem a caixa e alimentam o manifesto mais adiante.</p>
+        </div></div>
+        <div class="step"><span class="n">4</span><div>
+          <h3>Chegou mais? Adicione outra caixa</h3>
+          <p>Se a doação traz outro produto, ou outro lote ou validade do mesmo, toque em <b>Adicionar caixa</b> e repita. Lembre-se: nunca se mistura mais de um produto, lote ou validade em uma só caixa.</p>
+        </div></div>
+        <div class="step"><span class="n">5</span><div>
+          <h3>Anote a origem (opcional)</h3>
+          <p>A doação fica <b>anônima</b>, a menos que você marque <b>Registrar doador (opcional)</b>, que pede só o necessário. Se você registrar uma pessoa jurídica, ela precisa aceitar os Termos de Doação, e uma doação de volume atípico não pode ficar anônima. Você também pode adicionar notas internas. O Araguaney nunca guarda dados das pessoas que recebem a ajuda.</p>
+        </div></div>
+        <div class="step"><span class="n">6</span><div>
+          <h3>Salve</h3>
+          <p>Ao salvar, cada caixa é criada e validada na hora. Conforme cumpra ou não as regras, fica como rascunho pronta para lacrar, ou rejeitada com o motivo.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Referência</span>
+        <h2>Os campos de cada caixa</h2>
+      </div>
+      <div class="fields">
+        <div class="frow"><div class="fk">Código de barras<small>barcode</small></div><div class="fv">Opcional. <span class="opt">Opcional</span> Ao escaneá-lo, preenche o produto automaticamente via Open Food Facts ou GS1.</div></div>
+        <div class="frow"><div class="fk">Produto<small>product_type</small></div><div class="fv">O tipo de produto (SKU). <span class="req">Obrigatório</span> Define categoria e atributos; distingue, por exemplo, duas concentrações do mesmo medicamento.</div></div>
+        <div class="frow"><div class="fk">Quantidade e unidade<small>quantity · unit</small></div><div class="fv">Quantas unidades e em que medida (peças, caixas, litros…). <span class="req">Obrigatório</span></div></div>
+        <div class="frow"><div class="fk">Lote<small>batch</small></div><div class="fv">Identificador de produção impresso pelo fabricante. <span class="req">Obrigatório em medicamentos</span></div></div>
+        <div class="frow"><div class="fk">Validade<small>expiry_date</small></div><div class="fv">Data de vencimento. <span class="req">Obrigatória se a categoria exige vida útil</span> (medicamentos, alimentos, água).</div></div>
+        <div class="frow"><div class="fk">Peso<small>weight_kg</small></div><div class="fv">Peso em quilogramas. <span class="opt">Opcional</span> Alimenta o peso total do manifesto.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Ao salvar</span>
+        <h2>O que acontece com cada caixa</h2>
+        <p class="sect-note">Cada caixa é avaliada separadamente. Em um mesmo recebimento, umas podem ficar em rascunho e outras rejeitadas.</p>
+      </div>
+      <div class="outcomes">
+        <div class="outcome">
+          <span class="pill gray">DRAFT</span>
+          <p>Cumpre as regras. Fica como rascunho, pronta para ser lacrada no módulo Caixas. Ao ser lacrada, recebe seu QR e sua etiqueta.</p>
+        </div>
+        <div class="outcome">
+          <span class="pill red">REJECTED</span>
+          <p>Não cumpre alguma regra. É registrada mesmo assim (para deixar constância), mas marcada como rejeitada, com o motivo exato. Não avança para palete nem remessa.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Regra de validade</span>
+        <h2>Vida útil mínima por categoria</h2>
+        <p class="sect-note">Medida em dias restantes entre a data do registro e a validade. Um tipo de produto pode definir seu próprio mínimo; se não, vale o da sua categoria.</p>
+      </div>
+      <div class="tscroll">
+        <table class="vtable">
+          <thead><tr><th>Categoria</th><th>Vida útil mínima</th><th>Validade</th></tr></thead>
+          <tbody>
+            <tr><td>Medicamentos</td><td class="days">365 dias</td><td>Obrigatória</td></tr>
+            <tr><td>Alimentos</td><td class="days">180 dias</td><td>Obrigatória</td></tr>
+            <tr><td>Água</td><td class="days">180 dias</td><td>Obrigatória</td></tr>
+            <tr><td>Insumos médicos</td><td class="none">sem mínimo</td><td>Não exigida</td></tr>
+            <tr><td>Higiene</td><td class="none">sem mínimo</td><td>Não exigida</td></tr>
+            <tr><td>Ferramentas</td><td class="none">sem mínimo</td><td>Não exigida</td></tr>
+            <tr><td>Equipamento de resgate</td><td class="none">sem mínimo</td><td>Não exigida</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Diagnóstico</span>
+        <h2>Por que uma caixa é rejeitada</h2>
+        <p class="sect-note">Estes são os motivos exatos que o Araguaney mostra. A mensagem diz o que corrigir.</p>
+      </div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Produto controlado</h3>
+        <p>O tipo de produto está marcado como controlado. Não é aceito em centros de coleta, sem exceção.</p>
+        <span class="msg">Produto controlado: não é aceito em centros de coleta.</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Falta a validade</h3>
+        <p>A categoria exige vida útil, mas a caixa não traz data de validade.</p>
+        <span class="msg">Data de validade obrigatória para a categoria MEDICINE.</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Vida útil insuficiente</h3>
+        <p>Restam menos dias do que a categoria exige (365 para medicamentos, 180 para alimentos e água).</p>
+        <span class="msg">Vida útil insuficiente: 120 dias restantes, mínimo exigido 365 dias.</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Medicamento incompleto</h3>
+        <p>Faltam campos obrigatórios no tipo de produto (INN, forma ou concentração), ou falta o lote na caixa.</p>
+        <span class="msg">Número do lote (batch) obrigatório para medicamentos.</span>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Permissões</span>
+        <h2>Quem pode registrar</h2>
+      </div>
+      <div class="perm">
+        <p>Registram recebimentos o <code>volunteer</code> e o <code>coordinator</code> no seu próprio centro, e o <code>national_admin</code> em qualquer centro. O recebimento é atribuído a uma campanha; todo usuário novo fica na campanha <b>Doações Gerais</b> por padrão, e só pode registrar em campanhas das quais é membro.</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Recebimento</span>
+      <span>Próximo passo: lacrar a caixa →</span>
+    </div>
+
+  </div>
+</div>

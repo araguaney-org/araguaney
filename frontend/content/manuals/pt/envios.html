@@ -1,0 +1,148 @@
+<div class="doc">
+  <div class="wrap">
+
+    <header>
+      <span class="eyebrow">Módulo · Remessas</span>
+      <h1>Consolidar uma remessa e gerar o manifesto</h1>
+      <p class="lede">Os passos 4 e 5, o fim do caminho. Uma remessa agrupa paletes fechados, produz o manifesto de que a alfândega precisa e, ao ser despachada, congela todo o seu conteúdo para preservar a rastreabilidade.</p>
+      <p class="crumbs">Painel &rsaquo; <b>Remessas</b> &nbsp;·&nbsp; /dashboard/shipments</p>
+    </header>
+
+    <section>
+      <div class="intro-card">
+        <p><b>O que faz.</b> Reúne paletes fechados em uma remessa com destino e transportadora, gera o <b>manifesto</b> (packing list) exportável e marca a remessa como despachada.</p>
+        <p><b>Por que é o passo decisivo.</b> Sem caixas homogêneas e um manifesto detalhado, a carga trava na alfândega. É aqui que toda a organização anterior se transforma em um documento que deixa a remessa passar.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O status da remessa</span>
+        <h2>De aberta a conciliada</h2>
+        <p class="sect-note">É preenchida enquanto está <span class="hl">OPEN</span>; é fixada ao passar para <span class="hl">CLOSED</span>; e, ao ser despachada (<span class="hl">SHIPPED</span>), leva seus paletes e caixas para o mesmo status. Despachar não é o fim: <span class="hl">DELIVERED</span> diz que chegou e <span class="hl">RECONCILED</span> que já se registrou o que chegou. Esses dois últimos são explicados no manual de <b>Recebimento no destino</b>.</p>
+      </div>
+      <div class="machine">
+        <p class="desc">Cada transição fica registrada. Despachar é definitivo: congela o conteúdo completo da remessa, <b>e ele continua congelado depois</b>. Entregá-la e conciliá-la não mexem mais nas caixas: o que chegou é guardado à parte, e dessa separação depende poder medir a perda.</p>
+        <div class="flow">
+          <span class="pill">OPEN</span><span class="arrow">→</span>
+          <span class="pill blue">CLOSED</span><span class="arrow">→</span>
+          <span class="pill green">SHIPPED</span><span class="arrow">→</span>
+          <span class="pill green">DELIVERED</span><span class="arrow">→</span>
+          <span class="pill green">RECONCILED</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Passo a passo</span>
+        <h2>Da remessa ao manifesto</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div>
+          <h3>Crie a remessa</h3>
+          <p>Em <b>Remessas</b>, crie uma nova com destino, transportadora e referência. Ela nasce aberta (<b>OPEN</b>).</p>
+        </div></div>
+        <div class="step"><span class="n">2</span><div>
+          <h3>Adicione paletes fechados</h3>
+          <p>Some à remessa os paletes que você já fechou. Só entram paletes <b>fechados</b> que não estejam em outra remessa.</p>
+          <span class="hint">Um palete não entra? Confira se ele está fechado e se já não pertence a outra remessa.</span>
+        </div></div>
+        <div class="step"><span class="n">3</span><div>
+          <h3>Feche a remessa</h3>
+          <p>Quando estiver completa, feche-a. Ela passa para <b>CLOSED</b>. Não é possível fechar uma remessa sem paletes.</p>
+        </div></div>
+        <div class="step"><span class="n">4</span><div>
+          <h3>Gere o manifesto</h3>
+          <p>Baixe o manifesto em PDF (packing list) ou em Excel no formato IFRC. Ele é montado sozinho a partir dos paletes e caixas da remessa, sem digitação extra. A geração roda em segundo plano.</p>
+        </div></div>
+        <div class="step"><span class="n">5</span><div>
+          <h3>Despache</h3>
+          <p>Marque a remessa como <b>despachada</b>. Nesse momento, todos os seus paletes e caixas passam a enviados e o conteúdo fica congelado. A carga sai com seu manifesto.</p>
+        </div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">O documento</span>
+        <h2>O que o manifesto inclui</h2>
+        <p class="sect-note">É gerado automaticamente porque cada caixa já foi registrada e lacrada como homogênea. Não é preciso redigitar nada.</p>
+      </div>
+      <div class="manifest">
+        <h3>Packing list, caixa por caixa</h3>
+        <p class="sub">Para cada caixa e no nível da remessa consolidada.</p>
+        <div class="mgrid">
+          <div class="mitem">Código de material ou classificação (IFRC/ICRC, UNSPSC)</div>
+          <div class="mitem">Descrição do produto</div>
+          <div class="mitem">Quantidade e unidade</div>
+          <div class="mitem">Lote e validade</div>
+          <div class="mitem">Peso por caixa</div>
+          <div class="mitem">Paletes que agrupam as caixas e peso total</div>
+        </div>
+        <div class="formats">
+          <div class="fmt"><b>PDF</b><span>· packing list pronto para imprimir</span></div>
+          <div class="fmt"><b>Excel</b><span>· formato IFRC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Diagnóstico</span>
+        <h2>Por que algo não pode ser feito</h2>
+        <p class="sect-note">Os avisos exatos do Araguaney em cada ponto do processo.</p>
+      </div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>O palete não está fechado</h3>
+        <p>Só entram paletes fechados na remessa. Feche o palete primeiro.</p>
+        <span class="msg">Only CLOSED pallets can be added to a shipment</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>O palete já está em outra remessa</h3>
+        <p>Um palete pertence a uma só remessa. Retire-o da outra se ele realmente precisar mudar.</p>
+        <span class="msg">Pallet is already assigned to a shipment</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Remessa sem paletes</h3>
+        <p>Não é possível fechar uma remessa vazia. Adicione pelo menos um palete.</p>
+        <span class="msg">Cannot close a shipment with no pallets</span>
+      </div></div>
+      <div class="reason"><span class="x">✕</span><div>
+        <h3>Despachar antes de fechar</h3>
+        <p>Só uma remessa fechada pode ser despachada. Feche-a primeiro.</p>
+        <span class="msg">Shipment is 'OPEN'; only CLOSED shipments can be shipped</span>
+      </div></div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Ao despachar</span>
+        <h2>O congelamento</h2>
+      </div>
+      <div class="freeze">
+        <span class="ic">❄</span>
+        <div>
+          <h3>Tudo fica fixo</h3>
+          <p>Quando você marca a remessa como despachada, seus paletes passam a enviados, e cada caixa dentro deles também. A partir daí nada é editado: o manifesto reflete exatamente o que saiu, e esse retrato é preservado para a rastreabilidade.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sect-head">
+        <span class="eyebrow">Permissões</span>
+        <h2>Quem consolida remessas</h2>
+      </div>
+      <div class="perm">
+        <p>Criar e fechar remessas e gerar o manifesto é tarefa do <code>coordinator</code> no seu centro e do <code>national_admin</code> em qualquer um. A geração do manifesto é limitada por segurança (2 por minuto), então pode levar alguns segundos em horários de pico.</p>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>Araguaney · Manual do módulo Remessas</span>
+      <span>← Antes: Paletes &nbsp;·&nbsp; Fim do fluxo principal</span>
+    </div>
+
+  </div>
+</div>
