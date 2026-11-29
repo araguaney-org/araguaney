@@ -1,6 +1,7 @@
 """Esquemas del pre-registro de donaciones."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, field_validator, model_validator
@@ -65,6 +66,9 @@ class DonationCreate(StrictModel):
     notes: str | None = Field(default=None, max_length=_MAX_NOTES)
     # Fase 20: sin aceptación no hay transferencia de propiedad que registrar.
     terms_accepted: bool = False
+    # Idioma de la página desde la que se anunció: el de los correos que siguen.
+    # Opcional con default para no romper a un cliente que no lo manda.
+    locale: Literal["es", "en", "pt"] = "es"
 
     @model_validator(mode="after")
     def _requires_items(self) -> "DonationCreate":

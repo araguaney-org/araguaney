@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text, text, Index
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text, text, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -59,6 +59,10 @@ class Donation(Base):
     # haga el doble check con la guía de banderas rojas a la mano.
     atypical_volume = Column(Boolean, nullable=False, server_default=text("false"))
 
+    # Idioma en que se anunció la donación (Fase 34): los correos a quien dona
+    # salen en ese idioma. Las anteriores a la columna quedan en español.
+    locale = Column(String(2), nullable=False, server_default="es")
+
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     # Último envío del correo de confirmación. La purga mide desde aquí, no desde
     # `created_at`: pedir el correo de nuevo tiene que dar tiempo de confirmarlo.
@@ -91,6 +95,7 @@ class Donation(Base):
     # propone borrarlos. El CI lo vigila con `alembic check`.
     __table_args__ = (
         Index("uq_donations_code", "code", unique=True),
+        CheckConstraint("locale IN ('es', 'en', 'pt')", name="ck_donations_locale"),
     )
 
 

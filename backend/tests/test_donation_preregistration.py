@@ -111,7 +111,7 @@ def test_el_alta_manda_correo_de_confirmacion():
 def test_el_token_de_verificacion_solo_se_guarda_hasheado():
     svc, db = _service()
     donation, _, mock_enqueue = _submit(svc, db)
-    crudo = mock_enqueue.call_args.args[-1]
+    crudo = mock_enqueue.call_args.args[-2]  # el último es el idioma
     assert donation.donor.email_verify_token_hash != crudo
     assert donation.donor.email_verify_token_hash == _hash_token(crudo)
 
@@ -222,7 +222,7 @@ def test_el_enlace_de_gestion_tambien_viaja_solo_hasheado():
     svc, _ = _service()
     d = _donation_pendiente()
     _, mock_enqueue = _confirm(svc, d)
-    crudo = mock_enqueue.call_args.args[-1]
+    crudo = mock_enqueue.call_args.args[-2]  # el último es el idioma
     assert d.manage_token_hash == _hash_token(crudo)
 
 
@@ -300,10 +300,10 @@ def test_la_firma_de_la_tarea_coincide_con_lo_que_encola_el_servicio():
     from app import worker
 
     params = list(inspect.signature(worker.send_donation_registered_email_task).parameters)
-    assert params == ["ctx", "to", "code", "manage_token"]
+    assert params == ["ctx", "to", "code", "manage_token", "locale"]
 
     params = list(inspect.signature(worker.send_donation_confirmation_email_task).parameters)
-    assert params == ["ctx", "to", "first_name", "token"]
+    assert params == ["ctx", "to", "first_name", "token", "locale"]
 
 
 # ── Gestión del donante: solo en REGISTERED ──────────────────────────────────
@@ -649,7 +649,7 @@ def test_reenviar_manda_el_correo_con_el_token_nuevo():
         MockRepo.return_value.find_pending_by_email.return_value = d
         svc.resend("quien@ejemplo.test", bg)
 
-    nombre, destino, _, token = mock_enqueue.call_args[0][1:]
+    nombre, destino, _, token, _locale = mock_enqueue.call_args[0][1:]
     assert nombre == "send_donation_confirmation_email_task"
     assert destino == "quien@ejemplo.test"
     assert _hash_token(token) == d.donor.email_verify_token_hash
@@ -796,7 +796,7 @@ def test_despachar_avisa_a_quien_pre_registro_lo_que_iba_en_el_envio():
     """Cierra el círculo: la persona que donó se entera de que su ayuda salió."""
     from app.services.shipment_service import ShipmentService
 
-    donacion = MagicMock(code="DN-ABC123")
+    donacion = MagicMock(code="DN-ABC123", locale="pt")
     donacion.donor = MagicMock(email="ana@example.com")
 
     db = MagicMock()
@@ -816,6 +816,6 @@ def test_despachar_avisa_a_quien_pre_registro_lo_que_iba_en_el_envio():
 
         svc.ship(uuid4(), center_id=CENTER, user_id=uuid4(), background_tasks=MagicMock())
 
-    nombre, destino, code, referencia = mock_enqueue.call_args[0][1:]
+    nombre, destino, code, referencia, locale = mock_enqueue.call_args[0][1:]
     assert nombre == "send_donation_shipped_email_task"
-    assert (destino, code, referencia) == ("ana@example.com", "DN-ABC123", "EN-0001")
+    assert (destino, code, referencia, locale) == ("ana@example.com", "DN-ABC123", "EN-0001", "pt")

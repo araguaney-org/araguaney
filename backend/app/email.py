@@ -17,6 +17,14 @@ import resend
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config import settings
+from app.email_text import (
+    CHROME,
+    CONFIRM_PATH,
+    HTML_LANG,
+    RECEPTION_LABEL,
+    donation_text,
+    resolve_email_locale,
+)
 from app.utils.branding import contact_email, site_domain
 
 _TEMPLATES_DIR = Path(__file__).parent / "templates" / "emails"
@@ -34,7 +42,10 @@ _LOGO_URL = (
 )
 
 
-def _render(template_name: str, **kwargs: object) -> str:
+def _render(template_name: str, locale: str | None = None, **kwargs: object) -> str:
+    """`locale` elige el idioma del encabezado y el pie compartidos; las
+    plantillas que no lo pasan siguen en español."""
+    lang = resolve_email_locale(locale)
     site_url = settings.frontend_url.split(",")[0].strip()
     # current_year alimenta el año del footer compartido (_footer.html); se
     # calcula al enviar para que no quede congelado en el texto.
@@ -44,6 +55,8 @@ def _render(template_name: str, **kwargs: object) -> str:
         current_year=datetime.now(timezone.utc).year,
         site_domain=site_domain(),
         contact_email=contact_email("hola"),
+        chrome=CHROME[lang],
+        html_lang=HTML_LANG[lang],
         **kwargs,
     )
 
@@ -289,53 +302,80 @@ def send_center_application_admin_notice_email(
     )
 
 
-def send_donation_confirmation_email(to: str, first_name: str, token: str) -> None:
-    """Doble opt-in del pre-registro: hasta confirmar, la donación no existe."""
+def send_donation_confirmation_email(
+    to: str, first_name: str, token: str, locale: str | None = None
+) -> None:
+    """Doble opt-in del pre-registro: hasta confirmar, la donación no existe.
+
+    Va en el idioma en que se anunció la donación, y el enlace lleva a la página
+    de confirmación en ese mismo idioma."""
+    lang = resolve_email_locale(locale)
     site_url = settings.frontend_url.split(",")[0].strip()
+    t = donation_text(lang, "confirm")
     _send(
         to=to,
         email_type="donation_confirm",
-        subject="Confirma tu donación",
+        subject=t["subject"],
         html=_render(
             "donation_confirm.html",
-            confirm_url=f"{site_url}/donar/confirmar?token={token}",
+            lang,
+            t=t,
+            confirm_url=f"{site_url}{CONFIRM_PATH[lang]}?token={token}",
             first_name=first_name,
         ),
     )
 
 
-def send_donation_registered_email(to: str, code: str, manage_token: str) -> None:
+def send_donation_registered_email(
+    to: str, code: str, manage_token: str, locale: str | None = None
+) -> None:
     """Entrega el código para el QR y el enlace de gestión de esa donación."""
+    lang = resolve_email_locale(locale)
     site_url = settings.frontend_url.split(",")[0].strip()
+    # La página de gestión vive fuera de /[lang]: el idioma viaja en la query.
+    manage_url = f"{site_url}/donacion/{manage_token}"
+    if lang != "es":
+        manage_url = f"{manage_url}?lang={lang}"
+    t = donation_text(lang, "registered", code=code)
     _send(
         to=to,
         email_type="donation_registered",
-        subject=f"Tu donación {code} está lista",
-        html=_render(
-            "donation_registered.html",
-            code=code,
-            manage_url=f"{site_url}/donacion/{manage_token}",
-        ),
+        subject=t["subject"],
+        html=_render("donation_registered.html", lang, t=t, code=code, manage_url=manage_url),
     )
 
 
-def send_donation_shipped_email(to: str, code: str, shipment_reference: str) -> None:
+def send_donation_shipped_email(
+    to: str, code: str, shipment_reference: str, locale: str | None = None
+) -> None:
     """Cierra el círculo: lo que donó esta persona salió en un envío."""
+    lang = resolve_email_locale(locale)
+    t = donation_text(lang, "shipped", code=code, shipment_reference=shipment_reference)
     _send(
         to=to,
         email_type="donation_shipped",
-        subject=f"Tu donación {code} salió en un envío",
-        html=_render("donation_shipped.html", code=code, shipment_reference=shipment_reference),
+        subject=t["subject"],
+        html=_render("donation_shipped.html", lang, t=t),
     )
 
 
-def send_donation_received_email(to: str, code: str, center_name: str, items: list) -> None:
-    """Resumen del doble check: qué se recibió y qué no."""
+def send_donation_received_email(
+    to: str, code: str, center_name: str, items: list, locale: str | None = None
+) -> None:
+    """Resumen del doble check: qué se recibió y qué no.
+
+    Cada renglón trae el estado como código (RECEIVED, MISSING, REJECTED) y aquí
+    se traduce. Un trabajo encolado antes de este cambio trae la etiqueta ya
+    escrita en español: no coincide con ningún código y se muestra tal cual."""
+    lang = resolve_email_locale(locale)
+    labels = RECEPTION_LABEL[lang]
+    rows = [{"label": item["label"], "status": labels.get(item["status"], item["status"])} for item in items]
+    t = donation_text(lang, "received", code=code, center_name=center_name)
     _send(
         to=to,
         email_type="donation_received",
-        subject=f"Recibimos tu donación {code}",
-        html=_render("donation_received.html", code=code, center_name=center_name, items=items),
+        subject=t["subject"],
+        html=_render("donation_received.html", lang, t=t, items=rows),
     )
 
 

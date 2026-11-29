@@ -14,6 +14,7 @@ from pypdf import PdfReader
 
 from app.config import settings
 from app.email import _render
+from app.email_text import donation_text
 from app.utils.branding import contact_email, site_domain
 from app.utils.manifest import (
     ManifestData,
@@ -58,7 +59,14 @@ def test_domain_is_normalized(monkeypatch):
     ],
 )
 def test_emails_point_to_the_configured_contact(other_domain, template):
-    html = _render(template)
+    # Las plantillas de donación reciben su texto ya traducido (app/email_text.py).
+    extra = {}
+    if template.startswith("donation_"):
+        key = template.removeprefix("donation_").removesuffix(".html")
+        extra["t"] = donation_text(
+            "es", key, code="DN-1", center_name="Centro", shipment_reference="EN-1"
+        )
+    html = _render(template, **extra)
     assert f"hola@{_DOMAIN}" in html
     assert "araguaney.lat" not in html
 
