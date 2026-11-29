@@ -16,6 +16,36 @@ class QrEventOut(StrictModel):
     ts: datetime
 
 
+class OperationalEventOut(QrEventOut):
+    """Un evento de caja, tarima o envío visto desde el panel: dice quién lo hizo.
+
+    Solo el nombre visible, nunca el correo. Es un esquema aparte de
+    `QrEventOut` a propósito: ese también responde en la ficha pública del QR,
+    y el nombre de quien selló una caja no es algo que un desconocido con el
+    código deba ver. `None` si la cuenta ya no existe o se anonimizó.
+    """
+
+    actor_name: str | None = None
+
+
+def with_actor_names(db, events: list) -> list[OperationalEventOut]:
+    """Los eventos con el nombre de quien los hizo, en una sola consulta."""
+    from app.repositories.user_repository import UserRepository
+
+    names = UserRepository(db).display_names({e.user_id for e in events if e.user_id})
+    return [
+        OperationalEventOut(
+            from_status=e.from_status,
+            to_status=e.to_status,
+            milestone=getattr(e, "milestone", None),
+            note=e.note,
+            ts=e.ts,
+            actor_name=names.get(e.user_id) if e.user_id else None,
+        )
+        for e in events
+    ]
+
+
 class QrBoxFicha(StrictModel):
     kind: Literal["box"] = "box"
     code: str

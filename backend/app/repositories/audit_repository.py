@@ -38,6 +38,7 @@ class AuditRepository:
         self,
         *,
         entity_type: str | None = None,
+        entity_id: str | None = None,
         user_id: uuid.UUID | None = None,
         from_date: datetime | None = None,
         to_date: datetime | None = None,
@@ -54,6 +55,8 @@ class AuditRepository:
         conditions = []
         if entity_type:
             conditions.append(AuditLog.entity_type == entity_type)
+        if entity_id:
+            conditions.append(AuditLog.entity_id == entity_id)
         if user_id:
             conditions.append(AuditLog.user_id == user_id)
         if from_date:

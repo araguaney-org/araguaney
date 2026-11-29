@@ -7,13 +7,13 @@ from sqlalchemy.orm import Session
 from app.arq_pool import enqueue
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user, require_center_role, tenant_scope
+from app.dependencies import list_center_scope, get_current_user, require_center_role, tenant_scope
 from app.models.user import User
 from app.repositories.box_repository import BoxRepository
 from app.repositories.export_job_repository import ExportJobRepository
 from app.schemas.box import BoxOut, BoxPublicOut
+from app.schemas.qr_ficha import OperationalEventOut, with_actor_names
 from app.schemas.export_job import ExportJobOut
-from app.schemas.qr_ficha import QrEventOut
 from app.schemas.box import BoxCodeBlockOut, BoxCodeReserveIn
 from app.services import box_code_service
 from app.services.box_service import BoxService
@@ -79,7 +79,7 @@ def list_boxes(
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(require_center_role),
-    scope: UUID | None = Depends(tenant_scope),
+    scope: UUID | None = Depends(list_center_scope),
 ):
     return BoxService(db).list(center_id=scope, status=status, limit=limit, offset=offset)
 
@@ -211,7 +211,7 @@ def download_labels_pdf(
     return ExportJobOut(id=job.id, kind=job.kind, status=job.status, error=None)
 
 
-@router.get("/v1/boxes/{box_id}/events", response_model=list[QrEventOut])
+@router.get("/v1/boxes/{box_id}/events", response_model=list[OperationalEventOut])
 @limiter.limit("120/minute")
 def list_box_events(
     request: Request,
@@ -221,4 +221,4 @@ def list_box_events(
     scope: UUID | None = Depends(tenant_scope),
 ):
     box = BoxService(db).get(box_id, center_id=scope)  # validates tenant
-    return BoxRepository(db).list_events(box.id)
+    return with_actor_names(db, BoxRepository(db).list_events(box.id))

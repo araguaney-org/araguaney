@@ -133,6 +133,19 @@ class DonationOut(StrictORMModel):
     photos: list[DonationPhotoOut] = []
 
 
+class DonationCenterOut(DonationOut):
+    """La donación vista por el centro: agrega quién la anunció.
+
+    Solo el nombre, para confirmar en la puerta que quien entrega es quien
+    anunció. Nada de correo, teléfono ni documento: esos datos siguen viviendo
+    en el donante y no viajan en cada listado. Va en un esquema aparte, y no en
+    `DonationOut`, porque `DonationOut` también responde al enlace de gestión que
+    recibe quien dona, y ese enlace se puede reenviar.
+    """
+
+    donor_name: str | None = None
+
+
 class DonationPublicOut(StrictORMModel):
     """Ficha pública del QR: estado y contenido, **sin un solo dato del donante**."""
 

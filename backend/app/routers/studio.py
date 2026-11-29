@@ -50,12 +50,13 @@ def list_users(
     center_id: UUID | None = Query(None),
     center_role: str | None = Query(None),
     is_active: bool | None = Query(None),
+    q: str | None = Query(None, max_length=100, description="Busca en nombre, usuario y correo"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     actor: User = Depends(require_user_manager),
 ):
-    from sqlalchemy import select
+    from sqlalchemy import or_, select
     # La operación nacional no ve cuentas de plataforma ni a sus pares.
     stmt = scope_user_query(select(User), actor)
     if center_id is not None:
@@ -64,6 +65,19 @@ def list_users(
         stmt = stmt.where(User.center_role == center_role)
     if is_active is not None:
         stmt = stmt.where(User.is_active == is_active)
+    term = (q or "").strip()
+    if term:
+        # `%` y `_` del texto se escapan: quien busca "a_b" busca eso, no un
+        # comodín. La búsqueda va sobre lo que el alcance ya permite ver.
+        escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
+        stmt = stmt.where(
+            or_(
+                User.full_name.ilike(pattern, escape="\\"),
+                User.username.ilike(pattern, escape="\\"),
+                User.email.ilike(pattern, escape="\\"),
+            )
+        )
     stmt = stmt.order_by(User.created_at.desc()).limit(limit).offset(offset)
     return list(db.execute(stmt).scalars().all())
 
@@ -208,6 +222,7 @@ def patch_user(
 def list_audit(
     request: Request,
     entity_type: str | None = Query(None),
+    entity_id: str | None = Query(None, max_length=64),
     user_id: UUID | None = Query(None),
     from_date: datetime | None = Query(None),
     to_date: datetime | None = Query(None),
@@ -218,6 +233,7 @@ def list_audit(
 ):
     items, total = AuditRepository(db).list(
         entity_type=entity_type,
+        entity_id=entity_id,
         user_id=user_id,
         from_date=from_date,
         to_date=to_date,

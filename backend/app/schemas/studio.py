@@ -79,6 +79,18 @@ class RequestOut(StrictORMModel):
     messages: list[RequestMessageOut] = []
 
 
+class RequestMatchOut(StrictModel):
+    """Una categoría que pide la solicitud y el stock que hay de ella.
+
+    Las cifras salen de un `GROUP BY` sobre las cajas, nunca del modelo de IA:
+    la IA solo interpreta qué categorías pide el texto.
+    """
+
+    category: str
+    total_units: int
+    box_count: int
+
+
 class RequestCreate(StrictModel):
     title: str
     description: str

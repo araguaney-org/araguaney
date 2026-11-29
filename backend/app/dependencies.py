@@ -1,6 +1,6 @@
 import uuid as _uuid
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Query, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 import jwt
@@ -126,10 +126,48 @@ def reviewer_country_scope(current_user: User) -> str | None:
 
 
 def tenant_scope(current_user: User = Depends(get_current_user)) -> _uuid.UUID | None:
-    """Returns center_id for scoped queries; None for national_admin (sees all)."""
+    """Returns center_id for scoped queries; None for national_admin (sees all).
+
+    Falla cerrado: un voluntario o una coordinación **sin centro** no ve todo,
+    no ve nada. Pasa de verdad, no es teórico: `users.center_id` es
+    `ON DELETE SET NULL`, así que borrar un centro deja a su gente con NULL, y
+    `None` aquí significa "todos los centros".
+    """
     if current_user.center_role == "national_admin":
         return None
+    if current_user.center_role in ("volunteer", "coordinator") and current_user.center_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "NO_CENTER_ASSIGNED",
+                "message": "Tu cuenta no tiene un centro asignado",
+                "field": None,
+                "meta": None,
+            },
+        )
     return current_user.center_id
+
+
+def list_center_scope(
+    center_id: _uuid.UUID | None = Query(
+        None,
+        description=(
+            "Filtra por un centro. Solo cuenta para quien ve todos los centros "
+            "(administración nacional, superadmin); para el resto se ignora y "
+            "se usa su propio centro."
+        ),
+    ),
+    scope: _uuid.UUID | None = Depends(tenant_scope),
+) -> _uuid.UUID | None:
+    """El centro por el que se filtra un listado.
+
+    Nunca amplía lo que alguien ve: quien tiene centro sigue viendo solo el suyo
+    aunque nombre otro. Solo estrecha la vista de quien ya ve todos, que es el
+    mismo alcance que `from_center_id` en las transferencias.
+    """
+    if scope is None and center_id is not None:
+        return center_id
+    return scope
 
 
 def resolve_write_center_id(current_user: User, requested_center_id: _uuid.UUID | None) -> _uuid.UUID:

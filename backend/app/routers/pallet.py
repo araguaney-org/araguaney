@@ -7,11 +7,12 @@ from sqlalchemy.orm import Session
 from app.arq_pool import enqueue
 from app.config import settings
 from app.database import get_db
-from app.dependencies import get_current_user, require_coordinator, resolve_write_center_id, tenant_scope
+from app.dependencies import list_center_scope, get_current_user, require_coordinator, resolve_write_center_id, tenant_scope
 from app.models.user import User
 from app.repositories.export_job_repository import ExportJobRepository
 from app.repositories.pallet_repository import PalletRepository
 from app.schemas.export_job import ExportJobOut
+from app.schemas.qr_ficha import OperationalEventOut, with_actor_names
 from app.schemas.pallet import (
     PalletAddBoxIn,
     PalletCloseIn,
@@ -20,7 +21,6 @@ from app.schemas.pallet import (
     PalletOut,
     PalletPublicOut,
 )
-from app.schemas.qr_ficha import QrEventOut
 from app.services.pallet_service import PalletService
 from app.repositories.audit_repository import AuditRepository
 from app.utils.cloudflare import get_client_ip
@@ -85,7 +85,7 @@ def list_pallets(
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(require_coordinator),
-    scope: UUID | None = Depends(tenant_scope),
+    scope: UUID | None = Depends(list_center_scope),
 ):
     return PalletService(db).list(center_id=scope, status=status, limit=limit, offset=offset)
 
@@ -187,7 +187,7 @@ def pallet_label_pdf(
     return ExportJobOut(id=job.id, kind=job.kind, status=job.status, error=None)
 
 
-@router.get("/v1/pallets/{pallet_id}/events", response_model=list[QrEventOut])
+@router.get("/v1/pallets/{pallet_id}/events", response_model=list[OperationalEventOut])
 @limiter.limit("120/minute")
 def list_pallet_events(
     request: Request,
@@ -197,4 +197,4 @@ def list_pallet_events(
     scope: UUID | None = Depends(tenant_scope),
 ):
     pallet = PalletService(db).get_detail(pallet_id, center_id=scope)  # validates tenant
-    return PalletRepository(db).list_events(pallet.id)
+    return with_actor_names(db, PalletRepository(db).list_events(pallet.id))
