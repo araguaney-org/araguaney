@@ -157,6 +157,7 @@ export const privacyEs: LegalDoc = {
               ["Donación pre-registrada en línea que nunca confirmaste por correo", "7 días desde el último correo de confirmación que te enviamos", "La donación vence y tus datos de contacto se eliminan, salvo que tengas otra donación pendiente o ya entregada"],
               ["Fotos que subes a tu donación", "Lo que dure la donación", "Se eliminan del almacenamiento cuando las quitas, cuando cancelas tu donación o cuando tu registro vence sin confirmar"],
               ["Enlace para gestionar tu donación pre-registrada", "30 días", "El enlace deja de funcionar y se elimina de nuestra base; también se elimina en cuanto entregas la donación"],
+              ["Solicitud para unirte a un centro con su enlace de invitación (nombre y correo)", "7 días si nunca confirmas tu correo; 30 días después de que la coordinación la aprueba o la rechaza", "La solicitud se elimina de forma automática. Si se aprobó, tus datos siguen en tu cuenta, con el plazo de los datos de cuenta"],
               ["Eventos de inventario (quién selló una caja, cerró una tarima o despachó un envío)", "Indefinido", "No se eliminan: sostienen la trazabilidad de la ayuda enviada"],
             ],
           },
