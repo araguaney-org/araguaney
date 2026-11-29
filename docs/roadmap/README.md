@@ -3,8 +3,8 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (568 tareas)
-    "Listas" : 551
+pie title Tareas completadas (574 tareas)
+    "Listas" : 557
     "Pendientes" : 4
     "Canceladas" : 13
 ```
@@ -37,14 +37,14 @@ pie title Tareas completadas (568 tareas)
 | 23 | [IA asistida: captura, catálogo y necesidades](phase-23-ai-assisted-capture.md) | 11 | 0 | 0 | ✅ 100% |
 | 24 | [Observabilidad: que un fallo silencioso deje de serlo](phase-24-observability.md) | 16 | 0 | 0 | ✅ 100% |
 | 25 | [Captura sin conexión: cola local y sincronización diferida](phase-25-offline-capture.md) | 14 | 0 | 0 | ✅ 100% |
-| 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 21 | 0 | 0 | ✅ 100% |
+| 26 | [Soporte de backend para el cliente nativo](phase-26-native-client-support.md) | 27 | 0 | 0 | ✅ 100% |
 | 27 | [De quién es el día: zona horaria del centro](phase-27-center-timezone.md) | 6 | 0 | 0 | ✅ 100% |
 | 28 | [Otro nombre para el mismo producto](phase-28-product-aliases.md) | 8 | 0 | 0 | ✅ 100% |
 | 29 | [De `araguaney.lat` a `araguaney.org`](phase-29-domain-migration.md) | 22 | 1 | 2 | 🟡 96% |
 | 30 | [Aprovechar Project Galileo](phase-30-galileo-hardening.md) | 6 | 0 | 0 | ✅ 100% |
 | 31 | [Entrar a un centro con un enlace o un QR](phase-31-center-join-invites.md) | 20 | 0 | 0 | ✅ 100% |
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
-| **Total** | | **551** | **4** | **13** | **🟡 97%** |
+| **Total** | | **557** | **4** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
