@@ -26,15 +26,17 @@
    cuatrocientas líneas de maquetación por guía y por idioma no escalaba. Las
    siete guías anteriores siguen siendo páginas propias: migrarlas no aporta nada
    al lector y arriesgaba su posición actual.
-4. **El catálogo es la única lista.** El índice, el pie de página, el sitemap y
-   `llms.txt` salen de `registry.ts`. Antes cada lista se mantenía a mano.
+4. **El catálogo es la única lista.** El índice, el sitemap y `llms.txt` salen
+   de `registry.ts`. Antes cada lista se mantenía a mano.
 5. **El portugués llega a todas las guías.** La Fase 32 lo había dejado fuera a
    propósito. Brasil comparte frontera con Venezuela y vivió inundaciones grandes
    recientes, y las guías para donantes tienen ahí la misma utilidad que en México.
    El portugués es de Brasil, escrito con su vocabulario (desabrigados, cesta
    básica, Defesa Civil), no traducido palabra por palabra.
-6. **El pie de página sigue al idioma.** La fila de guías destacadas enlaza a la
-   versión en el idioma en que se navega, con su título en ese idioma.
+6. **El pie de página enlaza al índice, no a cada guía.** Una primera versión
+   puso seis guías destacadas en el pie; se quitó porque recargaba un pie que
+   aparece en todo el sitio. El pie lleva un solo enlace "Guías", en el idioma en
+   que se navega, y el índice hace de directorio.
 7. **Sin reglas legales ni aduanales de ningún país.** Las guías explican lo
    práctico (espacio, equipo, registro, empaque) y remiten a protección civil, a la
    autoridad local o a un despachante para lo demás, como pide la regla multi-país
@@ -51,7 +53,7 @@
 | 3 | Ruta dinámica `guias/[slug]` con metadatos, hreflang y datos estructurados | ✅ |
 | 4 | Slugs en es/en/pt para las veinte guías y el índice | ✅ |
 | 5 | Índice de guías desde el catálogo, agrupado por público, en tres idiomas | ✅ |
-| 6 | Fila de guías destacadas en el pie de página, en el idioma de la página | ✅ |
+| 6 | Enlace del pie al índice de guías en el idioma de la página (sin lista de guías en el pie) | ✅ |
 | 7 | Sitemap y `llms.txt` generados desde el catálogo | ✅ |
 | 8 | Portugués en las siete guías existentes | ✅ |
 | 9 | Guía: Qué es un centro de acopio y para qué sirve | ✅ |
@@ -67,7 +69,7 @@
 | 19 | Guía: Control de donaciones en Excel | ✅ |
 | 20 | Guía: Voluntario en un centro de acopio | ✅ |
 | 21 | Guía: Cómo ayudar después de un desastre | ✅ |
-| 22 | Pruebas del catálogo: tres idiomas, misma estructura, sin texto vacío, fechas, pie | ✅ |
+| 22 | Pruebas del catálogo: tres idiomas, misma estructura, sin texto vacío, fechas | ✅ |
 | 23 | Medir en Search Console las impresiones de las guías nuevas, alrededor del 2027-01-15 | ⏳ |
 
 ---

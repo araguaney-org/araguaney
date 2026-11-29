@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest"
 
-import { ALL_GUIDES, FOOTER_GUIDE_KEYS, GUIDE_DEFINITIONS, guideBySlug } from "@/content/guides/registry"
+import { ALL_GUIDES, GUIDE_DEFINITIONS, guideBySlug } from "@/content/guides/registry"
 import type { GuideBlock } from "@/content/guides/types"
 import { CONTENT_DATES } from "@/lib/content-dates"
-import { footerGuideLinks } from "@/lib/footer-links"
 import { LOCALES, ROUTE_KEYS, localizedPath, resolveSlug, routeLocales } from "@/lib/routes"
 
 /* Las guías existen en los tres idiomas (Fase 33). Una guía a medio traducir no
@@ -106,22 +105,4 @@ describe("data guides", () => {
       })
     })
   }
-})
-
-describe("footer guides", () => {
-  it("follow the language of the page", () => {
-    for (const locale of LOCALES) {
-      const links = footerGuideLinks(locale)
-      expect(links).toHaveLength(FOOTER_GUIDE_KEYS.length)
-      for (const [i, link] of links.entries()) {
-        expect(link.href).toBe(localizedPath(FOOTER_GUIDE_KEYS[i], locale))
-      }
-    }
-    expect(footerGuideLinks("pt")[0]).toEqual({ href: "/pt/guias/o-que-pode-ser-doado", label: "O que pode ser doado" })
-    expect(footerGuideLinks("en")[0].href).toBe("/en/guides/what-can-be-donated")
-  })
-
-  it("falls back to Spanish for a segment that is not a language", () => {
-    expect(footerGuideLinks("favicon.svg")).toEqual(footerGuideLinks("es"))
-  })
 })

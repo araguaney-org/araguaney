@@ -30,6 +30,8 @@ describe("footerResourceLinks", () => {
   it("labels each link in the page language", () => {
     expect(footerResourceLinks("es").map((link) => link.label)).toContain("Guías")
     expect(footerResourceLinks("en").map((link) => link.label)).toContain("Guides")
+    // Las guías existen en portugués: el enlace lleva al índice en portugués.
+    expect(footerResourceLinks("pt")[0]).toEqual({ href: "/pt/guias", label: "Guias" })
   })
 
   it("falls back to Spanish for a segment that is not a language", () => {

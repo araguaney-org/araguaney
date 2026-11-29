@@ -14,8 +14,8 @@ import { queNecesitanLosDamnificados } from "./que-necesitan-los-damnificados"
 import { requisitosParaAbrirUnCentroDeAcopio } from "./requisitos-para-abrir-un-centro-de-acopio"
 import { voluntarioEnUnCentroDeAcopio } from "./voluntario-en-un-centro-de-acopio"
 
-/* El catálogo de guías: de aquí salen el índice, el pie de página, el sitemap y
- * la ruta dinámica. Una guía que no está aquí no existe para ninguno de ellos,
+/* El catálogo de guías: de aquí salen el índice, el sitemap, llms.txt y la ruta
+ * dinámica. Una guía que no está aquí no existe para ninguno de ellos,
  * y eso es a propósito: antes cada lista se mantenía a mano y el sitemap ya
  * había olvidado una guía una vez. */
 
@@ -194,19 +194,6 @@ export const ALL_GUIDES: readonly GuideListing[] = [
   ...GUIDE_DEFINITIONS.map(listingOf),
   ...PAGE_GUIDES,
 ].sort((a, b) => (a.audience === b.audience ? 0 : a.audience === "donors" ? -1 : 1))
-
-/* Las que van en el pie de página. Son pocas a propósito: el pie aparece en
- * todo el sitio, y una lista larga ahí deja de leerse. Se eligieron las que
- * responden las búsquedas con más demanda; el resto queda a un clic, en el
- * índice. */
-export const FOOTER_GUIDE_KEYS: readonly RouteKey[] = [
-  "guias/que-se-puede-donar",
-  "guias/que-necesitan-los-damnificados",
-  "guias/como-donar-medicamentos",
-  "guias/despensa-para-damnificados",
-  "guias/que-es-un-centro-de-acopio",
-  "guias/requisitos-para-abrir-un-centro-de-acopio",
-]
 
 /** Busca una guía escrita como datos por su slug en español (el último tramo). */
 export function guideBySlug(slug: string): GuideDefinition | undefined {

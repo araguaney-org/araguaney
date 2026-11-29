@@ -660,7 +660,7 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
   (Fases 32 y 33).
 - Guías: una guía nueva es un archivo de datos en `src/content/guides/` con su
   texto en es/en/pt, registrado en `registry.ts`; la ruta `guias/[slug]`, el
-  índice, el pie, el sitemap y `llms.txt` salen de ese catálogo. No se crea una
+  índice, el sitemap y `llms.txt` salen de ese catálogo. No se crea una
   página por guía.
 - Tests: `npm test` (vitest). Lo que toca IndexedDB se prueba contra una real
   (`fake-indexeddb`), no contra un doble: la mitad de los errores de esa API
