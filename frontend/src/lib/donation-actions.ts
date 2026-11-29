@@ -111,6 +111,8 @@ export async function submitDonation(input: unknown): Promise<DonationResult> {
         items: fields.items,
         notes: fields.notes || undefined,
         terms_accepted: true,
+        // Idioma de los correos que siguen (confirmación, QR, recepción, envío).
+        locale,
       }),
     })
     return { ok: true }

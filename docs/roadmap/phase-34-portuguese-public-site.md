@@ -62,5 +62,5 @@
 | 10 | Plantilla CSV de donaciones en portugués | ✅ |
 | 11 | Pruebas: toda ruta tiene portugués y ningún slug choca con otra ruta | ✅ |
 | 13 | Backend: idioma de cada donación (migración 053) y correos de la donación en es/en/pt | ✅ |
-| 14 | Frontend: el formulario manda el idioma y la página de gestión de la donación existe en es/en/pt | ⏳ |
+| 14 | Frontend: el formulario manda el idioma y la página de gestión de la donación existe en es/en/pt | ✅ |
 | 12 | Medir en Search Console las impresiones de las páginas en portugués, alrededor del 2027-01-15 | ⏳ |
