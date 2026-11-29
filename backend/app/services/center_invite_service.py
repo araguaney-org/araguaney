@@ -30,6 +30,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import BackgroundTasks
+from sqlalchemy.exc import IntegrityError
 
 from app.arq_pool import enqueue
 from app.config import settings
@@ -228,14 +229,10 @@ class CenterInviteService(BaseService):
 
         if existing is not None:
             # Sin confirmar todavía: quien vuelve a llenar el formulario casi
-            # siempre perdió el primer correo. Se actualiza la misma solicitud
-            # y se manda un enlace nuevo; el anterior deja de servir.
+            # siempre perdió el primer correo. Solo se manda un enlace nuevo al
+            # mismo buzón; los datos de la solicitud no se tocan, para que nadie
+            # pueda reescribir la de otra persona con solo saber su correo.
             request = existing
-            request.invite_id = invite.id
-            request.full_name = data.full_name
-            request.hashed_password = AuthService.hash_password(data.password)
-            request.accepted_terms_version = data.accepted_terms_version
-            request.accepted_terms_at = now
             request.email_verify_token_hash = hash_token(raw_token)
             request.email_sent_at = now
         else:
@@ -244,7 +241,6 @@ class CenterInviteService(BaseService):
                 invite_id=invite.id,
                 full_name=data.full_name,
                 email=data.email,
-                hashed_password=AuthService.hash_password(data.password),
                 accepted_terms_version=data.accepted_terms_version,
                 accepted_terms_at=now,
                 requires_approval=invite.requires_approval,
@@ -269,25 +265,48 @@ class CenterInviteService(BaseService):
         )
         return request
 
-    def confirm(self, token: str, background_tasks: BackgroundTasks) -> dict:
+    def confirm(self, token: str, password: str, background_tasks: BackgroundTasks) -> dict:
+        """Prueba el correo y fija la contraseña, en el mismo paso.
+
+        La contraseña se elige aquí y no en el formulario público a propósito:
+        solo quien abrió el buzón llega a este punto. Si se eligiera antes,
+        cualquiera con un enlace del centro podría escribir el correo de otra
+        persona con una contraseña propia y, en cuanto esa persona confirmara,
+        tendría la llave de su cuenta.
+        """
+        invalid = api_error("INVALID_TOKEN", "Invalid or expired confirmation link", status_code=400)
         repo = CenterJoinRequestRepository(self.db)
-        request = repo.find_by_token_hash(hash_token(token))
+        token_hash = hash_token(token)
+        request = repo.find_by_token_hash(token_hash)
         if request is None or request.status != "PENDING_EMAIL":
-            raise api_error("INVALID_TOKEN", "Invalid or expired confirmation link", status_code=400)
+            raise invalid
         center = CenterRepository(self.db).find_by_id(request.center_id)
         if center is None or not center.is_active:
-            raise api_error("INVALID_TOKEN", "Invalid or expired confirmation link", status_code=400)
+            raise invalid
+        if UserRepository(self.db).email_exists(request.email):
+            # Alguien creó una cuenta con este correo mientras la solicitud
+            # esperaba. No se cierra en silencio: la persona ya puede entrar.
+            raise api_error(
+                "ALREADY_REGISTERED",
+                "This email already has an account — sign in instead",
+                status_code=409,
+            )
 
+        now = datetime.now(timezone.utc)
+        # El token se reclama con un UPDATE condicional: dos clics simultáneos
+        # en el mismo enlace no pueden pasar los dos.
+        if not repo.claim_confirmation(request.id, token_hash, now):
+            raise invalid
         # El uso se gasta aquí, con el correo ya probado. Si el enlace se revocó
         # o se agotó mientras la persona abría su correo, la solicitud no entra.
-        now = datetime.now(timezone.utc)
         if request.invite_id is None or not CenterInviteRepository(self.db).consume_use(
             request.invite_id, now
         ):
-            raise api_error("INVALID_TOKEN", "Invalid or expired confirmation link", status_code=400)
+            self.db.rollback()
+            raise invalid
 
-        request.email_verified_at = now
-        request.email_verify_token_hash = None
+        self.db.refresh(request)
+        request.hashed_password = AuthService.hash_password(password)
         invite = self.db.get(CenterInvite, request.invite_id)
         request.requires_approval = bool(invite.requires_approval) if invite else True
 
@@ -318,7 +337,7 @@ class CenterInviteService(BaseService):
             entity_id=str(request.id),
             extra={"center_id": str(center.id), "user_id": str(user.id), "automatic": True},
         )
-        self.db.commit()
+        self._commit_account()
         enqueue(background_tasks, "send_join_request_approved_email_task", user.email, center.name)
         return {"status": request.status, "center_name": center.name}
 
@@ -366,7 +385,7 @@ class CenterInviteService(BaseService):
             entity_id=str(request.id),
             extra={"center_id": str(center.id), "user_id": str(user.id), "automatic": False},
         )
-        self.db.commit()
+        self._commit_account()
         enqueue(background_tasks, "send_join_request_approved_email_task", user.email, center.name)
         self.db.refresh(request)
         return request
@@ -409,7 +428,7 @@ class CenterInviteService(BaseService):
         self, request: CenterJoinRequest, center: Center, approved_by: User | None
     ) -> User:
         user_repo = UserRepository(self.db)
-        user = user_repo.add(User(
+        user = self._add_user(user_repo, User(
             email=request.email,
             username=self._unique_username(user_repo, _username_base(request.email)),
             full_name=request.full_name,
@@ -432,6 +451,28 @@ class CenterInviteService(BaseService):
         request.created_user_id = user.id
         request.hashed_password = None
         return user
+
+    def _add_user(self, user_repo: UserRepository, user: User) -> User:
+        try:
+            return user_repo.add(user)
+        except IntegrityError:
+            self.db.rollback()
+            raise api_error(
+                "EMAIL_TAKEN", "This email already has an account", status_code=409
+            ) from None
+
+    def _commit_account(self) -> None:
+        """Confirma la cuenta nueva; una carrera por el mismo correo o el mismo
+        nombre de usuario sale como 409 y no como 500."""
+        try:
+            self.db.commit()
+        except IntegrityError:
+            self.db.rollback()
+            raise api_error(
+                "EMAIL_TAKEN",
+                "This email already has an account",
+                status_code=409,
+            ) from None
 
     @staticmethod
     def _unique_username(user_repo: UserRepository, base: str) -> str:

@@ -41,8 +41,6 @@ const CONTENT: Record<Locale, Content> = {
     form: {
       fullName: "Nombre completo",
       email: "Correo electrónico",
-      password: "Contraseña",
-      passwordHint: "Al menos 8 caracteres, con letras y números.",
       termsPrefix: "Acepto los",
       termsLink: "Términos de uso",
       termsAnd: "y el",
@@ -52,7 +50,7 @@ const CONTENT: Record<Locale, Content> = {
       turnstileError: "Completa la verificación de seguridad.",
       successTitle: "Revisa tu correo",
       successBody:
-        "Te enviamos un enlace para confirmar tu correo. Si no lo ves en unos minutos, revisa la carpeta de spam.",
+        "Te enviamos un enlace para confirmar tu correo; ahí eliges tu contraseña. Si no lo ves en unos minutos, revisa la carpeta de spam.",
     },
   },
   en: {
@@ -72,8 +70,6 @@ const CONTENT: Record<Locale, Content> = {
     form: {
       fullName: "Full name",
       email: "Email",
-      password: "Password",
-      passwordHint: "At least 8 characters, with letters and numbers.",
       termsPrefix: "I accept the",
       termsLink: "Terms of use",
       termsAnd: "and the",
@@ -83,7 +79,7 @@ const CONTENT: Record<Locale, Content> = {
       turnstileError: "Please complete the security check.",
       successTitle: "Check your email",
       successBody:
-        "We sent you a link to confirm your email. If you don't see it in a few minutes, check your spam folder.",
+        "We sent you a link to confirm your email; that's where you choose your password. If you don't see it in a few minutes, check your spam folder.",
     },
   },
 }

@@ -52,6 +52,7 @@ from app.services.center_invite_service import (  # noqa: E402
 )
 
 _SVC = "app.services.center_invite_service"
+PASSWORD = "segura123"
 
 
 @pytest.fixture(autouse=True)
@@ -113,7 +114,6 @@ def _join(db, token, email="nueva@test.org") -> CenterJoinRequest:
         token=token,
         full_name="  Nueva   Persona ",
         email=email,
-        password="segura123",
         accepted_terms_version=CURRENT_TERMS_VERSION,
     )
     return CenterInviteService(db).submit(data, MagicMock())
@@ -223,7 +223,7 @@ class TestJoin:
         request = db.execute(select(CenterJoinRequest)).scalar_one()
         assert request.status == "PENDING_EMAIL"
         assert request.full_name == "Nueva Persona"
-        assert AuthService.verify_password("segura123", request.hashed_password)
+        assert request.hashed_password is None, "la contraseña llega al confirmar, no antes"
 
     def test_existing_account_is_sent_to_sign_in(self, db, world):
         token = _invite(db, world)
@@ -231,10 +231,17 @@ class TestJoin:
             _join(db, token, email=world["volunteer"].email)
         assert _code(exc) == "ALREADY_REGISTERED"
 
+    def test_existing_account_is_found_whatever_the_case(self, db, world):
+        db.add(User(email="Mixta@Test.org", username="mixta", hashed_password="x"))
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            _join(db, _invite(db, world), email="mixta@test.org")
+        assert _code(exc) == "ALREADY_REGISTERED"
+
     def test_outdated_terms_are_refused(self, db, world):
         data = JoinRequestCreate(
             token=_invite(db, world), full_name="Ana", email="ana@test.org",
-            password="segura123", accepted_terms_version="0.1",
+            accepted_terms_version="0.1",
         )
         with pytest.raises(HTTPException) as exc:
             CenterInviteService(db).submit(data, MagicMock())
@@ -246,16 +253,22 @@ class TestJoin:
         token = _invite(db, world)
         _join(db, token)
         first = _confirm_token(_no_queue)
-        _join(db, token)
+        # Quien reenvía el formulario con el mismo correo no reescribe nada:
+        # solo provoca un enlace nuevo al mismo buzón.
+        CenterInviteService(db).submit(JoinRequestCreate(
+            token=token, full_name="Otra Persona", email="nueva@test.org",
+            accepted_terms_version=CURRENT_TERMS_VERSION,
+        ), MagicMock())
+        assert db.execute(select(CenterJoinRequest)).scalar_one().full_name == "Nueva Persona"
         second = _confirm_token(_no_queue)
         assert db.execute(select(CenterJoinRequest)).scalars().all().__len__() == 1
         with pytest.raises(HTTPException):
-            CenterInviteService(db).confirm(first, MagicMock())
-        assert CenterInviteService(db).confirm(second, MagicMock())["status"] == "PENDING_REVIEW"
+            CenterInviteService(db).confirm(first, PASSWORD, MagicMock())
+        assert CenterInviteService(db).confirm(second, PASSWORD, MagicMock())["status"] == "PENDING_REVIEW"
 
     def test_with_approval_confirming_still_creates_no_account(self, db, world, _no_queue):
         _join(db, _invite(db, world))
-        out = CenterInviteService(db).confirm(_confirm_token(_no_queue), MagicMock())
+        out = CenterInviteService(db).confirm(_confirm_token(_no_queue), PASSWORD, MagicMock())
         assert out == {"status": "PENDING_REVIEW", "center_name": "Centro Uno"}
         assert db.execute(select(User).where(User.email == "nueva@test.org")).first() is None
         tasks = [c.args[1] for c in _no_queue.call_args_list]
@@ -263,7 +276,7 @@ class TestJoin:
 
     def test_without_approval_confirming_creates_a_volunteer(self, db, world, _no_queue):
         _join(db, _invite(db, world, requires_approval=False))
-        out = CenterInviteService(db).confirm(_confirm_token(_no_queue), MagicMock())
+        out = CenterInviteService(db).confirm(_confirm_token(_no_queue), PASSWORD, MagicMock())
         assert out["status"] == "APPROVED"
         user = db.execute(select(User).where(User.email == "nueva@test.org")).scalar_one()
         assert user.center_id == world["center"].id
@@ -278,12 +291,22 @@ class TestJoin:
         request = db.execute(select(CenterJoinRequest)).scalar_one()
         assert request.hashed_password is None, "el hash no vive en dos lugares"
 
+    def test_an_account_created_meanwhile_stops_the_confirmation(self, db, world, _no_queue):
+        _join(db, _invite(db, world, requires_approval=False))
+        _user_with_email = User(email="NUEVA@test.org", username="otra", hashed_password="x")
+        db.add(_user_with_email)
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            CenterInviteService(db).confirm(_confirm_token(_no_queue), PASSWORD, MagicMock())
+        assert _code(exc) == "ALREADY_REGISTERED"
+        assert db.execute(select(CenterInvite)).scalar_one().use_count == 0
+
     def test_confirmation_link_is_single_use(self, db, world, _no_queue):
         _join(db, _invite(db, world))
         token = _confirm_token(_no_queue)
-        CenterInviteService(db).confirm(token, MagicMock())
+        CenterInviteService(db).confirm(token, PASSWORD, MagicMock())
         with pytest.raises(HTTPException) as exc:
-            CenterInviteService(db).confirm(token, MagicMock())
+            CenterInviteService(db).confirm(token, PASSWORD, MagicMock())
         assert _code(exc) == "INVALID_TOKEN"
 
     def test_uses_are_spent_on_confirmation_not_on_submission(self, db, world, _no_queue):
@@ -294,9 +317,9 @@ class TestJoin:
             c.args[4] for c in _no_queue.call_args_list
             if c.args[1] == "send_join_request_confirm_email_task"
         ]
-        assert CenterInviteService(db).confirm(confirms[0], MagicMock())["status"] == "PENDING_REVIEW"
+        assert CenterInviteService(db).confirm(confirms[0], PASSWORD, MagicMock())["status"] == "PENDING_REVIEW"
         with pytest.raises(HTTPException) as exc:
-            CenterInviteService(db).confirm(confirms[1], MagicMock())
+            CenterInviteService(db).confirm(confirms[1], PASSWORD, MagicMock())
         assert _code(exc) == "INVALID_TOKEN"
         assert db.execute(select(CenterInvite)).scalar_one().use_count == 1
 
@@ -306,7 +329,7 @@ class TestJoin:
         invite = db.execute(select(CenterInvite)).scalar_one()
         CenterInviteService(db).revoke_invite(world["center"].id, invite.id, world["coordinator"])
         with pytest.raises(HTTPException) as exc:
-            CenterInviteService(db).confirm(_confirm_token(_no_queue), MagicMock())
+            CenterInviteService(db).confirm(_confirm_token(_no_queue), PASSWORD, MagicMock())
         assert _code(exc) == "INVALID_TOKEN"
 
 
@@ -315,7 +338,7 @@ class TestJoin:
 class TestReview:
     def _pending(self, db, world, enqueue) -> CenterJoinRequest:
         _join(db, _invite(db, world))
-        CenterInviteService(db).confirm(_confirm_token(enqueue), MagicMock())
+        CenterInviteService(db).confirm(_confirm_token(enqueue), PASSWORD, MagicMock())
         return db.execute(select(CenterJoinRequest)).scalar_one()
 
     def test_coordinator_sees_and_approves(self, db, world, _no_queue):
@@ -397,3 +420,21 @@ def test_the_join_link_never_carries_a_role():
     """El esquema no acepta rol: ni por descuido se crea un enlace de coordinación."""
     with pytest.raises(ValueError):
         CenterInviteCreate(center_role="coordinator")
+
+
+def test_the_password_is_chosen_only_after_proving_the_email():
+    """El formulario público no acepta contraseña; la confirmación la exige.
+
+    Si se eligiera antes de probar el correo, cualquiera con un enlace podría
+    registrar el correo de otra persona con una contraseña propia.
+    """
+    from app.schemas.center_invite import JoinRequestConfirmIn
+
+    with pytest.raises(ValueError):
+        JoinRequestCreate(
+            token="t" * 32, full_name="Ana", email="ana@test.org",
+            password=PASSWORD, accepted_terms_version=CURRENT_TERMS_VERSION,
+        )
+    with pytest.raises(ValueError):
+        JoinRequestConfirmIn(token="t" * 32, password="corta")
+    assert JoinRequestConfirmIn(token="t" * 32, password=PASSWORD).password == PASSWORD

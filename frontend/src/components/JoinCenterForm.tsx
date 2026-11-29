@@ -9,8 +9,6 @@ import type { Locale } from "@/lib/routes"
 export interface JoinFormLabels {
   fullName: string
   email: string
-  password: string
-  passwordHint: string
   termsPrefix: string
   termsLink: string
   termsAnd: string
@@ -71,7 +69,6 @@ export default function JoinCenterForm({ token, locale, labels: t, termsHref, pr
       token,
       full_name: fd.get("full_name") as string,
       email: fd.get("email") as string,
-      password: fd.get("password") as string,
       accepted_terms_version: CURRENT_TERMS_VERSION,
       turnstileToken: turnstile,
       locale,
@@ -107,21 +104,6 @@ export default function JoinCenterForm({ token, locale, labels: t, termsHref, pr
         <label style={labelStyle} htmlFor="join-email">{t.email}</label>
         <input id="join-email" name="email" type="email" required maxLength={254} autoComplete="email" style={inputStyle} />
       </div>
-      <div style={{ marginBottom: 14 }}>
-        <label style={labelStyle} htmlFor="join-password">{t.password}</label>
-        <input
-          id="join-password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          maxLength={128}
-          autoComplete="new-password"
-          style={inputStyle}
-        />
-        <p style={{ fontSize: 12, color: "#8A8073", margin: "6px 0 0" }}>{t.passwordHint}</p>
-      </div>
-
       <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 13, color: "#52493D", margin: "18px 0" }}>
         <input type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} style={{ marginTop: 3 }} />
         <span>

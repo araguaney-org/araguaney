@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -75,7 +76,14 @@ class UserRepository(BaseRepository[User]):
         return [row_id for (row_id,) in rows]
 
     def email_exists(self, email: str) -> bool:
-        return self.db.query(User).filter(User.email == email).first() is not None
+        # Sin distinguir mayúsculas: "Ana@x.org" y "ana@x.org" son el mismo
+        # buzón, y una cuenta por cada forma de escribirlo sería un duplicado.
+        return (
+            self.db.query(User.id)
+            .filter(func.lower(User.email) == email.strip().lower())
+            .first()
+            is not None
+        )
 
     def username_exists(self, username: str) -> bool:
         return self.db.query(User).filter(User.username == username).first() is not None

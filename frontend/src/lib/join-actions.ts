@@ -36,7 +36,6 @@ const joinSchema = z.object({
   token: z.string().trim().min(16).max(200),
   full_name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
-  password: z.string().min(8).max(128),
   accepted_terms_version: z.string().min(1).max(20),
   turnstileToken: z.string().min(1),
   locale: z.enum(["es", "en"]),
@@ -62,8 +61,8 @@ const MESSAGES: Record<string, Record<Locale, string>> = {
     en: "The terms were updated. Reload the page and try again.",
   },
   INVALID: {
-    es: "Revisa los datos. La contraseña necesita al menos 8 caracteres, con letras y números.",
-    en: "Please check your details. The password needs at least 8 characters, with letters and numbers.",
+    es: "Revisa los datos del formulario.",
+    en: "Please check the form.",
   },
   TURNSTILE: {
     es: "Verificación de seguridad fallida. Intenta de nuevo.",
@@ -105,19 +104,38 @@ export async function submitJoinRequest(input: unknown): Promise<JoinResult> {
 
 export type ConfirmJoinResult =
   | { ok: true; status: "PENDING_REVIEW" | "APPROVED"; centerName: string }
-  | { ok: false; code: "INVALID_TOKEN" | "GENERIC" }
+  | { ok: false; code: "INVALID_TOKEN" | "WEAK_PASSWORD" | "ALREADY_REGISTERED" | "GENERIC" }
 
-export async function confirmJoinRequest(token: string | undefined): Promise<ConfirmJoinResult> {
+const passwordSchema = z
+  .string()
+  .min(8)
+  .max(128)
+  .regex(/[A-Za-z]/)
+  .regex(/[0-9]/)
+
+/** Confirma el correo y fija la contraseña en el mismo paso. La contraseña se
+ * pide aquí y no en el formulario público: solo quien abrió el buzón llega a
+ * esta página, así que nadie puede registrar el correo de otra persona con una
+ * contraseña propia. */
+export async function confirmJoinRequest(
+  token: string | undefined,
+  password: string,
+): Promise<ConfirmJoinResult> {
   const clean = token?.trim()
   if (!clean || clean.length < 16) return { ok: false, code: "INVALID_TOKEN" }
+  if (!passwordSchema.safeParse(password).success) return { ok: false, code: "WEAK_PASSWORD" }
   try {
     const res = await apiFetch<{ status: "PENDING_REVIEW" | "APPROVED"; center_name: string }>(
       "/v1/public/center-join-requests/confirm",
-      { method: "POST", body: JSON.stringify({ token: clean }) },
+      { method: "POST", body: JSON.stringify({ token: clean, password }) },
     )
     return { ok: true, status: res.status, centerName: res.center_name }
   } catch (err) {
     if (err instanceof ApiError && err.code === "INVALID_TOKEN") return { ok: false, code: "INVALID_TOKEN" }
+    if (err instanceof ApiError && (err.code === "ALREADY_REGISTERED" || err.code === "EMAIL_TAKEN")) {
+      return { ok: false, code: "ALREADY_REGISTERED" }
+    }
+    if (err instanceof ApiError && err.status === 422) return { ok: false, code: "WEAK_PASSWORD" }
     return { ok: false, code: "GENERIC" }
   }
 }

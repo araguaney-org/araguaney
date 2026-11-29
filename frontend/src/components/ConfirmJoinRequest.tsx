@@ -1,15 +1,25 @@
 "use client"
 
-/* La confirmación corre en el navegador y no al renderizar en el servidor: los
- * filtros de correo abren los enlaces para revisarlos, y un GET que gastara el
- * token haría que el filtro confirmara en lugar de la persona. */
+/* Confirmar el correo y elegir la contraseña son un solo paso.
+ *
+ * La contraseña se pide aquí, no en el formulario público: solo quien abrió el
+ * buzón llega a esta página. Y la confirmación la dispara la persona con el
+ * botón, nunca la carga de la página: los filtros de correo abren los enlaces
+ * para revisarlos, y no pueden confirmar por nadie. */
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { confirmJoinRequest } from "@/lib/join-actions"
 
 export interface ConfirmJoinLabels {
-  loading: string
+  formTitle: string
+  formBody: string
+  password: string
+  passwordHint: string
+  submit: string
+  submitting: string
+  weakPassword: string
+  alreadyRegistered: string
   pendingTitle: string
   pendingBody: string
   approvedTitle: string
@@ -22,35 +32,76 @@ export interface ConfirmJoinLabels {
 }
 
 type State =
-  | { kind: "loading" }
+  | { kind: "form"; error?: string }
+  | { kind: "sending" }
   | { kind: "pending" | "approved"; center: string }
   | { kind: "invalid" | "error" }
 
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  height: 46,
+  background: "#FCFAF4",
+  border: "1.5px solid #E6DCC8",
+  borderRadius: 10,
+  padding: "0 14px",
+  fontSize: 14,
+  color: "#2B2723",
+  outline: "none",
+}
+
 export default function ConfirmJoinRequest({ token, labels: t }: { token: string | null; labels: ConfirmJoinLabels }) {
-  const [state, setState] = useState<State>({ kind: "loading" })
-  const ran = useRef(false)
+  const [state, setState] = useState<State>(token ? { kind: "form" } : { kind: "invalid" })
 
-  useEffect(() => {
-    if (ran.current) return
-    ran.current = true
-    if (!token) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- efecto de navegador; el setState es parte de ese flujo
-      setState({ kind: "invalid" })
-      return
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const password = new FormData(e.currentTarget).get("password") as string
+    setState({ kind: "sending" })
+    const res = await confirmJoinRequest(token ?? undefined, password)
+    if (res.ok) {
+      setState({ kind: res.status === "APPROVED" ? "approved" : "pending", center: res.centerName })
+    } else if (res.code === "WEAK_PASSWORD") {
+      setState({ kind: "form", error: t.weakPassword })
+    } else if (res.code === "ALREADY_REGISTERED") {
+      setState({ kind: "form", error: t.alreadyRegistered })
+    } else {
+      setState({ kind: res.code === "INVALID_TOKEN" ? "invalid" : "error" })
     }
-    let active = true
-    confirmJoinRequest(token).then((res) => {
-      if (!active) return
-      if (res.ok) setState({ kind: res.status === "APPROVED" ? "approved" : "pending", center: res.centerName })
-      else setState({ kind: res.code === "INVALID_TOKEN" ? "invalid" : "error" })
-    })
-    return () => {
-      active = false
-    }
-  }, [token])
+  }
 
-  if (state.kind === "loading") {
-    return <p style={{ fontSize: 15, color: "#5C5347" }}>{t.loading}</p>
+  if (state.kind === "form" || state.kind === "sending") {
+    const sending = state.kind === "sending"
+    return (
+      <form onSubmit={handleSubmit} style={{ width: "100%", maxWidth: 420 }}>
+        <h1 style={{ fontFamily: "var(--font-source-serif)", fontSize: 24, fontWeight: 600, color: "#2B2723", margin: "0 0 10px" }}>
+          {t.formTitle}
+        </h1>
+        <p style={{ fontSize: 14.5, color: "#5C5347", lineHeight: 1.6, margin: "0 0 18px" }}>{t.formBody}</p>
+        <label htmlFor="join-password" style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#52493D", marginBottom: 6 }}>
+          {t.password}
+        </label>
+        <input
+          id="join-password"
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          maxLength={128}
+          autoComplete="new-password"
+          style={inputStyle}
+        />
+        <p style={{ fontSize: 12, color: "#8A8073", margin: "6px 0 16px" }}>{t.passwordHint}</p>
+        {state.kind === "form" && state.error && (
+          <p role="alert" style={{ fontSize: 13, color: "#C0392B", margin: "0 0 14px" }}>{state.error}</p>
+        )}
+        <button
+          type="submit"
+          disabled={sending}
+          style={{ width: "100%", height: 48, borderRadius: 10, border: "none", background: "#1F5E8C", color: "#fff", fontSize: 15, fontWeight: 600, opacity: sending ? 0.6 : 1 }}
+        >
+          {sending ? t.submitting : t.submit}
+        </button>
+      </form>
+    )
   }
 
   const fill = (s: string) => ("center" in state ? s.replace("{center}", state.center) : s)

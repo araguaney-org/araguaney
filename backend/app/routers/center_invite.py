@@ -81,7 +81,7 @@ def confirm_join_request(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
-    return CenterInviteService(db).confirm(data.token, background_tasks)
+    return CenterInviteService(db).confirm(data.token, data.password, background_tasks)
 
 
 # ── Coordinación ─────────────────────────────────────────────────────────────

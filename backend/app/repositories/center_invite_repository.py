@@ -70,6 +70,23 @@ class CenterJoinRequestRepository(TenantRepository[CenterJoinRequest]):
         )
         return self.db.execute(stmt).scalar_one_or_none()
 
+    def claim_confirmation(self, request_id: UUID, token_hash: str, now: datetime) -> bool:
+        """Marca el correo como probado y gasta el token, solo si sigue vigente.
+
+        Un `UPDATE ... WHERE` y no leer-y-escribir: dos clics simultáneos en el
+        mismo enlace no pueden confirmar los dos.
+        """
+        stmt = (
+            update(CenterJoinRequest)
+            .where(
+                CenterJoinRequest.id == request_id,
+                CenterJoinRequest.status == "PENDING_EMAIL",
+                CenterJoinRequest.email_verify_token_hash == token_hash,
+            )
+            .values(email_verify_token_hash=None, email_verified_at=now)
+        )
+        return self.db.execute(stmt).rowcount == 1
+
     def find_in_center(self, request_id: UUID, center_id: UUID) -> CenterJoinRequest | None:
         stmt = self.scoped(
             select(CenterJoinRequest).where(CenterJoinRequest.id == request_id), center_id

@@ -9,7 +9,14 @@ const LABELS: Record<Locale, { metaTitle: string; labels: ConfirmJoinLabels }> =
   es: {
     metaTitle: "Confirmar correo",
     labels: {
-      loading: "Confirmando tu correo…",
+      formTitle: "Elige tu contraseña",
+      formBody: "Con esto confirmas tu correo. Usarás esta contraseña para iniciar sesión.",
+      password: "Contraseña",
+      passwordHint: "Al menos 8 caracteres, con letras y números.",
+      submit: "Confirmar",
+      submitting: "Confirmando…",
+      weakPassword: "La contraseña necesita al menos 8 caracteres, con letras y números.",
+      alreadyRegistered: "Este correo ya tiene una cuenta. Inicia sesión con ella.",
       pendingTitle: "Correo confirmado",
       pendingBody:
         "Tu solicitud para unirte a {center} ya llegó a la coordinación del centro. Te avisaremos por correo cuando la aprueben; hasta entonces no necesitas hacer nada.",
@@ -26,7 +33,14 @@ const LABELS: Record<Locale, { metaTitle: string; labels: ConfirmJoinLabels }> =
   en: {
     metaTitle: "Confirm email",
     labels: {
-      loading: "Confirming your email…",
+      formTitle: "Choose your password",
+      formBody: "This confirms your email. You'll use this password to sign in.",
+      password: "Password",
+      passwordHint: "At least 8 characters, with letters and numbers.",
+      submit: "Confirm",
+      submitting: "Confirming…",
+      weakPassword: "The password needs at least 8 characters, with letters and numbers.",
+      alreadyRegistered: "This email already has an account. Please sign in with it.",
       pendingTitle: "Email confirmed",
       pendingBody:
         "Your request to join {center} has reached the center's coordinators. We'll email you once they approve it; there's nothing else to do until then.",

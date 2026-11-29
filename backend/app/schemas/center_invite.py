@@ -87,7 +87,6 @@ class JoinRequestCreate(StrictModel):
     token: str = Field(min_length=16, max_length=200)
     full_name: str = Field(min_length=2, max_length=120)
     email: str = Field(max_length=254)
-    password: str
     accepted_terms_version: str = Field(max_length=20)
 
     @field_validator("full_name")
@@ -106,19 +105,22 @@ class JoinRequestCreate(StrictModel):
             raise ValueError("invalid email")
         return v
 
-    @field_validator("password")
-    @classmethod
-    def _password(cls, v: str) -> str:
-        # La misma regla que el registro: una sola definición de contraseña válida.
-        return UserCreate.password_strength(v)
-
-
 class JoinRequestSubmitOut(StrictModel):
     status: str
 
 
 class JoinRequestConfirmIn(StrictModel):
+    """La contraseña llega aquí, con el correo ya probado, y no en el
+    formulario público: ver `CenterInviteService.confirm`."""
+
     token: str = Field(min_length=16, max_length=200)
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        # La misma regla que el registro: una sola definición de contraseña válida.
+        return UserCreate.password_strength(v)
 
 
 class JoinRequestConfirmOut(StrictModel):
