@@ -12,10 +12,134 @@ import {
   type ManagedDonation as Donation,
   type ManagedPhoto,
 } from "@/lib/donation-actions"
+import type { Locale } from "@/lib/routes"
 
-const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"]
-const MAX_FOTO_BYTES = 5 * 1024 * 1024
-const MAX_FOTOS = 5
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const MAX_PHOTOS = 5
+
+/* Textos de la página de gestión. Llega desde el correo de la donación, que
+ * sale en el idioma en que se anunció; la página sigue en ese mismo idioma. */
+const TEXT: Record<Locale, {
+  saved: string
+  cancelled: string
+  badType: string
+  tooBig: string
+  prepareFailed: string
+  uploadFailed: string
+  registerFailed: string
+  deleteFailed: string
+  yourDonation: string
+  isCancelled: string
+  alreadyReceived: string
+  itemsH2: string
+  itemsHelp: string
+  addAnother: string
+  photosH2: string
+  photosHelp: (max: number) => string
+  photo: (n: number) => string
+  view: string
+  remove: string
+  uploading: string
+  addPhoto: string
+  saving: string
+  save: string
+  confirmCancel: string
+  yesCancel: string
+  no: string
+  cancelDonation: string
+}> = {
+  es: {
+    saved: "Guardamos los cambios.",
+    cancelled: "Cancelamos tu donación. Gracias de todas formas.",
+    badType: "Solo aceptamos fotos JPEG, PNG o WebP.",
+    tooBig: "Cada foto puede pesar hasta 5 MB.",
+    prepareFailed: "No pudimos preparar la subida. Inténtalo de nuevo.",
+    uploadFailed: "No pudimos subir la foto. Revisa tu conexión e inténtalo de nuevo.",
+    registerFailed: "La foto se subió pero no pudimos registrarla. Inténtalo de nuevo.",
+    deleteFailed: "No pudimos borrar la foto.",
+    yourDonation: "Tu donación",
+    isCancelled: "Esta donación está cancelada.",
+    alreadyReceived: "El centro ya recibió esta donación, así que aquí solo puedes consultarla.",
+    itemsH2: "Qué vas a donar",
+    itemsHelp: "Escríbelo como lo dirías. En el centro verifican lo que traes contra esta lista.",
+    addAnother: "+ Agregar otro",
+    photosH2: "Fotos (opcional)",
+    photosHelp: (max) =>
+      `Ayudan al centro a saber qué esperar. No se publican: solo las ve el centro que recibe tu donación. Hasta ${max}, de 5 MB cada una.`,
+    photo: (n) => `Foto ${n}`,
+    view: "Ver",
+    remove: "Quitar",
+    uploading: "Subiendo…",
+    addPhoto: "Agregar una foto",
+    saving: "Guardando…",
+    save: "Guardar cambios",
+    confirmCancel: "¿Seguro? Esto no se puede deshacer.",
+    yesCancel: "Sí, cancelar",
+    no: "No",
+    cancelDonation: "Cancelar mi donación",
+  },
+  en: {
+    saved: "Your changes are saved.",
+    cancelled: "We cancelled your donation. Thank you anyway.",
+    badType: "We only accept JPEG, PNG or WebP photos.",
+    tooBig: "Each photo can be up to 5 MB.",
+    prepareFailed: "We could not prepare the upload. Please try again.",
+    uploadFailed: "We could not upload the photo. Check your connection and try again.",
+    registerFailed: "The photo was uploaded but we could not register it. Please try again.",
+    deleteFailed: "We could not delete the photo.",
+    yourDonation: "Your donation",
+    isCancelled: "This donation is cancelled.",
+    alreadyReceived: "The center already received this donation, so you can only view it here.",
+    itemsH2: "What you will donate",
+    itemsHelp: "Write it the way you would say it. At the center they check what you bring against this list.",
+    addAnother: "+ Add another",
+    photosH2: "Photos (optional)",
+    photosHelp: (max) =>
+      `They help the center know what to expect. They are not published: only the center that receives your donation sees them. Up to ${max}, 5 MB each.`,
+    photo: (n) => `Photo ${n}`,
+    view: "View",
+    remove: "Remove",
+    uploading: "Uploading…",
+    addPhoto: "Add a photo",
+    saving: "Saving…",
+    save: "Save changes",
+    confirmCancel: "Are you sure? This cannot be undone.",
+    yesCancel: "Yes, cancel",
+    no: "No",
+    cancelDonation: "Cancel my donation",
+  },
+  pt: {
+    saved: "Salvamos as alterações.",
+    cancelled: "Cancelamos sua doação. Obrigado mesmo assim.",
+    badType: "Só aceitamos fotos JPEG, PNG ou WebP.",
+    tooBig: "Cada foto pode ter até 5 MB.",
+    prepareFailed: "Não conseguimos preparar o envio. Tente de novo.",
+    uploadFailed: "Não conseguimos enviar a foto. Verifique sua conexão e tente de novo.",
+    registerFailed: "A foto foi enviada, mas não conseguimos registrá-la. Tente de novo.",
+    deleteFailed: "Não conseguimos apagar a foto.",
+    yourDonation: "Sua doação",
+    isCancelled: "Esta doação está cancelada.",
+    alreadyReceived: "O centro já recebeu esta doação, então aqui você só pode consultá-la.",
+    itemsH2: "O que você vai doar",
+    itemsHelp: "Escreva como você diria. No centro, conferem o que você trouxer com esta lista.",
+    addAnother: "+ Adicionar outro",
+    photosH2: "Fotos (opcional)",
+    photosHelp: (max) =>
+      `Ajudam o centro a saber o que esperar. Não são publicadas: só o centro que recebe sua doação as vê. Até ${max}, de 5 MB cada.`,
+    photo: (n) => `Foto ${n}`,
+    view: "Ver",
+    remove: "Remover",
+    uploading: "Enviando…",
+    addPhoto: "Adicionar uma foto",
+    saving: "Salvando…",
+    save: "Salvar alterações",
+    confirmCancel: "Tem certeza? Isso não pode ser desfeito.",
+    yesCancel: "Sim, cancelar",
+    no: "Não",
+    cancelDonation: "Cancelar minha doação",
+  },
+}
 
 interface Row {
   key: string
@@ -35,10 +159,13 @@ const toRows = (d: Donation): Row[] =>
 export default function ManageDonation({
   token,
   donation,
+  locale = "es",
 }: {
   token: string
   donation: Donation
+  locale?: Locale
 }) {
+  const t = TEXT[locale]
   const [rows, setRows] = useState<Row[]>(toRows(donation))
   const [photos, setPhotos] = useState<ManagedPhoto[]>(donation.photos ?? [])
   const [status, setStatus] = useState(donation.status)
@@ -66,19 +193,19 @@ export default function ManageDonation({
         unit: r.unit.trim(),
       }))
 
-    const result = await updateManagedItems(token, items)
+    const result = await updateManagedItems(token, items, locale)
     setSaving(false)
-    if (result.ok) setMessage("Guardamos los cambios.")
+    if (result.ok) setMessage(t.saved)
     else setError(result.error)
   }
 
   async function cancel() {
     setSaving(true)
-    const result = await cancelManagedDonation(token)
+    const result = await cancelManagedDonation(token, locale)
     setSaving(false)
     if (result.ok) {
       setStatus("CANCELLED")
-      setMessage("Cancelamos tu donación. Gracias de todas formas.")
+      setMessage(t.cancelled)
     } else {
       setError(result.error)
     }
@@ -86,22 +213,22 @@ export default function ManageDonation({
 
   async function upload(file: File) {
     setError(null)
-    if (!TIPOS_FOTO.includes(file.type)) {
-      setError("Solo aceptamos fotos JPEG, PNG o WebP.")
+    if (!PHOTO_TYPES.includes(file.type)) {
+      setError(t.badType)
       return
     }
-    if (file.size > MAX_FOTO_BYTES) {
-      setError("Cada photo puede pesar hasta 5 MB.")
+    if (file.size > MAX_PHOTO_BYTES) {
+      setError(t.tooBig)
       return
     }
 
     setUploading(true)
     // Tres pasos: pedir la URL firmada, subir directo al almacenamiento y
-    // avisarle al backend. La photo nunca pasa por nuestro servidor.
+    // avisarle al backend. La foto nunca pasa por nuestro servidor.
     const target = await getPhotoUploadUrl(token, file.type, file.size)
     if (target === null) {
       setUploading(false)
-      setError("No pudimos preparar la subida. Inténtalo de nuevo.")
+      setError(t.prepareFailed)
       return
     }
 
@@ -114,26 +241,26 @@ export default function ManageDonation({
       if (!put.ok) throw new Error("upload failed")
     } catch {
       setUploading(false)
-      setError("No pudimos subir la photo. Revisa tu conexión e inténtalo de nuevo.")
+      setError(t.uploadFailed)
       return
     }
 
     const photo = await confirmPhoto(token, target.storage_key, file.type, file.size)
     setUploading(false)
-    if (photo === null) setError("La photo se subió pero no pudimos registrarla. Inténtalo de nuevo.")
+    if (photo === null) setError(t.registerFailed)
     else setPhotos((ps) => [...ps, photo])
   }
 
-  async function ver(photoId: string) {
+  async function viewPhoto(photoId: string) {
     const url = await getPhotoUrl(token, photoId)
     if (url) window.open(url, "_blank", "noopener,noreferrer")
   }
 
-  async function quitar(photoId: string) {
+  async function removePhoto(photoId: string) {
     if (await deletePhoto(token, photoId)) {
       setPhotos((ps) => ps.filter((p) => p.id !== photoId))
     } else {
-      setError("No pudimos borrar la photo.")
+      setError(t.deleteFailed)
     }
   }
 
@@ -143,21 +270,21 @@ export default function ManageDonation({
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Tu donación</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">{t.yourDonation}</p>
         <h1 className="font-mono text-2xl font-bold text-zinc-900">{donation.code}</h1>
         {!editable && (
           <p className="mt-2 rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600">
             {status === "CANCELLED"
-              ? "Esta donación está cancelada."
-              : "El centro ya recibió esta donación, así que aquí solo puedes consultarla."}
+              ? t.isCancelled
+              : t.alreadyReceived}
           </p>
         )}
       </div>
 
       <section>
-        <h2 className="text-sm font-semibold text-zinc-900">Qué vas a donar</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{t.itemsH2}</h2>
         <p className="mb-3 text-xs text-zinc-500">
-          Escríbelo como lo dirías. En el centro verifican lo que traes contra esta lista.
+          {t.itemsHelp}
         </p>
         <div className="space-y-3">
           {rows.map((r) => (
@@ -202,16 +329,15 @@ export default function ManageDonation({
             }
             className="mt-3 text-sm text-amber-700 hover:underline"
           >
-            + Agregar otro
+            {t.addAnother}
           </button>
         )}
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-zinc-900">Fotos (opcional)</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{t.photosH2}</h2>
         <p className="mb-3 text-xs text-zinc-500">
-          Ayudan al centro a saber qué esperar. No se publican: solo las ve el centro que
-          recibe tu donación. Hasta {MAX_FOTOS}, de 5 MB cada una.
+          {t.photosHelp(MAX_PHOTOS)}
         </p>
 
         {photos.length > 0 && (
@@ -221,14 +347,14 @@ export default function ManageDonation({
                 key={p.id}
                 className="flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm"
               >
-                <span className="text-zinc-700">Foto {i + 1}</span>
+                <span className="text-zinc-700">{t.photo(i + 1)}</span>
                 <span className="flex gap-3">
-                  <button type="button" onClick={() => ver(p.id)} className="text-amber-700 hover:underline">
-                    Ver
+                  <button type="button" onClick={() => viewPhoto(p.id)} className="text-amber-700 hover:underline">
+                    {t.view}
                   </button>
                   {editable && (
-                    <button type="button" onClick={() => quitar(p.id)} className="text-zinc-400 hover:text-zinc-700">
-                      Quitar
+                    <button type="button" onClick={() => removePhoto(p.id)} className="text-zinc-400 hover:text-zinc-700">
+                      {t.remove}
                     </button>
                   )}
                 </span>
@@ -237,12 +363,12 @@ export default function ManageDonation({
           </ul>
         )}
 
-        {editable && photos.length < MAX_FOTOS && (
+        {editable && photos.length < MAX_PHOTOS && (
           <label className="inline-block cursor-pointer rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50">
-            {uploading ? "Subiendo…" : "Agregar una photo"}
+            {uploading ? t.uploading : t.addPhoto}
             <input
               type="file"
-              accept={TIPOS_FOTO.join(",")}
+              accept={PHOTO_TYPES.join(",")}
               className="hidden"
               disabled={uploading}
               onChange={(e) => {
@@ -266,17 +392,17 @@ export default function ManageDonation({
             disabled={saving}
             className="rounded-xl bg-amber-400 px-6 py-3 text-sm font-semibold text-amber-950 hover:opacity-90 disabled:opacity-50"
           >
-            {saving ? "Guardando…" : "Guardar cambios"}
+            {saving ? t.saving : t.save}
           </button>
 
           {confirmingCancel ? (
             <span className="flex items-center gap-3 text-sm">
-              <span className="text-zinc-600">¿Seguro? Esto no se puede deshacer.</span>
+              <span className="text-zinc-600">{t.confirmCancel}</span>
               <button type="button" onClick={cancel} disabled={saving} className="font-medium text-red-700 hover:underline">
-                Sí, cancelar
+                {t.yesCancel}
               </button>
               <button type="button" onClick={() => setConfirmingCancel(false)} className="text-zinc-500 hover:underline">
-                No
+                {t.no}
               </button>
             </span>
           ) : (
@@ -285,7 +411,7 @@ export default function ManageDonation({
               onClick={() => setConfirmingCancel(true)}
               className="text-sm text-zinc-500 hover:text-red-700 hover:underline"
             >
-              Cancelar mi donación
+              {t.cancelDonation}
             </button>
           )}
         </div>
