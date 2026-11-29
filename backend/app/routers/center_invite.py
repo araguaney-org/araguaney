@@ -131,6 +131,20 @@ def revoke_invite(
     return _invite_out(CenterInviteService(db).revoke_invite(center_id, invite_id, current_user))
 
 
+@router.post("/centers/{center_id}/invites/{invite_id}/reactivate", response_model=CenterInviteOut)
+@limiter.limit("60/minute")
+def reactivate_invite(
+    request: Request,
+    center_id: UUID,
+    invite_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return _invite_out(
+        CenterInviteService(db).reactivate_invite(center_id, invite_id, current_user)
+    )
+
+
 @router.get("/centers/{center_id}/join-requests", response_model=list[CenterJoinRequestOut])
 @limiter.limit("60/minute")
 def list_join_requests(

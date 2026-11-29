@@ -438,3 +438,125 @@ def test_the_password_is_chosen_only_after_proving_the_email():
     with pytest.raises(ValueError):
         JoinRequestConfirmIn(token="t" * 32, password="corta")
     assert JoinRequestConfirmIn(token="t" * 32, password=PASSWORD).password == PASSWORD
+
+
+# ── Enlaces sin vencimiento y reactivación ───────────────────────────────────
+
+class TestLifecycle:
+    def test_open_ended_link_never_expires(self, db, world):
+        token = _invite(db, world, expires_in_days=None)
+        invite = db.execute(select(CenterInvite)).scalar_one()
+        assert invite.expires_at is None
+        assert invite_status(invite, datetime.now(timezone.utc) + timedelta(days=3650)) == "ACTIVE"
+        assert CenterInviteService(db).lookup(token)["expires_at"] is None
+
+    def test_open_ended_link_requires_approval(self, db, world):
+        with pytest.raises(HTTPException) as exc:
+            _invite(db, world, expires_in_days=None, requires_approval=False)
+        assert _code(exc) == "EXPIRY_REQUIRED"
+
+    def test_omitting_the_expiry_keeps_the_default(self, db, world):
+        _invite(db, world)
+        assert db.execute(select(CenterInvite)).scalar_one().expires_at is not None
+
+    def test_open_ended_link_can_be_used(self, db, world, _no_queue):
+        _join(db, _invite(db, world, expires_in_days=None))
+        out = CenterInviteService(db).confirm(_confirm_token(_no_queue), PASSWORD, MagicMock())
+        assert out["status"] == "PENDING_REVIEW"
+
+    def test_a_paused_link_comes_back_with_the_same_token(self, db, world):
+        token = _invite(db, world)
+        invite = db.execute(select(CenterInvite)).scalar_one()
+        svc = CenterInviteService(db)
+        svc.revoke_invite(world["center"].id, invite.id, world["coordinator"])
+        with pytest.raises(HTTPException):
+            svc.lookup(token)
+        out = svc.reactivate_invite(world["center"].id, invite.id, world["coordinator"])
+        assert out.revoked_at is None and invite_status(out) == "ACTIVE"
+        assert svc.lookup(token)["center_name"] == "Centro Uno"
+        actions = set(db.execute(select(AuditLog.action)).scalars())
+        assert "CENTER_INVITE_REACTIVATED" in actions
+
+    @pytest.mark.parametrize("why", ["EXHAUSTED", "EXPIRED"])
+    def test_used_up_or_expired_links_are_not_reactivated(self, db, world, why):
+        _invite(db, world, max_uses=1)
+        invite = db.execute(select(CenterInvite)).scalar_one()
+        svc = CenterInviteService(db)
+        svc.revoke_invite(world["center"].id, invite.id, world["coordinator"])
+        if why == "EXHAUSTED":
+            invite.use_count = 1
+        else:
+            invite.expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            svc.reactivate_invite(world["center"].id, invite.id, world["coordinator"])
+        assert exc.value.status_code == 409 and _code(exc) == f"INVITE_{why}"
+        assert db.execute(select(CenterInvite)).scalar_one().revoked_at is not None
+
+    def test_another_center_cannot_reactivate(self, db, world):
+        _invite(db, world)
+        invite = db.execute(select(CenterInvite)).scalar_one()
+        outsider = _user(db, center_id=world["other"].id, center_role="coordinator")
+        with pytest.raises(HTTPException) as exc:
+            CenterInviteService(db).reactivate_invite(world["center"].id, invite.id, outsider)
+        assert exc.value.status_code == 403
+
+
+# ── Activar / desactivar miembros ────────────────────────────────────────────
+
+class TestMemberStatus:
+    def _svc(self, db):
+        from app.services.center_member_service import CenterMemberService
+        return CenterMemberService(db)
+
+    def test_coordinator_deactivates_a_volunteer_and_cuts_sessions(self, db, world):
+        from app.models.refresh_token import RefreshToken
+
+        vol = world["volunteer"]
+        db.add(RefreshToken(user_id=vol.id, token_hash="h1", family_id=uuid4(),
+                            expires_at=datetime.now(timezone.utc) + timedelta(days=1)))
+        db.commit()
+        out = self._svc(db).set_active(world["center"].id, vol.id, world["coordinator"], active=False)
+        assert out.is_active is False
+        assert db.execute(select(RefreshToken.revoked)).scalar_one() is True
+        back = self._svc(db).set_active(world["center"].id, vol.id, world["coordinator"], active=True)
+        assert back.is_active is True
+        actions = list(db.execute(select(AuditLog.action)).scalars())
+        assert "USER_DEACTIVATED" in actions and "USER_ACTIVATED" in actions
+
+    def test_nobody_changes_themselves(self, db, world):
+        with pytest.raises(HTTPException) as exc:
+            self._svc(db).set_active(
+                world["center"].id, world["coordinator"].id, world["coordinator"], active=False
+            )
+        assert _code(exc) == "CANNOT_CHANGE_SELF"
+
+    def test_coordinators_cannot_remove_each_other(self, db, world):
+        peer = _user(db, center_id=world["center"].id, center_role="coordinator")
+        with pytest.raises(HTTPException) as exc:
+            self._svc(db).set_active(world["center"].id, peer.id, world["coordinator"], active=False)
+        assert exc.value.status_code == 403
+
+    def test_national_admin_manages_coordinators_in_their_country(self, db, world):
+        out = self._svc(db).set_active(
+            world["center"].id, world["coordinator"].id, world["national_mx"], active=False
+        )
+        assert out.is_active is False
+
+    def test_volunteers_cannot_deactivate_anyone(self, db, world):
+        other_vol = _user(db, center_id=world["center"].id, center_role="volunteer")
+        with pytest.raises(HTTPException) as exc:
+            self._svc(db).set_active(world["center"].id, other_vol.id, world["volunteer"], active=False)
+        assert exc.value.status_code == 403
+
+    def test_members_of_another_center_look_like_nobody(self, db, world):
+        stranger = _user(db, center_id=world["other"].id, center_role="volunteer")
+        with pytest.raises(HTTPException) as exc:
+            self._svc(db).set_active(world["center"].id, stranger.id, world["coordinator"], active=False)
+        assert _code(exc) == "USER_NOT_FOUND"
+
+    def test_platform_accounts_are_out_of_reach(self, db, world):
+        platform = _user(db, center_id=world["center"].id, center_role="volunteer", role="admin")
+        with pytest.raises(HTTPException) as exc:
+            self._svc(db).set_active(world["center"].id, platform.id, world["national_mx"], active=False)
+        assert _code(exc) == "USER_NOT_FOUND"

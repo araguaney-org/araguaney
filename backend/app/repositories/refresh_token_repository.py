@@ -37,6 +37,14 @@ class RefreshTokenRepository(BaseRepository[RefreshToken]):
         ).update({RefreshToken.revoked: True}, synchronize_session=False)
         self.db.commit()
 
+    def revoke_all_for_user(self, user_id: UUID) -> int:
+        """Revoca todas las sesiones de una persona, sin confirmar la
+        transacción: quien llama la cierra junto con el resto del cambio."""
+        return self.db.query(RefreshToken).filter(
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked.is_(False),
+        ).update({RefreshToken.revoked: True}, synchronize_session=False)
+
     def delete_expired(self, now: datetime | None = None) -> int:
         """Borra tokens vencidos. Lo llama el cron de limpieza."""
         cutoff = now or datetime.now(timezone.utc)

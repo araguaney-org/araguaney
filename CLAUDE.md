@@ -195,7 +195,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 | Rol | `center_id` | Puede |
 |---|---|---|
 | `volunteer` | su centro | Intake, crear/llenar/sellar cajas, imprimir etiquetas, ver sus propias solicitudes |
-| `coordinator` | su centro | Todo lo del volunteer + crear/cerrar tarimas y envíos, generar manifiesto, agregar volunteers a su centro (con invitación), reiniciar contraseña de volunteers de su centro, gestionar miembros de campaña (solo de su centro) |
+| `coordinator` | su centro | Todo lo del volunteer + crear/cerrar tarimas y envíos, generar manifiesto, agregar volunteers a su centro (con invitación o enlace/QR), desactivar y reactivar volunteers de su centro, reiniciar contraseña de volunteers de su centro, gestionar miembros de campaña (solo de su centro) |
 | `national_admin` | `NULL` | Ver agregado nacional, crear/editar centros y campañas, crear cualquier usuario (cualquier centro y rol), reiniciar contraseña de cualquier usuario de dominio, promover ProductTypes a global, ver auditoría, gestionar solicitudes |
 | público (sin login) | — | Ver ficha mínima de caja/tarima por QR; panel "qué falta" |
 
@@ -263,7 +263,8 @@ El enlace **siempre** da `volunteer`: no hay rol configurable, porque un enlace
 se reenvía y un QR lo fotografía cualquiera. La solicitud es la cuarentena, como
 en la Fase 14: la cuenta nace al confirmar el correo y, si el enlace lo pide (el
 valor por defecto), al aprobarla la coordinación. Del token solo se guarda el
-hash. Ver `app/services/center_invite_service.py`.
+hash. Un enlace puede no vencer solo si exige aprobación (CHECK en la base), y
+desactivarlo es una pausa: se reactiva con el mismo token. Ver `app/services/center_invite_service.py`.
 
 ---
 
