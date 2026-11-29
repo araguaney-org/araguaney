@@ -654,10 +654,10 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
 - API calls via `apiFetch` de `src/lib/api.ts`.
 - Auth: `auth()` en Server Components, `useSession` en Client Components.
 - `apiFetch` centralizado — sin `fetch` crudo en componentes.
-- i18n: español por default. El sitio completo existe en es/en (`SiteLocale`); el
-  portugués (pt-BR) en el panel, en las páginas que enlaza la app nativa y en
-  todas las guías: cada ruta lo declara con su slug `pt` en `ROUTE_SLUGS`
-  (Fases 32 y 33).
+- i18n: español por default. Todo el sitio público y el panel existen en
+  es/en/pt (pt-BR, Fases 32 a 34): cada ruta declara su slug por idioma en
+  `ROUTE_SLUGS`, y una ruta nueva lleva los tres. `SiteLocale` es un alias de
+  `Locale`; el selector de idioma se arma con `localeLinksFor(key)`.
 - Guías: una guía nueva es un archivo de datos en `src/content/guides/` con su
   texto en es/en/pt, registrado en `registry.ts`; la ruta `guias/[slug]`, el
   índice, el sitemap y `llms.txt` salen de ese catálogo. No se crea una

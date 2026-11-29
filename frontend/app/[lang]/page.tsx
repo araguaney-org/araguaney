@@ -6,7 +6,7 @@ import HomeFooter from "@/components/HomeFooter"
 import { CtaLink } from "@/components/CtaLink"
 import { getDictionary } from "@/lib/i18n"
 import { alternates, ogImageUrl } from "@/lib/seo"
-import { type SiteLocale, localizedPath } from "@/lib/routes"
+import { type RouteKey, type SiteLocale, localeLinksFor, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import { FaqSection } from "@/components/FaqSection"
 import {
@@ -46,25 +46,113 @@ export async function generateMetadata({
 
 const STRUCTURED_DATA = [SOFTWARE_APPLICATION_SCHEMA, ORGANIZATION_SCHEMA]
 
-// FAQ is Spanish-only, shown on the ES home; its schema is only emitted there.
-const HOME_FAQ = [
+// Las preguntas de la home, con su schema FAQPage en cada idioma.
+const HOME_FAQ: Record<SiteLocale, { q: string; a: string }[]> = {
+  es: [
+    {
+      q: "¿Qué es Araguaney?",
+      a: "Un software gratuito para centros de acopio y ayuda humanitaria: registra donaciones en especie por ítem, las empaca en cajas homogéneas con QR, las consolida en tarimas y envíos con manifiesto exportable, y suma el stock de todos los centros en un panel nacional.",
+    },
+    {
+      q: "¿Cuánto cuesta usar Araguaney?",
+      a: "Es gratuito para centros de acopio y coordinaciones humanitarias, sin límite de cajas ni costo de licencia.",
+    },
+    {
+      q: "¿Para qué emergencias sirve?",
+      a: "Para cualquiera: sismos, inundaciones, incendios o crisis migratorias. El estándar de registro y envío es el mismo, sin importar el evento.",
+    },
+    {
+      q: "¿Registra datos personales de donantes o beneficiarios?",
+      a: "De beneficiarios, ninguno. En el centro la donación es anónima salvo que la persona pida registrarse: hay una casilla opcional que despliega los datos, y viene desmarcada. En línea sí hace falta un correo, porque ahí es donde llega el código QR y el enlace para modificar o cancelar la donación. Esos datos tienen plazo declarado y se purgan solos.",
+    },
+  ],
+  en: [
+    {
+      q: "What is Araguaney?",
+      a: "Free software for collection centers and humanitarian aid: it records in-kind donations item by item, packs them into homogeneous boxes with a QR code, consolidates them into pallets and shipments with an exportable manifest, and adds up the stock of every center in a national dashboard.",
+    },
+    {
+      q: "How much does Araguaney cost?",
+      a: "It is free for collection centers and humanitarian coordinators, with no box limit and no license fee.",
+    },
+    {
+      q: "Which emergencies is it for?",
+      a: "Any of them: earthquakes, floods, fires or migration crises. The intake and shipping standard is the same whatever the event.",
+    },
+    {
+      q: "Does it record personal data about donors or recipients?",
+      a: "About recipients, none. At the center a donation is anonymous unless the person asks to register: an optional checkbox reveals the fields, and it starts unchecked. Online an email is required, because that is where the QR code and the link to change or cancel the donation arrive. That data has a stated retention period and is purged automatically.",
+    },
+  ],
+  pt: [
+    {
+      q: "O que é o Araguaney?",
+      a: "Um software gratuito para centros de coleta e ajuda humanitária: registra doações em espécie item por item, embala tudo em caixas homogêneas com QR code, consolida as caixas em paletes e envios com manifesto exportável e soma o estoque de todos os centros em um painel nacional.",
+    },
+    {
+      q: "Quanto custa usar o Araguaney?",
+      a: "É gratuito para centros de coleta e coordenações humanitárias, sem limite de caixas nem custo de licença.",
+    },
+    {
+      q: "Para quais emergências ele serve?",
+      a: "Para qualquer uma: terremotos, enchentes, incêndios ou crises migratórias. O padrão de registro e envio é o mesmo, seja qual for o evento.",
+    },
+    {
+      q: "Ele registra dados pessoais de doadores ou beneficiários?",
+      a: "De beneficiários, nenhum. No centro, a doação é anônima, a menos que a pessoa peça para se identificar: há uma caixa opcional que abre os campos, e ela vem desmarcada. Pela internet é preciso um e-mail, porque é para lá que vão o QR code e o link para alterar ou cancelar a doação. Esses dados têm prazo declarado e são apagados automaticamente.",
+    },
+  ],
+}
+
+// Las guías destacadas en la home.
+const HOME_GUIDES: { key: RouteKey; label: Record<SiteLocale, string> }[] = [
   {
-    q: "¿Qué es Araguaney?",
-    a: "Un software gratuito para centros de acopio y ayuda humanitaria: registra donaciones en especie por ítem, las empaca en cajas homogéneas con QR, las consolida en tarimas y envíos con manifiesto exportable, y suma el stock de todos los centros en un panel nacional.",
+    key: "como-funciona",
+    label: {
+      es: "Cómo funciona Araguaney, paso a paso",
+      en: "How Araguaney works, step by step",
+      pt: "Como o Araguaney funciona, passo a passo",
+    },
   },
   {
-    q: "¿Cuánto cuesta usar Araguaney?",
-    a: "Es gratuito para centros de acopio y coordinaciones humanitarias, sin límite de cajas ni costo de licencia.",
+    key: "guias/como-organizar-un-centro-de-acopio",
+    label: {
+      es: "Cómo organizar un centro de acopio",
+      en: "How to organize a collection center",
+      pt: "Como organizar um centro de coleta",
+    },
   },
   {
-    q: "¿Para qué emergencias sirve?",
-    a: "Para cualquiera: sismos, inundaciones, incendios o crisis migratorias. El estándar de registro y envío es el mismo, sin importar el evento.",
+    key: "guias/que-se-puede-donar",
+    label: {
+      es: "Qué se puede donar en un centro de acopio",
+      en: "What can be donated at a collection center",
+      pt: "O que pode ser doado em um centro de coleta",
+    },
   },
   {
-    q: "¿Registra datos personales de donantes o beneficiarios?",
-    a: "De beneficiarios, ninguno. En el centro la donación es anónima salvo que la persona pida registrarse: hay una casilla opcional que despliega los datos, y viene desmarcada. En línea sí hace falta un correo, porque ahí es donde llega el código QR y el enlace para modificar o cancelar la donación. Esos datos tienen plazo declarado y se purgan solos.",
+    key: "guias/como-preparar-carga-humanitaria-para-aduana",
+    label: {
+      es: "Cómo preparar carga humanitaria para aduana",
+      en: "How to prepare humanitarian cargo for customs",
+      pt: "Como preparar carga humanitária para a alfândega",
+    },
   },
 ]
+
+const ALL_GUIDES_LABEL: Record<SiteLocale, string> = {
+  es: "Ver todas las guías",
+  en: "See all guides",
+  pt: "Ver todos os guias",
+}
+
+const FAQ_HEADING: Record<SiteLocale, string> = {
+  es: "Preguntas frecuentes",
+  en: "Frequently asked questions",
+  pt: "Perguntas frequentes",
+}
+
+const GUIDES_HEADING: Record<SiteLocale, string> = { es: "Guías", en: "Guides", pt: "Guias" }
 
 export default async function HomePage({
   params,
@@ -74,8 +162,7 @@ export default async function HomePage({
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
 
-  const structuredData =
-    locale === "es" ? [...STRUCTURED_DATA, faqSchema(HOME_FAQ)] : STRUCTURED_DATA
+  const structuredData = [...STRUCTURED_DATA, faqSchema(HOME_FAQ[locale])]
 
   return (
     <>
@@ -91,7 +178,7 @@ export default async function HomePage({
       <HomeNav
         dict={dict.nav}
         locale={locale}
-        localeLinks={{ es: localizedPath("", "es"), en: localizedPath("", "en") }}
+        localeLinks={localeLinksFor("")}
       />
 
       {/* Spacer for fixed mobile nav (56px nav height) */}
@@ -450,12 +537,10 @@ export default async function HomePage({
           </div>
 
           <div className="mt-6 flex flex-col md:flex-row gap-2 md:gap-6 text-[13.5px]" style={{ fontWeight: 600 }}>
-            {locale === "es" && (
-              <Link href="/centro-de-acopio" style={{ color: "#1F5E8C" }}>
-                {dict.why.link_centro}
-              </Link>
-            )}
-            <Link href={locale === "es" ? "/ayuda-humanitaria" : "/humanitarian-aid"} style={{ color: "#1F5E8C" }}>
+            <Link href={localizedPath("centro-de-acopio", locale)} style={{ color: "#1F5E8C" }}>
+              {dict.why.link_centro}
+            </Link>
+            <Link href={localizedPath("ayuda-humanitaria", locale)} style={{ color: "#1F5E8C" }}>
               {dict.why.link_ayuda}
             </Link>
           </div>
@@ -544,43 +629,35 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* ── FAQ (solo ES — contenido sin traducir) ── */}
-      {locale === "es" && (
-        <div className="px-5 md:px-[46px] py-12 md:py-[56px]" style={{ background: "#fff", borderTop: "1px solid #EFE7D6" }}>
-          <FaqSection items={HOME_FAQ} />
-        </div>
-      )}
+      {/* ── FAQ ── */}
+      <div className="px-5 md:px-[46px] py-12 md:py-[56px]" style={{ background: "#fff", borderTop: "1px solid #EFE7D6" }}>
+        <FaqSection items={HOME_FAQ[locale]} title={FAQ_HEADING[locale]} />
+      </div>
 
-      {/* ── Guías (solo ES — contenido sin traducir) ── */}
-      {locale === "es" && (
-        <div
-          className="px-5 md:px-[46px] py-10 md:py-12"
-          style={{ background: "#FBF7EE", borderTop: "1px solid #EFE7D6" }}
-        >
-          <div className="max-w-[760px] mx-auto">
-            <h2
-              className="text-[18px] md:text-[22px] mb-4"
-              style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, margin: "0 0 16px" }}
-            >
-              Guías
-            </h2>
-            <div className="flex flex-col gap-2 text-[13.5px]" style={{ fontWeight: 600 }}>
-              <Link href="/como-funciona" style={{ color: "#1F5E8C" }}>
-                Cómo funciona Araguaney, paso a paso →
+      {/* ── Guías ── */}
+      <div
+        className="px-5 md:px-[46px] py-10 md:py-12"
+        style={{ background: "#FBF7EE", borderTop: "1px solid #EFE7D6" }}
+      >
+        <div className="max-w-[760px] mx-auto">
+          <h2
+            className="text-[18px] md:text-[22px] mb-4"
+            style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, margin: "0 0 16px" }}
+          >
+            {GUIDES_HEADING[locale]}
+          </h2>
+          <div className="flex flex-col gap-2 text-[13.5px]" style={{ fontWeight: 600 }}>
+            {HOME_GUIDES.map((guide) => (
+              <Link key={guide.key} href={localizedPath(guide.key, locale)} style={{ color: "#1F5E8C" }}>
+                {guide.label[locale]} →
               </Link>
-              <Link href="/guias/como-organizar-un-centro-de-acopio" style={{ color: "#1F5E8C" }}>
-                Cómo organizar un centro de acopio →
-              </Link>
-              <Link href="/guias/que-se-puede-donar" style={{ color: "#1F5E8C" }}>
-                Qué se puede donar en un centro de acopio →
-              </Link>
-              <Link href="/guias/como-preparar-carga-humanitaria-para-aduana" style={{ color: "#1F5E8C" }}>
-                Cómo preparar carga humanitaria para aduana →
-              </Link>
-            </div>
+            ))}
+            <Link href={localizedPath("guias", locale)} style={{ color: "#1F5E8C" }}>
+              {ALL_GUIDES_LABEL[locale]} →
+            </Link>
           </div>
         </div>
-      )}
+      </div>
 
       <HomeFooter dict={dict.footer} locale={locale} />
     </div>

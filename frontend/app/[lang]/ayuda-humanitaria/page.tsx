@@ -87,9 +87,9 @@ const CONTENT: Record<SiteLocale, Content> = {
     crossCenterText: "¿Coordinas específicamente un centro de acopio? ",
     crossCenterLink: "Conoce el estándar completo →",
     guide1Label: "Qué se puede donar",
-    guide1Href: "/guias/que-se-puede-donar",
+    guide1Href: localizedPath("guias/que-se-puede-donar", "es"),
     guide2Label: "Cómo preparar carga para aduana",
-    guide2Href: "/guias/como-preparar-carga-humanitaria-para-aduana",
+    guide2Href: localizedPath("guias/como-preparar-carga-humanitaria-para-aduana", "es"),
     guideSuffix: "",
     crumbHome: "Inicio",
     crumbSelf: "Ayuda humanitaria",
@@ -126,14 +126,55 @@ const CONTENT: Record<SiteLocale, Content> = {
     finalH2: "Get ready before the next emergency hits",
     finalCta: "Get started",
     crossCenterText: "Coordinating a donation center specifically? ",
-    crossCenterLink: "See the full standard (Spanish) →",
+    crossCenterLink: "See the full standard →",
     guide1Label: "What can be donated",
-    guide1Href: "/guias/que-se-puede-donar",
+    guide1Href: localizedPath("guias/que-se-puede-donar", "en"),
     guide2Label: "Preparing cargo for customs",
-    guide2Href: "/guias/como-preparar-carga-humanitaria-para-aduana",
-    guideSuffix: " (Spanish)",
+    guide2Href: localizedPath("guias/como-preparar-carga-humanitaria-para-aduana", "en"),
+    guideSuffix: "",
     crumbHome: "Home",
     crumbSelf: "Humanitarian aid",
+  },
+  pt: {
+    metaTitle: "Software de ajuda humanitária",
+    ogTitle: "Software de ajuda humanitária — Araguaney",
+    ogImageTitle: "Software de ajuda humanitária",
+    description:
+      "Qual software serve para doações em emergências? O Araguaney registra, embala em caixas homogêneas com QR e gera manifestos para qualquer cenário de ajuda humanitária: terremotos, enchentes, crises migratórias e incêndios.",
+    ogEyebrow: "Ajuda humanitária",
+    eyebrow: "Ajuda humanitária",
+    h1: "Software de ajuda humanitária para qualquer tipo de emergência",
+    heroP:
+      "De terremotos a enchentes, crises migratórias ou incêndios: o Araguaney padroniza o registro, a embalagem e o envio de doações em espécie para qualquer centro de coleta, em qualquer emergência. Não está preso a um único evento.",
+    heroCta: "Começar agora",
+    scenariosH2: "Feito para qualquer cenário",
+    scenarios: [
+      { icon: "🌎", title: "Terremotos", desc: "Coordene o recebimento e o envio de suprimentos entre centros depois de um terremoto.", routeKey: "escenarios/sismo" },
+      { icon: "🌊", title: "Enchentes", desc: "Registre e classifique as doações à medida que chegam de vários pontos de coleta.", routeKey: "escenarios/inundaciones" },
+      { icon: "🧳", title: "Crises migratórias", desc: "Padronize o estoque de ajuda para populações deslocadas em trânsito.", routeKey: "escenarios/crisis-migratoria" },
+      { icon: "🔥", title: "Incêndios", desc: "Organize a resposta rápida sem perder a rastreabilidade do que é doado e enviado.", routeKey: "escenarios/incendios" },
+    ],
+    standardH2: "Um mesmo padrão, qualquer emergência",
+    standardP:
+      "O Araguaney não foi feito para um desastre específico. Ele registra as doações por categoria, lote e validade, embala tudo em caixas homogêneas com QR e consolida em paletes e envios com manifesto exportável, apoiado em padrões reconhecidos (OMS, IFRC/ICRC, OIM, UNSPSC, GS1) que garantem a qualidade do estoque seja qual for o tipo de emergência que o originou.",
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "Para que tipo de emergência o Araguaney serve?", a: "Para qualquer cenário de ajuda humanitária: terremotos, enchentes, incêndios ou crises migratórias. O padrão de registro, embalagem e envio é o mesmo, seja qual for o evento." },
+      { q: "O que é uma caixa homogênea e por que ela importa?", a: "É uma caixa com um único produto, um único lote e uma única validade. É o que o regime de envio humanitário exige para que a carga possa ser verificada na alfândega sem ser aberta e não fique retida." },
+      { q: "O Araguaney gerencia dinheiro ou beneficiários?", a: "Não. Ele gerencia apenas o estoque de doações em espécie, rastreável da caixa ao envio. Não lida com doações em dinheiro nem registra dados de beneficiários finais." },
+      { q: "Quanto custa?", a: "É gratuito para centros de coleta e coordenações humanitárias, sem limite de caixas nem custo de licença." },
+    ],
+    finalH2: "Prepare-se antes que chegue a próxima emergência",
+    finalCta: "Começar agora",
+    crossCenterText: "Você coordena especificamente um centro de coleta? ",
+    crossCenterLink: "Conheça o padrão completo →",
+    guide1Label: "O que pode ser doado",
+    guide1Href: localizedPath("guias/que-se-puede-donar", "pt"),
+    guide2Label: "Como preparar carga para a alfândega",
+    guide2Href: localizedPath("guias/como-preparar-carga-humanitaria-para-aduana", "pt"),
+    guideSuffix: "",
+    crumbHome: "Início",
+    crumbSelf: "Ajuda humanitária",
   },
 }
 
@@ -176,7 +217,7 @@ export default async function AyudaHumanitariaPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

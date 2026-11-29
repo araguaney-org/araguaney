@@ -5,6 +5,7 @@ import Turnstile from "react-turnstile"
 
 import { resendDonationConfirmation, submitDonation } from "@/lib/donation-actions"
 import DonationTermsLinks from "@/components/legal/DonationTermsLinks"
+import type { Locale } from "@/lib/routes"
 
 export interface DonationFormLabels {
   firstName: string
@@ -65,7 +66,7 @@ export default function DonationForm({
   sitekey,
 }: {
   labels: DonationFormLabels
-  locale: "es" | "en"
+  locale: Locale
   sitekey: string
 }) {
   const [centers, setCenters] = useState<Option[]>([])

@@ -3,6 +3,7 @@
 import { z } from "zod"
 
 import { apiFetch, ApiError } from "@/lib/api"
+import { type Locale, LOCALES, resolveLocale } from "@/lib/routes"
 import { verifyTurnstile } from "@/lib/turnstile"
 
 /** Resultado uniforme: la página nunca ve el error crudo del backend.
@@ -23,18 +24,22 @@ const MESSAGES: Record<string, Record<string, string>> = {
   INVALID: {
     es: "Revisa los datos del formulario.",
     en: "Please check the form fields.",
+    pt: "Revise os dados do formulário.",
   },
   TURNSTILE: {
     es: "No pudimos verificar que eres una persona. Recarga la página e inténtalo de nuevo.",
     en: "We could not verify you are human. Reload the page and try again.",
+    pt: "Não conseguimos verificar que você é uma pessoa. Recarregue a página e tente de novo.",
   },
   GENERIC: {
     es: "No pudimos registrar tu donación. Inténtalo de nuevo en unos minutos.",
     en: "We could not register your donation. Please try again in a few minutes.",
+    pt: "Não conseguimos registrar sua doação. Tente de novo em alguns minutos.",
   },
   RESEND_GENERIC: {
     es: "No pudimos reenviar el correo. Inténtalo de nuevo en unos minutos.",
     en: "We could not resend the email. Please try again in a few minutes.",
+    pt: "Não conseguimos reenviar o e-mail. Tente de novo em alguns minutos.",
   },
 }
 
@@ -51,13 +56,13 @@ const itemSchema = z
   })
 
 const resendSchema = z.object({
-  locale: z.enum(["es", "en"]).default("es"),
+  locale: z.enum(LOCALES as [Locale, ...Locale[]]).default("es"),
   turnstileToken: z.string().min(1),
   email: z.string().trim().email(),
 })
 
 const submitSchema = z.object({
-  locale: z.enum(["es", "en"]).default("es"),
+  locale: z.enum(LOCALES as [Locale, ...Locale[]]).default("es"),
   turnstileToken: z.string().min(1),
   first_name: z.string().trim().min(1).max(80),
   last_name: z.string().trim().min(1).max(80),
@@ -73,7 +78,7 @@ const submitSchema = z.object({
 
 function localeOf(input: unknown): string {
   const l = (input as { locale?: string })?.locale
-  return l === "en" ? "en" : "es"
+  return resolveLocale(l)
 }
 
 export async function submitDonation(input: unknown): Promise<DonationResult> {
@@ -201,7 +206,7 @@ export async function getManagedDonation(token: string): Promise<ManagedDonation
 export async function updateManagedItems(
   token: string,
   items: { free_text: string; quantity: number; unit: string }[],
-  locale: "es" | "en" = "es",
+  locale: Locale = "es",
 ): Promise<DonationResult> {
   const parsed = z.array(itemSchema).min(1).max(50).safeParse(items)
   if (!parsed.success) return { ok: false, error: MESSAGES.INVALID[locale] }
@@ -219,7 +224,7 @@ export async function updateManagedItems(
 
 export async function cancelManagedDonation(
   token: string,
-  locale: "es" | "en" = "es",
+  locale: Locale = "es",
 ): Promise<DonationResult> {
   try {
     await apiFetch(`/v1/public/donations/manage/${encodeURIComponent(token)}/cancel`, {

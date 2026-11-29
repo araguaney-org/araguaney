@@ -1,6 +1,6 @@
 // Editorial data for the per-scenario evergreen landing pages
 // (/escenarios/[scenario]). Each entry maps a Spanish canonical URL slug to the
-// bilingual copy that makes the page substantial. Distinct from /eventos/[slug]
+// trilingual copy (es/en/pt) that makes the page substantial. Distinct from /eventos/[slug]
 // (ephemeral per-campaign pages): these are evergreen and country-agnostic.
 // Shared by the page and the sitemap. See Fase 17 task 11.
 
@@ -8,7 +8,7 @@ export interface ScenarioNeed {
   // Category slug under /necesidades/[category] (see needs-categories.ts). The
   // link label is reused from NEEDS_CATEGORIES so it stays in sync.
   categorySlug: string
-  why: { es: string; en: string }
+  why: { es: string; en: string; pt: string }
 }
 
 export interface ScenarioText {
@@ -27,6 +27,7 @@ export interface Scenario {
   needs: readonly ScenarioNeed[]
   es: ScenarioText
   en: ScenarioText
+  pt: ScenarioText
 }
 
 export const SCENARIOS: readonly Scenario[] = [
@@ -34,10 +35,10 @@ export const SCENARIOS: readonly Scenario[] = [
     slug: "inundaciones",
     emoji: "🌊",
     needs: [
-      { categorySlug: "agua", why: { es: "El agua potable es lo primero que falta cuando se contamina el suministro.", en: "Drinking water is the first thing to run short when the supply is contaminated." } },
-      { categorySlug: "higiene", why: { es: "Evita brotes por agua estancada y hacinamiento en albergues.", en: "Prevents outbreaks from standing water and crowding in shelters." } },
-      { categorySlug: "medicamentos", why: { es: "Para atender heridas, infecciones y enfermedades gastrointestinales.", en: "To treat wounds, infections and gastrointestinal illness." } },
-      { categorySlug: "alimentos", why: { es: "No perecederos para familias que perdieron su despensa.", en: "Non-perishables for families that lost their pantry." } },
+      { categorySlug: "agua", why: { es: "El agua potable es lo primero que falta cuando se contamina el suministro.", en: "Drinking water is the first thing to run short when the supply is contaminated.", pt: "A água potável é a primeira coisa que falta quando o abastecimento é contaminado." } },
+      { categorySlug: "higiene", why: { es: "Evita brotes por agua estancada y hacinamiento en albergues.", en: "Prevents outbreaks from standing water and crowding in shelters.", pt: "Evita surtos causados por água parada e superlotação nos abrigos." } },
+      { categorySlug: "medicamentos", why: { es: "Para atender heridas, infecciones y enfermedades gastrointestinales.", en: "To treat wounds, infections and gastrointestinal illness.", pt: "Para tratar ferimentos, infecções e doenças gastrointestinais." } },
+      { categorySlug: "alimentos", why: { es: "No perecederos para familias que perdieron su despensa.", en: "Non-perishables for families that lost their pantry.", pt: "Não perecíveis para famílias que perderam sua despensa." } },
     ],
     es: {
       label: "Inundaciones",
@@ -63,15 +64,27 @@ export const SCENARIOS: readonly Scenario[] = [
       howHelps:
         "Every donation is registered item by item with its expiry, packed into homogeneous boxes with QR codes, and consolidated into shipments with an exportable manifest. The national dashboard shows what's available and where, so centers don't duplicate effort.",
     },
+    pt: {
+      label: "Enchentes",
+      metaTitle: "Software de coleta para enchentes",
+      metaDescription:
+        "Como coordenar doações depois de uma enchente? O Araguaney padroniza a coleta de água, higiene, medicamentos e alimentos com caixas homogêneas, QR code e manifesto de envio.",
+      h1: "Coordenar doações depois de uma enchente",
+      intro:
+        "Uma enchente desaloja famílias, contamina a água e lota os abrigos em poucas horas. A ajuda em espécie chega rápido, mas sem organização se perde. O Araguaney coloca os centros de coleta sob um mesmo padrão para que o que foi doado seja registrado, bem embalado e chegue aonde é necessário.",
+      needsIntro: "O que costuma fazer mais falta em uma enchente:",
+      howHelps:
+        "Cada doação é registrada por item com sua validade, embalada em caixas homogêneas com QR code e consolidada em envios com manifesto exportável. O painel nacional mostra o que há e onde, para que os centros não dupliquem esforços.",
+    },
   },
   {
     slug: "incendios",
     emoji: "🔥",
     needs: [
-      { categorySlug: "equipo-de-rescate", why: { es: "Para brigadas y evacuación en zonas afectadas por el fuego.", en: "For brigades and evacuation in fire-hit areas." } },
-      { categorySlug: "herramientas", why: { es: "Remoción de escombros y limpieza tras el incendio.", en: "Debris removal and cleanup after the fire." } },
-      { categorySlug: "higiene", why: { es: "Aseo personal para quienes perdieron todo y están en albergues.", en: "Personal hygiene for those who lost everything and are in shelters." } },
-      { categorySlug: "insumos-medicos", why: { es: "Material de curación para quemaduras y lesiones por humo.", en: "Wound-care supplies for burns and smoke injuries." } },
+      { categorySlug: "equipo-de-rescate", why: { es: "Para brigadas y evacuación en zonas afectadas por el fuego.", en: "For brigades and evacuation in fire-hit areas.", pt: "Para brigadas e evacuação em áreas atingidas pelo fogo." } },
+      { categorySlug: "herramientas", why: { es: "Remoción de escombros y limpieza tras el incendio.", en: "Debris removal and cleanup after the fire.", pt: "Remoção de entulho e limpeza depois do incêndio." } },
+      { categorySlug: "higiene", why: { es: "Aseo personal para quienes perdieron todo y están en albergues.", en: "Personal hygiene for those who lost everything and are in shelters.", pt: "Higiene pessoal para quem perdeu tudo e está em abrigos." } },
+      { categorySlug: "insumos-medicos", why: { es: "Material de curación para quemaduras y lesiones por humo.", en: "Wound-care supplies for burns and smoke injuries.", pt: "Material de curativo para queimaduras e lesões por fumaça." } },
     ],
     es: {
       label: "Incendios",
@@ -97,15 +110,27 @@ export const SCENARIOS: readonly Scenario[] = [
       howHelps:
         "Item-level intake validates what's useful, homogeneous boxes with QR codes keep the cargo traceable, and the exportable manifest prepares shipments. The national dashboard aggregates the stock of every connected center.",
     },
+    pt: {
+      label: "Incêndios",
+      metaTitle: "Gestão de doações depois de um incêndio",
+      metaDescription:
+        "Como organizar a ajuda depois de um incêndio? O Araguaney coordena a coleta de equipamentos de resgate, ferramentas, higiene e insumos médicos com rastreabilidade e manifesto.",
+      h1: "Organizar a ajuda depois de um incêndio",
+      intro:
+        "Um incêndio deixa famílias sem casa e áreas para limpar e reconstruir. A ajuda útil é muito específica: equipamentos, ferramentas e atendimento a ferimentos. O Araguaney ajuda os centros de coleta a registrar e preparar essa carga com ordem, para que chegue completa e a tempo.",
+      needsIntro: "O que costuma fazer mais falta depois de um incêndio:",
+      howHelps:
+        "O registro por item valida o que serve, as caixas homogêneas com QR code mantêm a carga rastreável e o manifesto exportável prepara os envios. O painel nacional soma o estoque de todos os centros conectados.",
+    },
   },
   {
     slug: "crisis-migratoria",
     emoji: "🧭",
     needs: [
-      { categorySlug: "higiene", why: { es: "Kits de aseo para personas en tránsito prolongado.", en: "Hygiene kits for people in prolonged transit." } },
-      { categorySlug: "alimentos", why: { es: "No perecederos fáciles de transportar y repartir.", en: "Non-perishables that are easy to carry and hand out." } },
-      { categorySlug: "agua", why: { es: "Hidratación en rutas y puntos de atención.", en: "Hydration along routes and at aid points." } },
-      { categorySlug: "medicamentos", why: { es: "Atención básica y continuidad de tratamientos.", en: "Basic care and continuity of treatments." } },
+      { categorySlug: "higiene", why: { es: "Kits de aseo para personas en tránsito prolongado.", en: "Hygiene kits for people in prolonged transit.", pt: "Kits de higiene para pessoas em trânsito prolongado." } },
+      { categorySlug: "alimentos", why: { es: "No perecederos fáciles de transportar y repartir.", en: "Non-perishables that are easy to carry and hand out.", pt: "Não perecíveis fáceis de transportar e distribuir." } },
+      { categorySlug: "agua", why: { es: "Hidratación en rutas y puntos de atención.", en: "Hydration along routes and at aid points.", pt: "Hidratação nas rotas e nos pontos de atendimento." } },
+      { categorySlug: "medicamentos", why: { es: "Atención básica y continuidad de tratamientos.", en: "Basic care and continuity of treatments.", pt: "Atendimento básico e continuidade dos tratamentos." } },
     ],
     es: {
       label: "Crisis migratoria",
@@ -131,15 +156,27 @@ export const SCENARIOS: readonly Scenario[] = [
       howHelps:
         "The common standard makes every center register the same way, pack into homogeneous boxes with QR codes and generate manifests. The national dashboard shows aggregated stock to direct aid to the points of greatest need.",
     },
+    pt: {
+      label: "Crise migratória",
+      metaTitle: "Logística de ajuda para uma crise migratória",
+      metaDescription:
+        "Como coordenar doações em uma crise migratória? O Araguaney padroniza a coleta de higiene, alimentos, água e medicamentos com caixas homogêneas e manifesto.",
+      h1: "Coordenar ajuda em uma crise migratória",
+      intro:
+        "Uma crise migratória leva muitas pessoas por rotas longas, com necessidades básicas que se repetem em cada ponto de atendimento. O Araguaney ajuda os centros de coleta a padronizar o que recebem e a preparar envios que cheguem organizados aonde fazem falta.",
+      needsIntro: "O que costuma fazer mais falta em uma crise migratória:",
+      howHelps:
+        "O padrão comum faz com que cada centro registre da mesma forma, embale em caixas homogêneas com QR code e gere manifestos. O painel nacional mostra o estoque somado para direcionar a ajuda aos pontos com mais necessidade.",
+    },
   },
   {
     slug: "sismo",
     emoji: "🌍",
     needs: [
-      { categorySlug: "equipo-de-rescate", why: { es: "Búsqueda y rescate en las primeras horas críticas.", en: "Search and rescue in the first critical hours." } },
-      { categorySlug: "medicamentos", why: { es: "Atención de heridas, fracturas e infecciones.", en: "Care for wounds, fractures and infections." } },
-      { categorySlug: "agua", why: { es: "El suministro suele cortarse tras un terremoto.", en: "The supply is usually cut after an earthquake." } },
-      { categorySlug: "herramientas", why: { es: "Remoción de escombros y apuntalamiento.", en: "Debris removal and shoring." } },
+      { categorySlug: "equipo-de-rescate", why: { es: "Búsqueda y rescate en las primeras horas críticas.", en: "Search and rescue in the first critical hours.", pt: "Busca e resgate nas primeiras horas críticas." } },
+      { categorySlug: "medicamentos", why: { es: "Atención de heridas, fracturas e infecciones.", en: "Care for wounds, fractures and infections.", pt: "Atendimento de ferimentos, fraturas e infecções." } },
+      { categorySlug: "agua", why: { es: "El suministro suele cortarse tras un terremoto.", en: "The supply is usually cut after an earthquake.", pt: "O abastecimento costuma ser cortado depois de um terremoto." } },
+      { categorySlug: "herramientas", why: { es: "Remoción de escombros y apuntalamiento.", en: "Debris removal and shoring.", pt: "Remoção de entulho e escoramento." } },
     ],
     es: {
       label: "Sismo",
@@ -164,6 +201,18 @@ export const SCENARIOS: readonly Scenario[] = [
       needsIntro: "What's usually needed most after an earthquake:",
       howHelps:
         "Every donation is captured item by item with expiry and quality rules, sealed into homogeneous boxes with QR codes, and consolidated into shipments with a manifest. The national dashboard keeps some centers from hoarding what others lack.",
+    },
+    pt: {
+      label: "Terremoto",
+      metaTitle: "Estoque de coleta para um terremoto",
+      metaDescription:
+        "Como montar a coleta depois de um terremoto? O Araguaney coordena equipamentos de resgate, medicamentos, água e ferramentas com registro por item, QR code e manifesto de envio.",
+      h1: "Montar a coleta depois de um terremoto",
+      intro:
+        "Um terremoto exige resposta imediata e muito específica: resgate, atendimento médico e remoção de entulho. Nas primeiras horas tudo chega ao mesmo tempo e sem controle. O Araguaney dá aos centros de coleta um padrão para registrar, embalar e enviar essa ajuda sem que ela trave.",
+      needsIntro: "O que costuma fazer mais falta depois de um terremoto:",
+      howHelps:
+        "Cada doação é registrada por item com validade e regras de qualidade, lacrada em caixas homogêneas com QR code e consolidada em envios com manifesto. O painel nacional evita que alguns centros acumulem o que falta a outros.",
     },
   },
 ]

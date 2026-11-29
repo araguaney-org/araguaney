@@ -14,8 +14,7 @@ import { alternates, ogImageUrl } from "@/lib/seo"
 
 type Params = Promise<{ lang: string; slug: string }>
 
-// Español e inglés se generan en el build, igual que el resto del sitio; el
-// portugués se genera a la primera visita (ver `dynamicParams` en el layout).
+// Los tres idiomas se generan en el build, igual que el resto del sitio.
 export function generateStaticParams() {
   return SITE_LOCALES.flatMap((lang) =>
     GUIDE_DEFINITIONS.map((guide) => ({ lang, slug: guide.key.replace(/^guias\//, "") })),

@@ -4,11 +4,10 @@ import { SITE_LOCALES, isLocale } from "@/lib/routes"
 // <html lang> is set by the root layout from the x-locale header the middleware
 // injects — this nested layout must NOT emit another <html>.
 //
-// Se pre-generan solo los idiomas del sitio completo (es, en). El portugués
-// existe en unas pocas páginas (ver `SiteLocale` en `@/lib/routes`): esas se
-// generan al pedirlas, y el middleware nunca deja llegar aquí una página en un
-// idioma que no tiene, porque la redirige a su versión en español. Prerenderizar
-// `pt` para todo el árbol rompería el build en cada página que no lo tiene.
+// Se pre-generan los tres idiomas del sitio (es, en, pt). `dynamicParams`
+// sigue activo para las páginas que se generan al pedirlas; un idioma que una
+// ruta no tenga nunca llega aquí, porque el middleware lo redirige a la versión
+// en español.
 export const dynamicParams = true
 
 export function generateStaticParams() {

@@ -41,9 +41,7 @@ interface Content {
   finalCta: string
   crossHumanitarianText: string
   crossHumanitarianLink: string
-  crossHumanitarianHref: string
   crossGuideLink: string
-  crossGuideHref: string
   crossCompareLink: string
   crumbHome: string
   crumbSelf: string
@@ -84,9 +82,7 @@ const CONTENT: Record<SiteLocale, Content> = {
     finalCta: "Sumar mi centro de acopio",
     crossHumanitarianText: "¿Coordinas ayuda para otro tipo de emergencia? ",
     crossHumanitarianLink: "Conoce Araguaney para ayuda humanitaria →",
-    crossHumanitarianHref: "/ayuda-humanitaria",
     crossGuideLink: "Guía: cómo organizar un centro de acopio →",
-    crossGuideHref: "/guias/como-organizar-un-centro-de-acopio",
     crossCompareLink: "¿Usas Excel? Compara la hoja de cálculo con Araguaney →",
     crumbHome: "Inicio",
     crumbSelf: "Centro de acopio",
@@ -124,12 +120,48 @@ const CONTENT: Record<SiteLocale, Content> = {
     finalCta: "Add my collection center",
     crossHumanitarianText: "Coordinating aid for another kind of emergency? ",
     crossHumanitarianLink: "Discover Araguaney for humanitarian aid →",
-    crossHumanitarianHref: "/humanitarian-aid",
     crossGuideLink: "Guide: how to organize a collection center →",
-    crossGuideHref: "/guias/como-organizar-un-centro-de-acopio",
     crossCompareLink: "On Excel? Compare the spreadsheet with Araguaney →",
     crumbHome: "Home",
     crumbSelf: "Collection center",
+  },
+  pt: {
+    metaTitle: "Centro de coleta: o que é e software para gerenciá-lo",
+    ogTitle: "Software para centro de coleta | Araguaney",
+    description:
+      "O que é um centro de coleta e de que software ele precisa? O Araguaney padroniza o registro por item, as caixas homogêneas com QR, o manifesto exportável e o painel nacional em tempo real.",
+    ogEyebrow: "Centro de coleta",
+    eyebrow: "Software para centros de coleta",
+    h1: "O padrão para registrar, embalar e enviar as doações do seu centro de coleta",
+    heroP:
+      "O Araguaney registra cada doação em espécie item por item, embala tudo em caixas homogêneas com QR e consolida em paletes e remessas com manifesto exportável: o mesmo padrão que dezenas de centros de coleta usam para se coordenar entre si.",
+    heroCta: "Cadastrar meu centro de coleta",
+    whatH2: "O que é um centro de coleta?",
+    whatP:
+      "Um centro de coleta, também chamado de ponto de coleta ou posto de arrecadação, recebe doações em espécie (medicamentos, alimentos, água, higiene, ferramentas) para encaminhá-las às áreas atingidas por uma emergência. Quando vários centros trabalham cada um com seu próprio método, é impossível saber o que há disponível no país ou preparar uma remessa que cumpra as regras de um regime de ajuda humanitária: caixas homogêneas e manifesto detalhado. Sem essa ordem, as remessas ficam travadas.",
+    differsH2: "Tudo o que um centro de coleta precisa",
+    differs: [
+      { icon: "📦", title: "Caixa homogênea + QR", desc: "Um só produto, lote e validade por caixa. QR e etiqueta impressos ao lacrar: rastreável de ponta a ponta." },
+      { icon: "📋", title: "Manifesto exportável", desc: "Packing list pronto para a alfândega em um clique, gerado a partir dos paletes e caixas de cada remessa." },
+      { icon: "🗺️", title: "Painel nacional em tempo real", desc: "Soma o estoque de todos os centros de coleta conectados: o que há, quanto e onde." },
+      { icon: "💊", title: "Validação de medicamentos", desc: "Validade mínima, denominação INN e bloqueio de substâncias controladas segundo as diretrizes da OMS." },
+      { icon: "🔒", title: "Privacidade mínima por design", desc: "Nada é registrado sobre as pessoas beneficiárias. No balcão a doação é anônima por padrão e registrar quem doa é uma opção, com prazo declarado e exclusão automática." },
+    ],
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "O que é um centro de coleta?", a: "É um ponto físico onde as doações em espécie são recebidas, separadas e preparadas para serem encaminhadas às áreas atingidas por uma emergência. Ele não entrega ajuda ao beneficiário final: prepara e consolida a carga para o envio." },
+      { q: "Quanto custa o software do Araguaney?", a: "É gratuito para centros de coleta e coordenações humanitárias: registro por item, caixas com QR, manifestos e painel agregado, sem custo de licença nem limite de caixas." },
+      { q: "Qual a diferença entre o Araguaney e uma planilha?", a: "Ele valida regras de doação (validade, controlados), gera QR e manifestos automaticamente, registra a rastreabilidade de cada caixa até a remessa e soma o estoque de vários centros em um painel nacional, coisas que uma planilha não faz." },
+      { q: "Pode ser usado em qualquer emergência?", a: "Sim. O padrão é genérico: terremotos, enchentes, incêndios ou crises migratórias. Não está preso a um evento específico." },
+    ],
+    finalH2: "Conecte seu centro de coleta ao padrão nacional",
+    finalCta: "Cadastrar meu centro de coleta",
+    crossHumanitarianText: "Coordena ajuda para outro tipo de emergência? ",
+    crossHumanitarianLink: "Conheça o Araguaney para ajuda humanitária →",
+    crossGuideLink: "Guia: como organizar um centro de coleta →",
+    crossCompareLink: "Usa Excel? Compare a planilha com o Araguaney →",
+    crumbHome: "Início",
+    crumbSelf: "Centro de coleta",
   },
 }
 
@@ -172,7 +204,7 @@ export default async function CollectionCenterPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -265,12 +297,12 @@ export default async function CollectionCenterPage({
           </CtaLink>
           <p className="text-[13.5px] mb-2" style={{ color: "#6E6557" }}>
             {c.crossHumanitarianText}
-            <Link href={c.crossHumanitarianHref} style={{ color: "#1F5E8C", fontWeight: 600 }}>
+            <Link href={localizedPath("ayuda-humanitaria", locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
               {c.crossHumanitarianLink}
             </Link>
           </p>
           <p className="text-[13.5px] mb-2" style={{ color: "#6E6557" }}>
-            <Link href={c.crossGuideHref} style={{ color: "#1F5E8C", fontWeight: 600 }}>
+            <Link href={localizedPath("guias/como-organizar-un-centro-de-acopio", locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
               {c.crossGuideLink}
             </Link>
           </p>

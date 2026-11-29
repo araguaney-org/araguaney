@@ -39,6 +39,19 @@ const UI: Record<SiteLocale, { metaTitle: string; ogTitle: string; description: 
     crumbHome: "Home",
     crumbSelf: "What's new",
   },
+  pt: {
+    metaTitle: "Novidades",
+    ogTitle: "Novidades — Araguaney",
+    description:
+      "Novidades do Araguaney: as últimas melhorias do software para centros de coleta: painel nacional, manifesto, transferências, mensagens, relatórios e mais.",
+    ogEyebrow: "Novidades",
+    eyebrow: "Novidades",
+    h1: "Novidades",
+    lead: "O que lançamos de mais recente no Araguaney. Seguimos melhorando o padrão para centros de coleta.",
+    latestLabel: "Última atualização",
+    crumbHome: "Início",
+    crumbSelf: "Novidades",
+  },
 }
 
 const TAG_STYLE = { background: "#FBEFC9", color: "#8A6A16", border: "1px solid #EAD9B0" }
@@ -83,7 +96,7 @@ export default async function ChangelogPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

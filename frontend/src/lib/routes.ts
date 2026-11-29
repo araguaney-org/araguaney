@@ -7,18 +7,16 @@ export const DEFAULT_LOCALE: Locale = "es"
 
 /* Los idiomas en los que existe el sitio público completo.
  *
- * El portugués (pt-BR) llegó para quien usa la app nativa en Brasil: existe en
- * el panel, en las páginas que la app enlaza (textos legales, registro de
- * centro, entrada por invitación) y, desde la Fase 33, en todas las guías. No
- * en las páginas de posicionamiento. Cada ruta declara en qué idiomas existe dándole o no un slug
- * `pt` en `ROUTE_SLUGS`; las páginas que solo existen en español e inglés se
- * tipan con `SiteLocale`, y así el compilador avisa si alguna recibiera un
- * idioma que no tiene. */
-export type SiteLocale = "es" | "en"
-export const SITE_LOCALES: SiteLocale[] = ["es", "en"]
+ * Desde la Fase 34 son los tres: el portugués (pt-BR) dejó de limitarse al
+ * panel, a las páginas que enlaza la app nativa y a las guías, y cubre también
+ * las páginas públicas. `SiteLocale` se conserva como alias de `Locale` para no
+ * reescribir cada firma; una ruta sin slug `pt` en `ROUTE_SLUGS` sigue
+ * redirigiendo a su versión en español. */
+export type SiteLocale = Locale
+export const SITE_LOCALES: SiteLocale[] = LOCALES
 
 export function resolveSiteLocale(value: string | undefined): SiteLocale {
-  return value === "en" ? "en" : "es"
+  return resolveLocale(value)
 }
 
 /** Etiqueta BCP 47 de cada idioma, para `<html lang>`, hreflang y `Intl`. */
@@ -60,10 +58,10 @@ export function resolveLocale(value: string | undefined): Locale {
 // `pt` es opcional: solo lo tienen las rutas que existen en portugués. Una ruta
 // sin slug `pt`, pedida con el prefijo /pt, redirige a su versión en español.
 export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }> = {
-  "": { es: "", en: "" }, // home
-  "centro-de-acopio": { es: "centro-de-acopio", en: "collection-center" },
+  "": { es: "", en: "", pt: "" }, // home
+  "centro-de-acopio": { es: "centro-de-acopio", en: "collection-center", pt: "centro-de-coleta" },
   "registrar-centro": { es: "registrar-centro", en: "register-center", pt: "cadastrar-centro" },
-  donar: { es: "donar", en: "donate" },
+  donar: { es: "donar", en: "donate", pt: "doar" },
   "donar/confirmar": {
     es: "donar/confirmar",
     en: "donate/confirm",
@@ -79,21 +77,22 @@ export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }
   // Ninguna de las dos va al sitemap: sin token no hay nada que indexar.
   unirse: { es: "unirse", en: "join", pt: "participar" },
   "unirse/confirmar": { es: "unirse/confirmar", en: "join/confirm", pt: "participar/confirmar" },
-  "ayuda-humanitaria": { es: "ayuda-humanitaria", en: "humanitarian-aid" },
+  "ayuda-humanitaria": { es: "ayuda-humanitaria", en: "humanitarian-aid", pt: "ajuda-humanitaria" },
   "alternativa-a-excel-para-donaciones": {
     es: "alternativa-a-excel-para-donaciones",
     en: "donation-spreadsheet-alternative",
+    pt: "alternativa-a-planilha-para-doacoes",
   },
-  "como-funciona": { es: "como-funciona", en: "how-it-works" },
-  "nosotros": { es: "nosotros", en: "about" },
-  "centro-de-acopio-mexico": { es: "centro-de-acopio-mexico", en: "collection-center-mexico" },
-  "preguntas-frecuentes": { es: "preguntas-frecuentes", en: "faq" },
-  "novedades": { es: "novedades", en: "whats-new" },
+  "como-funciona": { es: "como-funciona", en: "how-it-works", pt: "como-funciona" },
+  "nosotros": { es: "nosotros", en: "about", pt: "sobre" },
+  "centro-de-acopio-mexico": { es: "centro-de-acopio-mexico", en: "collection-center-mexico", pt: "centro-de-coleta-mexico" },
+  "preguntas-frecuentes": { es: "preguntas-frecuentes", en: "faq", pt: "perguntas-frequentes" },
+  "novedades": { es: "novedades", en: "whats-new", pt: "novidades" },
   "aviso-de-privacidad": { es: "aviso-de-privacidad", en: "privacy", pt: "privacidade" },
   "terminos": { es: "terminos", en: "terms", pt: "termos" },
   "terminos-de-donacion": { es: "terminos-de-donacion", en: "donation-terms", pt: "termos-de-doacao" },
   "politica-de-aceptacion": { es: "politica-de-aceptacion", en: "donation-acceptance-policy", pt: "politica-de-aceitacao" },
-  "contacto": { es: "contacto", en: "contact" },
+  "contacto": { es: "contacto", en: "contact", pt: "contato" },
   "guias": { es: "guias", en: "guides", pt: "guias" },
   "guias/como-organizar-un-centro-de-acopio": {
     es: "guias/como-organizar-un-centro-de-acopio",
@@ -197,19 +196,19 @@ export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }
     en: "guides/how-to-help-after-a-disaster",
     pt: "guias/como-ajudar-depois-de-um-desastre",
   },
-  "glosario": { es: "glosario", en: "glossary" },
-  "necesidades": { es: "necesidades", en: "needs" },
-  "necesidades/medicamentos": { es: "necesidades/medicamentos", en: "needs/medicine" },
-  "necesidades/insumos-medicos": { es: "necesidades/insumos-medicos", en: "needs/medical-supplies" },
-  "necesidades/alimentos": { es: "necesidades/alimentos", en: "needs/food" },
-  "necesidades/agua": { es: "necesidades/agua", en: "needs/water" },
-  "necesidades/higiene": { es: "necesidades/higiene", en: "needs/hygiene" },
-  "necesidades/herramientas": { es: "necesidades/herramientas", en: "needs/tools" },
-  "necesidades/equipo-de-rescate": { es: "necesidades/equipo-de-rescate", en: "needs/rescue-gear" },
-  "escenarios/inundaciones": { es: "escenarios/inundaciones", en: "scenarios/floods" },
-  "escenarios/incendios": { es: "escenarios/incendios", en: "scenarios/fires" },
-  "escenarios/crisis-migratoria": { es: "escenarios/crisis-migratoria", en: "scenarios/migration-crisis" },
-  "escenarios/sismo": { es: "escenarios/sismo", en: "scenarios/earthquake" },
+  "glosario": { es: "glosario", en: "glossary", pt: "glossario" },
+  "necesidades": { es: "necesidades", en: "needs", pt: "necessidades" },
+  "necesidades/medicamentos": { es: "necesidades/medicamentos", en: "needs/medicine", pt: "necessidades/medicamentos" },
+  "necesidades/insumos-medicos": { es: "necesidades/insumos-medicos", en: "needs/medical-supplies", pt: "necessidades/insumos-medicos" },
+  "necesidades/alimentos": { es: "necesidades/alimentos", en: "needs/food", pt: "necessidades/alimentos" },
+  "necesidades/agua": { es: "necesidades/agua", en: "needs/water", pt: "necessidades/agua" },
+  "necesidades/higiene": { es: "necesidades/higiene", en: "needs/hygiene", pt: "necessidades/higiene" },
+  "necesidades/herramientas": { es: "necesidades/herramientas", en: "needs/tools", pt: "necessidades/ferramentas" },
+  "necesidades/equipo-de-rescate": { es: "necesidades/equipo-de-rescate", en: "needs/rescue-gear", pt: "necessidades/equipamento-de-resgate" },
+  "escenarios/inundaciones": { es: "escenarios/inundaciones", en: "scenarios/floods", pt: "cenarios/enchentes" },
+  "escenarios/incendios": { es: "escenarios/incendios", en: "scenarios/fires", pt: "cenarios/incendios" },
+  "escenarios/crisis-migratoria": { es: "escenarios/crisis-migratoria", en: "scenarios/migration-crisis", pt: "cenarios/crise-migratoria" },
+  "escenarios/sismo": { es: "escenarios/sismo", en: "scenarios/earthquake", pt: "cenarios/terremoto" },
   // More routes migrate here in subs 2d–4 (eventos, qr, …).
 }
 
@@ -258,4 +257,9 @@ export function resolveSlug(locale: Locale, slug: string): RouteKey | null {
 // The canonical (Spanish) slug used inside the app/[lang] tree for a key.
 export function canonicalSlug(key: RouteKey): string {
   return ROUTE_SLUGS[key].es
+}
+
+/** Enlaces del selector de idioma: la misma ruta en cada idioma que la tiene. */
+export function localeLinksFor(key: RouteKey): Partial<Record<Locale, string>> {
+  return Object.fromEntries(routeLocales(key).map((l) => [l, localizedPath(key, l)]))
 }

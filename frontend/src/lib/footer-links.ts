@@ -15,17 +15,17 @@ import { localizedPath, resolveLocale, type Locale, type RouteKey } from "@/lib/
  */
 const RESOURCE_KEYS: readonly { key: RouteKey; label: Record<Locale, string> }[] = [
   { key: "guias", label: { es: "Guías", en: "Guides", pt: "Guias" } },
-  { key: "necesidades", label: { es: "Necesidades", en: "Needs", pt: "Necessidades (em espanhol)" } },
-  { key: "ayuda-humanitaria", label: { es: "Ayuda humanitaria", en: "Humanitarian aid", pt: "Ajuda humanitária (em espanhol)" } },
+  { key: "necesidades", label: { es: "Necesidades", en: "Needs", pt: "Necessidades" } },
+  { key: "ayuda-humanitaria", label: { es: "Ayuda humanitaria", en: "Humanitarian aid", pt: "Ajuda humanitária" } },
   {
     key: "centro-de-acopio-mexico",
     label: {
       es: "Centros de acopio en México",
       en: "Collection centers in Mexico",
-      pt: "Centros de coleta no México (em espanhol)",
+      pt: "Centros de coleta no México",
     },
   },
-  { key: "glosario", label: { es: "Glosario", en: "Glossary", pt: "Glossário (em espanhol)" } },
+  { key: "glosario", label: { es: "Glosario", en: "Glossary", pt: "Glossário" } },
 ]
 
 export interface FooterLink {

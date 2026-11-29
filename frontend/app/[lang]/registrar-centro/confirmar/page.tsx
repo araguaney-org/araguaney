@@ -4,7 +4,7 @@ import HomeFooter from "@/components/HomeFooter"
 import ConfirmCenterApplication, { type ConfirmLabels } from "@/components/ConfirmCenterApplication"
 import { getDictionary } from "@/lib/i18n"
 import { alternates } from "@/lib/seo"
-import { type Locale, localizedPath } from "@/lib/routes"
+import { type Locale, localeLinksFor, localizedPath } from "@/lib/routes"
 
 const KEY = "registrar-centro/confirmar"
 
@@ -97,7 +97,7 @@ export default async function ConfirmCenterApplicationPage({
 
   return (
     <div style={{ background: "#FBF7EE", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <HomeNav dict={dict.nav} locale={locale} localeLinks={{ es: localizedPath("", "es"), en: localizedPath("", "en") }} />
+      <HomeNav dict={dict.nav} locale={locale} localeLinks={localeLinksFor("")} />
       <div className="h-[56px] md:hidden" />
 
       <div className="flex-1 flex items-center justify-center px-5 py-16 md:py-24">

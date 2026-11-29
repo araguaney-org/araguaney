@@ -101,6 +101,43 @@ const CONTENT: Record<SiteLocale, Content> = {
       successBody: "We'll get back to you within 48 business hours.",
     },
   },
+  pt: {
+    metaTitle: "Contato",
+    description:
+      "Fale conosco para incluir o seu centro de coleta na coordenação nacional de ajuda humanitária.",
+    eyebrow: "Vamos conversar",
+    h1a: "A sua fundação coordena um centro",
+    h1Md: " de coleta",
+    h1End: "?",
+    lead: "Junte-se à rede. Ajudamos você a cadastrar o seu centro e a padronizar o seu estoque com o dos demais.",
+    info: [
+      { title: "E-mail", val: contactEmail("hola") },
+      { title: "Cadastro de centro", val: "Resposta em até 48 horas úteis" },
+      { title: "Centros ativos", val: "Operando no México · vários destinos" },
+    ],
+    privacyLabel: "Privacidade.",
+    privacyText:
+      " Não coletamos nenhum dado de pessoas beneficiárias. Este formulário serve apenas para entrarmos em contato com a sua organização.",
+    form: {
+      name: "Nome",
+      namePlaceholder: "Seu nome",
+      org: "Organização",
+      orgPlaceholder: "Sua fundação",
+      email: "E-mail",
+      emailPlaceholder: "voce@email.org",
+      helpTitle: "Como podemos ajudar?",
+      typeAlta: "Cadastrar um centro",
+      typeVoluntario: "Participar como voluntário",
+      typeConsulta: "Outra dúvida",
+      message: "Mensagem",
+      messagePlaceholder: "Conte-nos sobre o seu centro.",
+      submit: "Enviar mensagem",
+      submitting: "Enviando…",
+      turnstileError: "Conclua a verificação de segurança.",
+      successTitle: "Mensagem enviada",
+      successBody: "Entraremos em contato com você em até 48 horas úteis.",
+    },
+  },
 }
 
 // Static per-item styling (colors are presentation, not translatable content).
@@ -138,7 +175,7 @@ export default async function ContactoPage({
       <HomeNav
         dict={dict.nav}
         locale={locale}
-        localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+        localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
       />
       {/* Compensa el HomeNav fijo en móvil para que el contenido no quede debajo. */}
       <div className="h-[56px] md:hidden" />

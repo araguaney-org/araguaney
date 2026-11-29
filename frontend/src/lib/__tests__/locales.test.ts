@@ -10,9 +10,9 @@ import {
   ROUTE_SLUGS,
 } from "@/lib/routes"
 
-/* Portugués (pt-BR): existe en el panel, en las páginas que enlaza la app
- * nativa y, desde la Fase 33, en todas las guías. No en el resto del sitio.
- * Estas pruebas fijan esa frontera. */
+/* Portugués (pt-BR): desde la Fase 34 existe en todo el sitio público, igual
+ * que el español y el inglés. Estas pruebas fijan que ninguna ruta se quede
+ * sin su versión y que los slugs no choquen entre sí. */
 
 function keyPaths(value: unknown, prefix = ""): string[] {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -21,20 +21,6 @@ function keyPaths(value: unknown, prefix = ""): string[] {
   return [prefix]
 }
 
-const PT_ROUTES = [
-  "terminos",
-  "aviso-de-privacidad",
-  "terminos-de-donacion",
-  "politica-de-aceptacion",
-  "registrar-centro",
-  "registrar-centro/confirmar",
-  "unirse",
-  "unirse/confirmar",
-  "donar/confirmar",
-] as const
-
-const GUIDE_ROUTES = ROUTE_KEYS.filter((k) => k === "guias" || k.startsWith("guias/"))
-
 describe("pt-BR", () => {
   it("the panel dictionary has exactly the keys of the Spanish one", () => {
     // Una clave faltante es un texto vacío en el panel; una de más, una que
@@ -42,9 +28,9 @@ describe("pt-BR", () => {
     expect(keyPaths(pt)).toEqual(keyPaths(es))
   })
 
-  it("exists exactly on the pages the native app links to and on the guides", () => {
-    const withPt = ROUTE_KEYS.filter((k) => routeLocales(k).includes("pt"))
-    expect([...withPt].sort()).toEqual([...PT_ROUTES, ...GUIDE_ROUTES].sort())
+  it("every public route exists in Portuguese", () => {
+    const withoutPt = ROUTE_KEYS.filter((k) => !routeLocales(k).includes("pt"))
+    expect(withoutPt).toEqual([])
   })
 
   it("routes resolve both ways", () => {
@@ -53,15 +39,18 @@ describe("pt-BR", () => {
     expect(resolveSlug("pt", "participar/confirmar")).toBe("unirse/confirmar")
   })
 
-  it("a page without Portuguese links to its Spanish version", () => {
-    expect(localizedPath("glosario", "pt")).toBe("/glosario")
-    expect(localizedPath("", "pt")).toBe("/")
+  it("the pages that used to fall back to Spanish now have their own URL", () => {
+    expect(localizedPath("", "pt")).toBe("/pt")
+    expect(localizedPath("glosario", "pt")).toBe("/pt/glossario")
+    expect(localizedPath("necesidades/equipo-de-rescate", "pt")).toBe("/pt/necessidades/equipamento-de-resgate")
+    expect(localizedPath("escenarios/inundaciones", "pt")).toBe("/pt/cenarios/enchentes")
+    expect(resolveSlug("pt", "contato")).toBe("contacto")
   })
 
   it("no Portuguese slug collides with another route", () => {
     // Un slug puede repetirse entre idiomas de la misma ruta (/guias en
     // español y en portugués), nunca entre dos rutas distintas.
-    for (const key of [...PT_ROUTES, ...GUIDE_ROUTES]) {
+    for (const key of ROUTE_KEYS) {
       const pt = ROUTE_SLUGS[key].pt as string
       const owners = ROUTE_KEYS.filter((k) => Object.values(ROUTE_SLUGS[k]).includes(pt))
       expect(owners).toEqual([key])

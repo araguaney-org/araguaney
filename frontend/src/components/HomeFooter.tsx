@@ -30,15 +30,15 @@ export default function HomeFooter({ dict, locale = "es" }: Props) {
   const links: readonly { href: string; label: string; external?: boolean }[] = [
     {
       href: localizedPath("nosotros", locale),
-      label: { es: "Nosotros", en: "About", pt: "Sobre nós (em espanhol)" }[resolveLocale(locale)],
+      label: { es: "Nosotros", en: "About", pt: "Sobre nós" }[resolveLocale(locale)],
     },
     {
       href: localizedPath("preguntas-frecuentes", locale),
-      label: { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes (em espanhol)" }[resolveLocale(locale)],
+      label: { es: "Preguntas frecuentes", en: "FAQ", pt: "Perguntas frequentes" }[resolveLocale(locale)],
     },
     {
       href: localizedPath("novedades", locale),
-      label: { es: "Novedades", en: "What's new", pt: "Novidades (em espanhol)" }[resolveLocale(locale)],
+      label: { es: "Novedades", en: "What's new", pt: "Novidades" }[resolveLocale(locale)],
     },
     { href: legal.privacy, label: dict.privacyLink },
     { href: legal.terms, label: dict.termsLink },

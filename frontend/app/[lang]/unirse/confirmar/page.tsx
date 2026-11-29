@@ -3,7 +3,7 @@ import HomeNav from "@/components/HomeNav"
 import HomeFooter from "@/components/HomeFooter"
 import ConfirmJoinRequest, { type ConfirmJoinLabels } from "@/components/ConfirmJoinRequest"
 import { getDictionary } from "@/lib/i18n"
-import { type Locale, localizedPath, resolveLocale } from "@/lib/routes"
+import { type Locale, localeLinksFor, localizedPath, resolveLocale } from "@/lib/routes"
 
 const LABELS: Record<Locale, { metaTitle: string; labels: ConfirmJoinLabels }> = {
   es: {
@@ -106,7 +106,7 @@ export default async function ConfirmJoinPage({
 
   return (
     <div style={{ background: "#FBF7EE", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <HomeNav dict={dict.nav} locale={locale} localeLinks={{ es: localizedPath("", "es"), en: localizedPath("", "en") }} />
+      <HomeNav dict={dict.nav} locale={locale} localeLinks={localeLinksFor("")} />
       <div className="h-[56px] md:hidden" />
       <main className="flex-1 flex items-center justify-center px-5 py-16 md:py-24">
         <ConfirmJoinRequest token={token ?? null} labels={LABELS[locale].labels} />

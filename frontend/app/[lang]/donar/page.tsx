@@ -20,6 +20,11 @@ const META: Record<SiteLocale, { title: string; description: string }> = {
     description:
       "Register what you are donating and get a QR code. At the collection center they simply verify what you bring, without re-entering everything.",
   },
+  pt: {
+    title: "Registre sua doação antes de levá-la",
+    description:
+      "Registre o que você vai doar e receba um QR code. No centro de coleta só conferem o que você leva, sem precisar cadastrar tudo de novo.",
+  },
 }
 
 const LABELS: Record<SiteLocale, DonationFormLabels> = {
@@ -69,6 +74,29 @@ const LABELS: Record<SiteLocale, DonationFormLabels> = {
     turnstileError: "We could not verify you are human. Reload the page and try again.",
     requiredError: "We need your name, your email and at least one line of what you are donating.",
   },
+  pt: {
+    firstName: "Nome", lastName: "Sobrenome", email: "E-mail",
+    phone: "Telefone", phoneHint: "Opcional. Só para o caso de o centro precisar falar com você.",
+    center: "Centro aonde você pretende levá-la", centerNone: "Ainda não decidi",
+    centerHint: "Você pode mudar de ideia: qualquer centro pode receber o seu código.",
+    campaign: "Campanha", campaignNone: "Doações gerais",
+    campaignHint: "Se você não escolher, sua doação entra nas doações gerais.",
+    itemsTitle: "O que você vai doar?",
+    itemsHint: "Escreva do jeito que você falaria: “20 latas de atum”, “3 cobertores”. Não precisa saber nomes técnicos.",
+    itemDescription: "O que é", itemQuantity: "Quantidade", itemUnit: "Unidade (latas, kg, peças…)",
+    addItem: "+ Adicionar outro", removeItem: "Remover",
+    notes: "Algo mais que devamos saber (opcional)",
+    termsLabel: "Entendo e aceito que doar é transferir a propriedade de forma irrevogável e sem contrapartida: não posso escolher quem recebe no destino, nem pedir que me devolvam os bens, nem exigir que minha doação viaje junta.",
+    termsError: "Para registrar sua doação, é preciso aceitar os Termos de Doação.",
+    submit: "Registrar minha doação", submitting: "Registrando…",
+    successTitle: "Confira seu e-mail",
+    successBody: "Enviamos um link para confirmar. Ao confirmar, você vai receber o QR code para levar ao centro.",
+    resendPrompt: "Não chegou? Confira a pasta de spam. Se mesmo assim não aparecer, podemos enviar de novo (o link anterior vai deixar de funcionar).",
+    resend: "Reenviar o e-mail", resending: "Reenviando…",
+    resendDone: "Pronto, enviamos de novo. Pode levar alguns minutos para chegar.",
+    turnstileError: "Não conseguimos verificar que você é uma pessoa. Recarregue a página e tente de novo.",
+    requiredError: "Faltam seu nome, seu e-mail ou pelo menos uma linha do que você vai doar.",
+  },
 }
 
 export async function generateMetadata({
@@ -96,7 +124,11 @@ export default async function DonatePage({
       <HomeNav
         dict={dict.nav}
         locale={lang}
-        localeLinks={{ es: localizedPath("donar", "es"), en: localizedPath("donar", "en") }}
+        localeLinks={{
+          es: localizedPath("donar", "es"),
+          en: localizedPath("donar", "en"),
+          pt: localizedPath("donar", "pt"),
+        }}
       />
       <main className="mx-auto max-w-2xl px-4 py-12">
         <h1 className="font-serif text-3xl font-bold text-zinc-900">{META[lang].title}</h1>

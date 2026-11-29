@@ -59,6 +59,23 @@ const UI: Record<SiteLocale, {
     crumbNeeds: "Needs",
     ogEyebrow: "Needs",
   },
+  pt: {
+    eyebrow: "O que falta",
+    donate: (l) => `Doar ${l.toLowerCase()}`,
+    availableNow: "Disponível agora nos centros ativos",
+    boxes: "caixas",
+    updatedEvery: "Atualizado a cada 5 minutos",
+    units: "unidades",
+    accepted: "O que é aceito",
+    rejected: "O que não é aceito",
+    registerCta: (l) => `Registre doações de ${l.toLowerCase()} com o Araguaney`,
+    start: "Começar agora",
+    seeAll: "Ver tudo o que falta",
+    guideLink: "Guia completo: o que pode ser doado →",
+    crumbHome: "Início",
+    crumbNeeds: "O que falta",
+    ogEyebrow: "O que falta",
+  },
 }
 
 export async function generateMetadata({
@@ -125,7 +142,11 @@ export default async function NeedsCategoryPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(key, "es"), en: localizedPath(key, "en") }}
+          localeLinks={{
+            es: localizedPath(key, "es"),
+            en: localizedPath(key, "en"),
+            pt: localizedPath(key, "pt"),
+          }}
         />
         <div className="h-[56px] md:hidden" />
 

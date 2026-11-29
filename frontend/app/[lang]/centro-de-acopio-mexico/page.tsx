@@ -95,6 +95,35 @@ const CONTENT: Record<SiteLocale, Content> = {
     crumbHome: "Home",
     crumbSelf: "Collection center in Mexico",
   },
+  pt: {
+    metaTitle: "Centro de coleta no México",
+    ogTitle: "Centro de coleta no México — Araguaney",
+    description:
+      "Como montar um centro de coleta no México? O Araguaney padroniza o registro de doações (identificação no padrão COFEPRIS), as caixas com QR e o manifesto para a alfândega (SAT). Grátis.",
+    ogEyebrow: "México",
+    eyebrow: "México",
+    h1: "Centro de coleta no México",
+    heroP:
+      "No México, os centros de coleta se multiplicam a cada emergência: na Cidade do México, em Monterrey, Guadalajara e dezenas de outras cidades. O Araguaney oferece a eles um padrão comum para registrar doações em espécie, embalá-las bem e preparar envios que cumpram as regras, seja qual for a cidade de onde operam.",
+    cofeprisH2: "Identificação de medicamentos (COFEPRIS)",
+    cofeprisP:
+      "No México, os medicamentos são identificados e regulados pela COFEPRIS. Para que uma doação de medicamentos possa ser usada e enviada, ela precisa estar bem identificada: denominação (DCI), lote e validade legíveis, e prazo de validade restante suficiente. O Araguaney captura esses dados no registro por item e aplica as regras da OMS (validade mínima, bloqueio de controlados) no momento do recebimento, de modo que o que é lacrado já chega identificado e em ordem.",
+    aduanaH2: "Alfândega e importação humanitária (SAT)",
+    aduanaP:
+      "Quando a ajuda cruza a fronteira, a autoridade aduaneira (SAT) precisa verificar rapidamente o que contém cada volume. Um envio mal documentado fica retido. O Araguaney gera o manifesto / packing list automaticamente a partir das caixas homogêneas e dos paletes de cada envio, com classificação reconhecida (IFRC/ICRC, UNSPSC): o que a alfândega precisa para verificar o conteúdo sem abrir cada caixa.",
+    aduanaNote:
+      "Esta página é orientativa e não constitui assessoria jurídica nem aduaneira. Consulte sempre a regulamentação vigente e a autoridade competente para o seu caso.",
+    aduanaGuideLink: "Guia completo: como preparar carga humanitária para a alfândega →",
+    howH2: "Como o Araguaney ajuda",
+    howP:
+      "Registro por item com regras de qualidade, caixas homogêneas com QR e etiqueta, paletes e envios com manifesto exportável, e um painel nacional que soma o estoque de todos os centros conectados. O mesmo padrão, onde quer que o seu centro opere.",
+    finalH2: "Cadastre o seu centro de coleta no México",
+    finalCta: "Cadastrar meu centro de coleta",
+    crossPillarLink: "O que é um centro de coleta e de que software ele precisa →",
+    crossNeedsLink: "Ver o que está faltando agora nos centros →",
+    crumbHome: "Início",
+    crumbSelf: "Centro de coleta no México",
+  },
 }
 
 export async function generateMetadata({
@@ -136,7 +165,7 @@ export default async function MexicoPage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 

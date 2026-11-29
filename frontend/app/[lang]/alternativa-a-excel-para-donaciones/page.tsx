@@ -57,9 +57,7 @@ interface Content {
   finalCta: string
   crossPillarText: string
   crossPillarLink: string
-  crossPillarHref: string
   crossGuideLink: string
-  crossGuideHref: string
   crumbHome: string
   crumbSelf: string
 }
@@ -124,9 +122,7 @@ const CONTENT: Record<SiteLocale, Content> = {
     finalCta: "Empezar gratis",
     crossPillarText: "¿Quieres ver todo lo que hace por un centro de acopio? ",
     crossPillarLink: "Software para centro de acopio →",
-    crossPillarHref: "/centro-de-acopio",
     crossGuideLink: "Guía: software gratis para gestionar donaciones en una ONG →",
-    crossGuideHref: "/guias/software-gratis-para-gestionar-donaciones-ong",
     crumbHome: "Inicio",
     crumbSelf: "Alternativa a Excel",
   },
@@ -188,11 +184,71 @@ const CONTENT: Record<SiteLocale, Content> = {
     finalCta: "Start free",
     crossPillarText: "Want to see everything it does for a collection center? ",
     crossPillarLink: "Collection center software →",
-    crossPillarHref: "/humanitarian-aid",
     crossGuideLink: "Guide: free donation software for an NGO →",
-    crossGuideHref: "/guias/software-gratis-para-gestionar-donaciones-ong",
     crumbHome: "Home",
     crumbSelf: "Spreadsheet alternative",
+  },
+  pt: {
+    metaTitle: "Alternativa ao Excel para gerenciar doações",
+    ogTitle: "Alternativa ao Excel para doações | Araguaney",
+    description:
+      "Excel ou WhatsApp para o seu centro de coleta? Compare a planilha com o Araguaney: rastreabilidade, QR, manifesto para a alfândega, validação da OMS e painel nacional, de graça.",
+    ogEyebrow: "Comparativo",
+    eyebrow: "Excel vs Araguaney",
+    h1: "A alternativa à planilha para gerenciar doações em espécie",
+    heroP:
+      "Excel, Google Sheets e grupos de WhatsApp funcionam até chegar a primeira remessa grande: sem rastreabilidade, sem QR, sem manifesto e sem como somar o estoque entre centros. O Araguaney faz exatamente isso, com o padrão que dezenas de centros de coleta já usam, e é gratuito.",
+    heroCta: "Começar grátis",
+    problemH2: "Por que a planilha não dá conta",
+    problemP:
+      "Uma planilha basta para anotar quatro caixas. Mas um centro de coleta de verdade recebe centenas de itens com lotes e validades diferentes, precisa preparar remessas que cumpram o regime aduaneiro e, se coordena com outros centros, precisa saber o que há no país inteiro. É aí que a planilha quebra:",
+    problems: [
+      { icon: "🕳️", title: "Zero rastreabilidade", desc: "Uma célula não sabe qual caixa foi para qual palete nem para qual remessa. Quando algo se perde, ninguém consegue rastrear." },
+      { icon: "⏳", title: "Não valida validade nem controlados", desc: "Nada impede lacrar um medicamento vencido ou uma substância controlada. A planilha não conhece as regras da OMS." },
+      { icon: "🏷️", title: "Sem QR nem etiqueta", desc: "Não gera códigos nem etiquetas: cada caixa é identificada à mão, sem código único." },
+      { icon: "📄", title: "Sem manifesto para a alfândega", desc: "O packing list é montado à mão, com erros, e raramente cumpre o que uma remessa humanitária exige." },
+      { icon: "🔀", title: "Caos de versões", desc: "«coleta_final_v3_AGORA_VAI.xlsx». Várias pessoas editando, cópias que não batem, dados sobrescritos." },
+      { icon: "🌎", title: "Não soma entre centros", desc: "Cada planilha é uma ilha. É impossível ver o estoque nacional ou saber o que falta e onde." },
+    ],
+    tableH2: "Planilha vs Araguaney, lado a lado",
+    tableIntro: "O que cada uma faz quando a coleta deixa de ser um punhado de caixas.",
+    colCap: "Recurso",
+    colSheet: "Planilha / WhatsApp",
+    colAra: "Araguaney",
+    rows: [
+      { cap: "Registro por item (categoria, lote, validade)", sheet: "Manual, sem estrutura", ara: "Estruturado e validado" },
+      { cap: "Validação de validade e regras da OMS", sheet: "Não", ara: "Sim, automática" },
+      { cap: "Bloqueio de medicamentos controlados", sheet: "Não", ara: "Sim, no recebimento" },
+      { cap: "QR + etiqueta por caixa", sheet: "Não", ara: "Gerados ao lacrar" },
+      { cap: "Manifesto / packing list para a alfândega", sheet: "À mão, com erros", ara: "Exportável em um clique" },
+      { cap: "Rastreabilidade caixa → palete → remessa", sheet: "Não", ara: "De ponta a ponta" },
+      { cap: "Painel nacional agregado em tempo real", sheet: "Não", ara: "Sim" },
+      { cap: "Coordenação entre vários centros", sheet: "Cada planilha é uma ilha", ara: "Um mesmo padrão" },
+      { cap: "Dados pessoais no mínimo", sheet: "Depende de quem preenche", ara: "Nenhum de beneficiários; de quem doa, com prazo e exclusão" },
+      { cap: "Custo", sheet: "«Grátis», mas custa em erros", ara: "Grátis, sem limite de caixas" },
+    ],
+    whenH2: "Quando uma planilha basta?",
+    templateP:
+      "Se esse é o seu caso, comece com um formulário de doações recebidas, ou modelo de controle de doações, que já segue o padrão: uma linha por caixa, com produto, lote, validade, quantidade e peso. Abre no Excel, no Google Sheets ou no LibreOffice.",
+    templateCta: "Baixar o modelo grátis (CSV para Excel)",
+    whenP1:
+      "Sejamos honestos: se você está juntando algumas caixas para um envio único e pequeno, uma planilha está ótima. Você não precisa de um sistema para isso, e montar um seria exagero.",
+    whenP2:
+      "O Araguaney faz sentido quando a coleta fica séria: quando você recebe estoque todos os dias, quando suas remessas precisam passar pela alfândega com um manifesto formal ou quando você coordena com outros centros que precisam falar a mesma língua. Aí a ordem deixa de ser um luxo e passa a ser o que faz a ajuda chegar.",
+    faqTitle: "Perguntas frequentes",
+    faq: [
+      { q: "O Excel serve para gerenciar doações em espécie?", a: "Para uma coleta pequena e pontual, sim. Mas ele não valida validade nem substâncias controladas, não gera QR nem manifestos para a alfândega, não dá rastreabilidade da caixa à remessa e não permite somar o estoque entre vários centros. Assim que a coleta cresce, essas faltas travam as remessas." },
+      { q: "Qual é o melhor software para um centro de coleta?", a: "O que padroniza o registro por item, garante a caixa homogênea com QR, produz o manifesto exportável e agrega o estoque em nível nacional, sem cobrar por caixa e pedindo de quem doa só o mínimo, quando a pessoa quer se identificar. O Araguaney foi construído exatamente para isso e é gratuito." },
+      { q: "Quanto custa o Araguaney?", a: "É gratuito para centros de coleta e coordenações humanitárias: registro por item, caixas com QR, manifestos e painel agregado, sem custo de licença nem limite de caixas." },
+      { q: "Como migro da minha planilha?", a: "Não há importação em massa: você começa a registrar o estoque novo diretamente no Araguaney à medida que ele chega. Como o registro é por item e guiado, na prática é mais rápido do que manter a planilha em dia." },
+    ],
+    finalH2: "Deixe a planilha. Comece com o padrão.",
+    finalCta: "Começar grátis",
+    crossPillarText: "Quer ver tudo o que ele faz por um centro de coleta? ",
+    crossPillarLink: "Software para centro de coleta →",
+    crossGuideLink: "Guia: software gratuito para gerenciar doações em uma ONG →",
+    crumbHome: "Início",
+    crumbSelf: "Alternativa ao Excel",
   },
 }
 
@@ -235,7 +291,7 @@ export default async function SpreadsheetAlternativePage({
         <HomeNav
           dict={dict.nav}
           locale={locale}
-          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en") }}
+          localeLinks={{ es: localizedPath(KEY, "es"), en: localizedPath(KEY, "en"), pt: localizedPath(KEY, "pt") }}
         />
         <div className="h-[56px] md:hidden" />
 
@@ -377,12 +433,12 @@ export default async function SpreadsheetAlternativePage({
           </CtaLink>
           <p className="text-[13.5px] mb-2" style={{ color: "#6E6557" }}>
             {c.crossPillarText}
-            <Link href={c.crossPillarHref} style={{ color: "#1F5E8C", fontWeight: 600 }}>
+            <Link href={localizedPath("centro-de-acopio", locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
               {c.crossPillarLink}
             </Link>
           </p>
           <p className="text-[13.5px]" style={{ color: "#6E6557" }}>
-            <Link href={c.crossGuideHref} style={{ color: "#1F5E8C", fontWeight: 600 }}>
+            <Link href={localizedPath("guias/software-gratis-para-gestionar-donaciones-ong", locale)} style={{ color: "#1F5E8C", fontWeight: 600 }}>
               {c.crossGuideLink}
             </Link>
           </p>
