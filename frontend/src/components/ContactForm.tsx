@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import Turnstile from "react-turnstile"
-import { submitContact, type ContactResult } from "@/lib/contact-actions"
+import { submitContact, type ContactResult, type ContactType } from "@/lib/contact-actions"
+import type { Locale } from "@/lib/routes"
 
 export interface ContactFormLabels {
   name: string
@@ -12,9 +13,9 @@ export interface ContactFormLabels {
   email: string
   emailPlaceholder: string
   helpTitle: string
-  typeAlta: string
-  typeVoluntario: string
-  typeConsulta: string
+  typeRegisterCenter: string
+  typeVolunteer: string
+  typeOther: string
   message: string
   messagePlaceholder: string
   submit: string
@@ -24,15 +25,19 @@ export interface ContactFormLabels {
   successBody: string
 }
 
-type Tipo = "alta" | "voluntario" | "consulta"
-
-export default function ContactForm({ labels: t }: { labels: ContactFormLabels }) {
-  const types: { value: Tipo; label: string }[] = [
-    { value: "alta", label: t.typeAlta },
-    { value: "voluntario", label: t.typeVoluntario },
-    { value: "consulta", label: t.typeConsulta },
+export default function ContactForm({
+  labels: t,
+  locale = "es",
+}: {
+  labels: ContactFormLabels
+  locale?: Locale
+}) {
+  const types: { value: ContactType; label: string }[] = [
+    { value: "register_center", label: t.typeRegisterCenter },
+    { value: "volunteer", label: t.typeVolunteer },
+    { value: "other", label: t.typeOther },
   ]
-  const [tipo, setTipo] = useState<Tipo>("alta")
+  const [contactType, setContactType] = useState<ContactType>("register_center")
   const [token, setToken] = useState<string | null>(null)
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
   const [errorMsg, setErrorMsg] = useState("")
@@ -55,12 +60,13 @@ export default function ContactForm({ labels: t }: { labels: ContactFormLabels }
 
     const fd = new FormData(e.currentTarget)
     const payload = {
-      nombre: fd.get("nombre") as string,
-      organizacion: fd.get("organizacion") as string,
-      correo: fd.get("correo") as string,
-      tipo,
-      mensaje: fd.get("mensaje") as string,
+      name: fd.get("name") as string,
+      organization: fd.get("organization") as string,
+      email: fd.get("email") as string,
+      type: contactType,
+      message: fd.get("message") as string,
       turnstileToken: token,
+      locale,
     }
 
     setStatus("sending")
@@ -102,8 +108,8 @@ export default function ContactForm({ labels: t }: { labels: ContactFormLabels }
       {/* Name + Org */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-[18px] mb-4 md:mb-[18px]">
         {[
-          { name: "nombre", label: t.name, placeholder: t.namePlaceholder },
-          { name: "organizacion", label: t.org, placeholder: t.orgPlaceholder },
+          { name: "name", label: t.name, placeholder: t.namePlaceholder },
+          { name: "organization", label: t.org, placeholder: t.orgPlaceholder },
         ].map((f) => (
           <div key={f.name}>
             <label style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#52493D", marginBottom: 6 }}>
@@ -125,7 +131,7 @@ export default function ContactForm({ labels: t }: { labels: ContactFormLabels }
           {t.email}
         </label>
         <input
-          name="correo"
+          name="email"
           type="email"
           placeholder={t.emailPlaceholder}
           required
@@ -143,12 +149,12 @@ export default function ContactForm({ labels: t }: { labels: ContactFormLabels }
             <button
               key={opt.value}
               type="button"
-              onClick={() => setTipo(opt.value)}
+              onClick={() => setContactType(opt.value)}
               style={{
                 fontSize: 13, padding: "8px 14px", borderRadius: 99, fontWeight: 600, cursor: "pointer",
-                background: tipo === opt.value ? "#1F5E8C" : "#FCFAF4",
-                color: tipo === opt.value ? "#fff" : "#52493D",
-                border: tipo === opt.value ? "none" : "1.5px solid #E6DCC8",
+                background: contactType === opt.value ? "#1F5E8C" : "#FCFAF4",
+                color: contactType === opt.value ? "#fff" : "#52493D",
+                border: contactType === opt.value ? "none" : "1.5px solid #E6DCC8",
               }}
             >
               {opt.label}
@@ -163,7 +169,7 @@ export default function ContactForm({ labels: t }: { labels: ContactFormLabels }
           {t.message}
         </label>
         <textarea
-          name="mensaje"
+          name="message"
           placeholder={t.messagePlaceholder}
           rows={4}
           required

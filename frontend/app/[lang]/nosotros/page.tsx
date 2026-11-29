@@ -9,7 +9,7 @@ import { ogImageUrl, alternates, FOUNDER, SOURCE_REPO_URL } from "@/lib/seo"
 import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { JsonLd } from "@/components/JsonLd"
 import {
-  ORGANIZATION_SCHEMA,
+  organizationSchema,
   aboutPageSchema,
   breadcrumbSchema,
   founderPersonSchema,
@@ -261,7 +261,7 @@ export default async function AboutPage({
     { name: c.crumbSelf, path: localizedPath(KEY, locale) },
   ]
   const structuredData = [
-    ORGANIZATION_SCHEMA,
+    organizationSchema(locale),
     // Nodo completo del fundador: esta es su entity home. El resto del sitio
     // solo lo referencia por @id.
     founderPersonSchema(locale),

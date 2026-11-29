@@ -10,8 +10,8 @@ import { type RouteKey, type SiteLocale, localeLinksFor, localizedPath } from "@
 import { JsonLd } from "@/components/JsonLd"
 import { FaqSection } from "@/components/FaqSection"
 import {
-  SOFTWARE_APPLICATION_SCHEMA,
-  ORGANIZATION_SCHEMA,
+  softwareApplicationSchema,
+  organizationSchema,
   faqSchema,
 } from "@/lib/structured-data"
 
@@ -43,8 +43,6 @@ export async function generateMetadata({
     },
   }
 }
-
-const STRUCTURED_DATA = [SOFTWARE_APPLICATION_SCHEMA, ORGANIZATION_SCHEMA]
 
 // Las preguntas de la home, con su schema FAQPage en cada idioma.
 const HOME_FAQ: Record<SiteLocale, { q: string; a: string }[]> = {
@@ -162,7 +160,11 @@ export default async function HomePage({
   const { lang: locale } = await params
   const dict = await getDictionary(locale)
 
-  const structuredData = [...STRUCTURED_DATA, faqSchema(HOME_FAQ[locale])]
+  const structuredData = [
+    softwareApplicationSchema(locale),
+    organizationSchema(locale),
+    faqSchema(HOME_FAQ[locale]),
+  ]
 
   return (
     <>
