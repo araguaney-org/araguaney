@@ -560,3 +560,60 @@ class TestMemberStatus:
         with pytest.raises(HTTPException) as exc:
             self._svc(db).set_active(world["center"].id, platform.id, world["national_mx"], active=False)
         assert _code(exc) == "USER_NOT_FOUND"
+
+
+# ── Nadie deshace la decisión de un rol superior ─────────────────────────────
+
+class TestHigherRoleDecisions:
+    def _members(self, db):
+        from app.services.center_member_service import CenterMemberService
+        return CenterMemberService(db)
+
+    def test_coordinator_cannot_reactivate_someone_a_national_admin_disabled(self, db, world):
+        vol = world["volunteer"]
+        svc = self._members(db)
+        svc.set_active(world["center"].id, vol.id, world["national_mx"], active=False)
+        assert db.get(User, vol.id).deactivated_by == world["national_mx"].id
+        with pytest.raises(HTTPException) as exc:
+            svc.set_active(world["center"].id, vol.id, world["coordinator"], active=True)
+        assert _code(exc) == "DECIDED_BY_HIGHER_ROLE"
+        assert svc.set_active(world["center"].id, vol.id, world["superadmin"], active=True).is_active
+
+    def test_legacy_disable_without_record_is_treated_as_studio(self, db, world):
+        vol = world["volunteer"]
+        vol.is_active = False
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            self._members(db).set_active(world["center"].id, vol.id, world["coordinator"], active=True)
+        assert _code(exc) == "DECIDED_BY_HIGHER_ROLE"
+
+    def test_coordinator_undoes_their_own_decision(self, db, world):
+        vol = world["volunteer"]
+        svc = self._members(db)
+        svc.set_active(world["center"].id, vol.id, world["coordinator"], active=False)
+        assert svc.set_active(world["center"].id, vol.id, world["coordinator"], active=True).is_active
+        assert db.get(User, vol.id).deactivated_by is None
+
+    def test_coordinator_cannot_reactivate_a_link_a_national_admin_turned_off(self, db, world):
+        _invite(db, world)
+        invite = db.execute(select(CenterInvite)).scalar_one()
+        svc = CenterInviteService(db)
+        svc.revoke_invite(world["center"].id, invite.id, world["national_mx"])
+        with pytest.raises(HTTPException) as exc:
+            svc.reactivate_invite(world["center"].id, invite.id, world["coordinator"])
+        assert _code(exc) == "DECIDED_BY_HIGHER_ROLE"
+        assert svc.reactivate_invite(world["center"].id, invite.id, world["national_mx"]).revoked_at is None
+
+    def test_national_admin_without_country_reaches_every_center(self, db, world):
+        national_all = _user(db, center_role="national_admin")
+        foreign_coord = _user(db, center_id=world["foreign"].id, center_role="coordinator")
+        out = self._members(db).set_active(world["foreign"].id, foreign_coord.id, national_all, active=False)
+        assert out.is_active is False
+
+    def test_national_admin_of_another_country_is_refused(self, db, world):
+        foreign_coord = _user(db, center_id=world["foreign"].id, center_role="coordinator")
+        with pytest.raises(HTTPException) as exc:
+            self._members(db).set_active(
+                world["foreign"].id, foreign_coord.id, world["national_mx"], active=False
+            )
+        assert exc.value.status_code == 403

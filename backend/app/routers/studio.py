@@ -179,6 +179,9 @@ def patch_user(
     if data.center_role is not None:
         user.center_role = data.center_role
     if data.is_active is not None:
+        if data.is_active != user.is_active:
+            # Quién desactivó: la coordinación no puede deshacerlo desde su centro.
+            user.deactivated_by = None if data.is_active else admin.id
         user.is_active = data.is_active
     if data.full_name is not None:
         user.full_name = data.full_name

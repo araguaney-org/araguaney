@@ -34,3 +34,30 @@ def managed_center(db: Session, center_id: UUID, actor: User) -> Center:
     elif actor.center_role == "coordinator" and actor.center_id == center.id:
         return center
     raise api_error("FORBIDDEN", "You cannot manage this center's people", status_code=403)
+
+
+# Jerarquía para decidir quién puede deshacer lo que hizo otro. Solo importa el
+# orden: una decisión se deshace desde el mismo rango o uno superior.
+_RANK_BY_CENTER_ROLE = {"volunteer": 0, "coordinator": 1, "national_admin": 2}
+_RANK_SUPERADMIN = 3
+# Lo desactivado antes de registrar quién lo hizo vino de Studio, que solo
+# opera la administración nacional o superadmin.
+_RANK_UNKNOWN_DEACTIVATOR = 2
+
+
+def rank(user: User | None) -> int:
+    if user is None:
+        return _RANK_UNKNOWN_DEACTIVATOR
+    if user.role == "superadmin":
+        return _RANK_SUPERADMIN
+    return _RANK_BY_CENTER_ROLE.get(user.center_role or "", 0)
+
+
+def ensure_can_undo(actor: User, decided_by: User | None) -> None:
+    """Levanta si quien decidió algo tiene más rango que quien quiere deshacerlo."""
+    if rank(decided_by) > rank(actor):
+        raise api_error(
+            "DECIDED_BY_HIGHER_ROLE",
+            "A higher role made this decision; only that level can undo it",
+            status_code=403,
+        )

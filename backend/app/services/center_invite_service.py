@@ -50,7 +50,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.center_invite import CenterInviteCreate, JoinRequestCreate
 from app.services.auth_service import AuthService
 from app.services.base import BaseService
-from app.services.center_scope import managed_center
+from app.services.center_scope import ensure_can_undo, managed_center
 from app.utils.errors import api_error
 
 # Plazos de conservación de las solicitudes. Los declara el aviso de
@@ -192,6 +192,11 @@ class CenterInviteService(BaseService):
             raise _invite_not_found()
         if invite.revoked_at is None:
             return invite
+        # Nadie deshace lo que desactivó un rol superior. Si la cuenta que lo
+        # desactivó ya no existe (`revoked_by` quedó en NULL), no hay a quién
+        # deferir y decide quien administra el centro.
+        if invite.revoked_by is not None:
+            ensure_can_undo(actor, UserRepository(self.db).find_by_id(invite.revoked_by))
         invite.revoked_at = None
         invite.revoked_by = None
         status = invite_status(invite)

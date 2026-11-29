@@ -25,7 +25,7 @@ from app.repositories.audit_repository import AuditRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.user_repository import UserRepository
 from app.services.base import BaseService
-from app.services.center_scope import managed_center
+from app.services.center_scope import ensure_can_undo, managed_center
 from app.utils.errors import api_error
 
 # Qué roles de centro puede activar o desactivar cada quien.
@@ -62,7 +62,15 @@ class CenterMemberService(BaseService):
         if target.is_active == active:
             return target
 
+        if active:
+            deactivator = (
+                UserRepository(self.db).find_by_id(target.deactivated_by)
+                if target.deactivated_by else None
+            )
+            ensure_can_undo(actor, deactivator)
+
         target.is_active = active
+        target.deactivated_by = None if active else actor.id
         revoked = 0
         if not active:
             revoked = RefreshTokenRepository(self.db).revoke_all_for_user(target.id)
