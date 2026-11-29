@@ -148,7 +148,21 @@ const runAuth = auth((req) => {
   return res
 })
 
+/* La página de gestión de una donación vive fuera de /[lang]: el idioma llega
+ * en `?lang=` desde el correo de la donación. Se pasa como `x-locale` para que
+ * el layout raíz declare el mismo idioma que muestra la página. */
+function handleManageDonationLocale(req: NextRequest): NextResponse | null {
+  if (!req.nextUrl.pathname.startsWith("/donacion/")) return null
+  const lang = req.nextUrl.searchParams.get("lang")
+  if (!lang || !isLocale(lang)) return null
+  const headers = new Headers(req.headers)
+  headers.set("x-locale", lang)
+  return NextResponse.next({ request: { headers } })
+}
+
 export default function middleware(req: NextRequest, ctx: unknown) {
+  const manage = handleManageDonationLocale(req)
+  if (manage) return manage
   const i18n = handleI18n(req)
   if (i18n) return i18n
   // Delegate to the NextAuth middleware for protected/auth routes.
@@ -239,5 +253,6 @@ export const config = {
     "/cenarios/:path*",
     "/en/:path*",
     "/pt/:path*",
+    "/donacion/:path*",
   ],
 }

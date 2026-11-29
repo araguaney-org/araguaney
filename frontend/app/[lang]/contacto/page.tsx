@@ -52,9 +52,9 @@ const CONTENT: Record<SiteLocale, Content> = {
       email: "Correo",
       emailPlaceholder: "tu@correo.org",
       helpTitle: "¿Cómo podemos ayudarte?",
-      typeAlta: "Dar de alta un centro",
-      typeVoluntario: "Sumarme como voluntario",
-      typeConsulta: "Otra consulta",
+      typeRegisterCenter: "Dar de alta un centro",
+      typeVolunteer: "Sumarme como voluntario",
+      typeOther: "Otra consulta",
       message: "Mensaje",
       messagePlaceholder: "Cuéntanos sobre tu centro.",
       submit: "Enviar mensaje",
@@ -89,9 +89,9 @@ const CONTENT: Record<SiteLocale, Content> = {
       email: "Email",
       emailPlaceholder: "you@email.org",
       helpTitle: "How can we help?",
-      typeAlta: "Register a center",
-      typeVoluntario: "Join as a volunteer",
-      typeConsulta: "Another question",
+      typeRegisterCenter: "Register a center",
+      typeVolunteer: "Join as a volunteer",
+      typeOther: "Another question",
       message: "Message",
       messagePlaceholder: "Tell us about your center.",
       submit: "Send message",
@@ -126,9 +126,9 @@ const CONTENT: Record<SiteLocale, Content> = {
       email: "E-mail",
       emailPlaceholder: "voce@email.org",
       helpTitle: "Como podemos ajudar?",
-      typeAlta: "Cadastrar um centro",
-      typeVoluntario: "Participar como voluntário",
-      typeConsulta: "Outra dúvida",
+      typeRegisterCenter: "Cadastrar um centro",
+      typeVolunteer: "Participar como voluntário",
+      typeOther: "Outra dúvida",
       message: "Mensagem",
       messagePlaceholder: "Conte-nos sobre o seu centro.",
       submit: "Enviar mensagem",
@@ -224,7 +224,7 @@ export default async function ContactoPage({
         {/* Right: form */}
         <div style={{ background: "#fff" }}
           className="px-5 md:px-[50px] py-7 md:py-[56px] md:border-l md:border-[#EFE7D6]">
-          <ContactForm labels={c.form} />
+          <ContactForm labels={c.form} locale={locale} />
         </div>
       </div>
 
