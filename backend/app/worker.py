@@ -234,24 +234,34 @@ async def send_invitation_email_task(ctx, to: str, username: str, temp_password:
     await asyncio.to_thread(send_invitation_email, to, username, temp_password)
 
 
-async def send_donation_confirmation_email_task(ctx, to: str, first_name: str, token: str) -> None:
+# `locale` va al final y con default: un trabajo encolado antes de que
+# existiera llega sin él y sale en español, como antes.
+async def send_donation_confirmation_email_task(
+    ctx, to: str, first_name: str, token: str, locale: str | None = None
+) -> None:
     from app.email import send_donation_confirmation_email
-    await asyncio.to_thread(send_donation_confirmation_email, to, first_name, token)
+    await asyncio.to_thread(send_donation_confirmation_email, to, first_name, token, locale)
 
 
-async def send_donation_registered_email_task(ctx, to: str, code: str, manage_token: str) -> None:
+async def send_donation_registered_email_task(
+    ctx, to: str, code: str, manage_token: str, locale: str | None = None
+) -> None:
     from app.email import send_donation_registered_email
-    await asyncio.to_thread(send_donation_registered_email, to, code, manage_token)
+    await asyncio.to_thread(send_donation_registered_email, to, code, manage_token, locale)
 
 
-async def send_donation_received_email_task(ctx, to: str, code: str, center_name: str, items: list) -> None:
+async def send_donation_received_email_task(
+    ctx, to: str, code: str, center_name: str, items: list, locale: str | None = None
+) -> None:
     from app.email import send_donation_received_email
-    await asyncio.to_thread(send_donation_received_email, to, code, center_name, items)
+    await asyncio.to_thread(send_donation_received_email, to, code, center_name, items, locale)
 
 
-async def send_donation_shipped_email_task(ctx, to: str, code: str, shipment_reference: str) -> None:
+async def send_donation_shipped_email_task(
+    ctx, to: str, code: str, shipment_reference: str, locale: str | None = None
+) -> None:
     from app.email import send_donation_shipped_email
-    await asyncio.to_thread(send_donation_shipped_email, to, code, shipment_reference)
+    await asyncio.to_thread(send_donation_shipped_email, to, code, shipment_reference, locale)
 
 
 async def send_request_reply_email_task(ctx, to: str, request_title: str, reply_body: str, request_url: str) -> None:

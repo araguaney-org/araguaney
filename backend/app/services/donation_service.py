@@ -28,12 +28,6 @@ logger = logging.getLogger(__name__)
 _MANAGE_TOKEN_DAYS = 30
 _RECEPTION_STATES = ("RECEIVED", "MISSING", "REJECTED")
 
-# Lo que el donante lee en su correo. El estado interno no le dice nada.
-_RECEPTION_LABEL = {
-    "RECEIVED": "Recibido",
-    "MISSING": "No llegó",
-    "REJECTED": "No aceptado",
-}
 
 
 def _hash_token(token: str) -> str:
@@ -77,6 +71,7 @@ class DonationService(BaseService):
             intended_campaign_id=data.intended_campaign_id,
             status="PENDING_EMAIL",
             notes=data.notes,
+            locale=data.locale,
             confirmation_sent_at=datetime.now(timezone.utc),
             terms_version=CURRENT_DONATION_TERMS_VERSION,
             terms_accepted_at=datetime.now(timezone.utc),
@@ -107,6 +102,7 @@ class DonationService(BaseService):
             donor.email,
             donor.first_name,
             raw_token,
+            donation.locale,
         )
         return donation
 
@@ -131,6 +127,7 @@ class DonationService(BaseService):
             open_donation.donor.email,
             open_donation.donor.first_name,
             raw_token,
+            open_donation.locale,
         )
 
     def confirm_email(self, token: str, background_tasks: BackgroundTasks) -> Donation:
@@ -163,6 +160,7 @@ class DonationService(BaseService):
             donation.donor.email,
             donation.code,
             raw_manage,
+            donation.locale,
         )
         return donation
 
@@ -196,6 +194,7 @@ class DonationService(BaseService):
             donation.donor.email,
             donation.donor.first_name,
             raw_token,
+            donation.locale,
         )
 
     def get_by_manage_token(self, token: str) -> Donation:
@@ -365,7 +364,9 @@ class DonationService(BaseService):
         rows = [
             {
                 "label": item.free_text or "",
-                "status": _RECEPTION_LABEL.get(item.reception_status, item.reception_status),
+                # El código, no la etiqueta: el correo lo traduce al idioma
+                # de la donación (app/email_text.py).
+                "status": item.reception_status,
             }
             for item in donation.items
         ]
@@ -376,4 +377,5 @@ class DonationService(BaseService):
             donation.code,
             getattr(center, "name", ""),
             rows,
+            donation.locale,
         )

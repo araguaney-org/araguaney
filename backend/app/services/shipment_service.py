@@ -150,6 +150,7 @@ class ShipmentService(BaseService):
                 donation.donor.email,
                 donation.code,
                 reference,
+                donation.locale,
             )
 
     def get_detail(self, shipment_id: UUID, center_id: UUID | None) -> ShipmentDetailOut:
