@@ -226,3 +226,24 @@ def test_request_matches_have_a_declared_shape():
         RequestMatchOut(category="MEDICINE", total_units=1, box_count=1, extra="x")
     schema = app.openapi()["paths"]["/v1/requests/{request_id}/matches"]["get"]["responses"]["200"]
     assert "RequestMatchOut" in str(schema)
+
+
+# ── Revisión: una cuenta de centro sin centro no ve todo ─────────────────────
+
+@pytest.mark.parametrize("role", ["volunteer", "coordinator"])
+def test_a_center_account_without_a_center_sees_nothing(role):
+    from app.dependencies import tenant_scope
+
+    orphan = SimpleNamespace(center_role=role, center_id=None)
+    with pytest.raises(HTTPException) as exc:
+        tenant_scope(orphan)
+    assert exc.value.status_code == 403
+    assert exc.value.detail["code"] == "NO_CENTER_ASSIGNED"
+
+
+def test_platform_and_national_scopes_are_unchanged():
+    from app.dependencies import tenant_scope
+
+    assert tenant_scope(SimpleNamespace(center_role="national_admin", center_id=None)) is None
+    assert tenant_scope(SimpleNamespace(center_role=None, center_id=None)) is None
+    assert tenant_scope(SimpleNamespace(center_role="volunteer", center_id=CENTER_A)) == CENTER_A

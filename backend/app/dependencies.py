@@ -126,9 +126,25 @@ def reviewer_country_scope(current_user: User) -> str | None:
 
 
 def tenant_scope(current_user: User = Depends(get_current_user)) -> _uuid.UUID | None:
-    """Returns center_id for scoped queries; None for national_admin (sees all)."""
+    """Returns center_id for scoped queries; None for national_admin (sees all).
+
+    Falla cerrado: un voluntario o una coordinación **sin centro** no ve todo,
+    no ve nada. Pasa de verdad, no es teórico: `users.center_id` es
+    `ON DELETE SET NULL`, así que borrar un centro deja a su gente con NULL, y
+    `None` aquí significa "todos los centros".
+    """
     if current_user.center_role == "national_admin":
         return None
+    if current_user.center_role in ("volunteer", "coordinator") and current_user.center_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "NO_CENTER_ASSIGNED",
+                "message": "Tu cuenta no tiene un centro asignado",
+                "field": None,
+                "meta": None,
+            },
+        )
     return current_user.center_id
 
 
