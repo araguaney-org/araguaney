@@ -133,7 +133,7 @@ export const privacyEn: LegalDoc = {
           list: [
             "Session cookie (authentication) — keeps you signed in.",
             "CSRF protection cookie — prevents cross-site request forgery attacks.",
-            "Language cookie — remembers your language preference (Spanish/English).",
+            "Language cookie — remembers your language preference (Spanish, English or Portuguese).",
           ],
         },
         "We do not use tracking or advertising cookies in the authenticated panel. On public marketing pages we may use web analytics to measure visits in aggregate; this analytics is never loaded inside the panel or the studio.",
@@ -156,6 +156,7 @@ export const privacyEn: LegalDoc = {
               ["Online pre-registered donation you never confirmed by email", "7 days from the last confirmation email we sent you", "The donation expires and your contact details are deleted, unless you have another pending or delivered donation"],
               ["Photos you attach to your donation", "As long as the donation lasts", "Removed from storage when you delete them, when you cancel your donation, or when your registration expires unconfirmed"],
               ["Link to manage your pre-registered donation", "30 days", "The link stops working and is deleted from our database; it is also deleted as soon as you deliver the donation"],
+              ["Request to join a center through its invitation link (name and email)", "7 days if you never confirm your email; 30 days after the coordinators approve or reject it", "The request is deleted automatically. If it was approved, your data stays in your account, under the account data period"],
               ["Inventory events (who sealed a box, closed a pallet or dispatched a shipment)", "Indefinite", "Not deleted: they sustain the traceability of the aid that was shipped"],
             ],
           },
