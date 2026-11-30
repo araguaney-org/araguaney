@@ -23,7 +23,7 @@ alembic==1.20.1
 # app/utils/sentry_setup.py and tests/test_sentry_setup.py checks both that the
 # installed SDK accepts them and that a failing request sends no personal data.
 # 3.0 dropped the [fastapi] extra: the integration ships in the base package.
-sentry-sdk>=3.0.0,<4
+sentry-sdk>=3.0.1,<4
 # IANA zone database for zoneinfo. The python:3.12-slim image ships no
 # /usr/share/zoneinfo, and the center's timezone (phase 27) reads zone.tab from
 # this package to list a country's zones.
