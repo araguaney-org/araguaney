@@ -200,7 +200,7 @@ listados con su función en https://www.araguaney.org/nosotros
 
 | Directorio | Encaje | Nota |
 |---|---|---|
-| **ReliefWeb** (OCHA) | alto | Publica anuncios y recursos del sector. Requiere ser fuente registrada; empezar por un anuncio del lanzamiento open source |
+| **ReliefWeb** (OCHA) | alto | Publica anuncios y recursos del sector. Solo acepta organizaciones con registro legal (confirmado el 2026-12-03): la vía es el reporte de un centro que adopte Araguaney (Fase 17, task 31) |
 | **Humanitarian Data Exchange (HDX)** | medio | Más orientado a datasets que a software; encaja si algún día se publica el panel agregado como dataset abierto |
 | **NetHope Solutions Center** | — | Ya no existe: desde 2026 redirige a nethope.org (comprobado el 2026-11-28) |
 | **OpenSourceAlternative.to / AlternativeTo** | medio | Encaja con la página comparativa vs Excel (task 10, ya publicada) |
@@ -387,6 +387,10 @@ portal.
     [`launch-announcement.md`](launch-announcement.md), con la pregunta de si hace
     falta registrar la organización como fuente. La revisión es editorial: puede
     rechazarlo si lo lee como promoción de un producto.
+    2026-12-03: ReliefWeb pidió informe anual y registro ante un gobierno, porque
+    solo publica a organizaciones. La respuesta aclara que Araguaney es un proyecto de
+    código abierto sin entidad legal. Queda la vía de un centro que lo adopte
+    (Fase 17, task 31).
   - **NetHope: descartado.** El *Solutions Center* ya no existe:
     `solutionscenter.nethope.org` redirige a la portada de NetHope (comprobado el
     2026-11-28) y el sitio no ofrece directorio ni vía para proponer herramientas.
