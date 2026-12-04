@@ -388,7 +388,7 @@ portal.
     falta registrar la organización como fuente. La revisión es editorial: puede
     rechazarlo si lo lee como promoción de un producto.
     2026-12-03: ReliefWeb pidió informe anual y registro ante un gobierno, porque
-    solo publica a organizaciones. Se le respondió que Araguaney es un proyecto de
+    solo publica a organizaciones. La respuesta aclara que Araguaney es un proyecto de
     código abierto sin entidad legal. Queda la vía de un centro que lo adopte
     (Fase 17, task 31).
   - **NetHope: descartado.** El *Solutions Center* ya no existe:
