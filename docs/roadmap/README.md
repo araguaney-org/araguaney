@@ -3,9 +3,9 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (612 tareas)
+pie title Tareas completadas (613 tareas)
     "Listas" : 592
-    "Pendientes" : 7
+    "Pendientes" : 8
     "Canceladas" : 13
 ```
 
@@ -23,7 +23,7 @@ pie title Tareas completadas (612 tareas)
 | 9 | [Reportes de campaña](phase-09-reports.md) | 8 | 0 | 0 | ✅ 100% |
 | 10 | [Endurecimiento de seguridad (post-auditoría)](phase-10-security-hardening.md) | 22 | 0 | 0 | ✅ 100% |
 | 11 | [SEO y reposicionamiento genérico](phase-11-seo-positioning.md) | 26 | 0 | 0 | ✅ 100% |
-| 12 | [Optimización y rendimiento](phase-12-optimization.md) | 30 | 0 | 0 | ✅ 100% |
+| 12 | [Optimización y rendimiento](phase-12-optimization.md) | 30 | 1 | 0 | 🟡 97% |
 | 13 | [Compliance y legal](phase-13-compliance-legal.md) | 10 | 0 | 10 | ✅ 100% |
 | 14 | [Auto-registro de centros con aprobación](phase-14-center-self-registration.md) | 17 | 0 | 0 | ✅ 100% |
 | 15 | [Deliverability de emails + aviso de solicitudes](phase-15-email-deliverability.md) | 16 | 0 | 0 | ✅ 100% |
@@ -46,7 +46,7 @@ pie title Tareas completadas (612 tareas)
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 13 | 1 | 0 | 🟡 93% |
-| **Total** | | **592** | **7** | **13** | **🟡 97%** |
+| **Total** | | **592** | **8** | **13** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -56,8 +56,8 @@ pie title Tareas completadas (612 tareas)
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
 
-> **Pendientes (7), agrupadas por quién las destraba.** Ninguna se cierra solo con código
-> en este repositorio.
+> **Pendientes (8), agrupadas por quién las destraba.** Solo una se cierra con código en
+> este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
 >   - F17 #8: postular en los directorios con el copy y el anuncio ya listos en
@@ -70,6 +70,9 @@ pie title Tareas completadas (612 tareas)
 >     Search Console es alrededor del 2026-12-23.
 >   - F33 #23: medir las impresiones de las guías nuevas alrededor del 2027-01-15.
 >   - F34 #12: medir las impresiones de las páginas en portugués alrededor del 2027-01-15.
+> - **Código en este repositorio (1):**
+>   - F12 #28: cambiar el cliente de pruebas de `httpx` a `httpx2` antes de que Starlette
+>     retire el soporte; hoy es solo un aviso.
 > - **Adopción (1):**
 >   - F17 #31: reporte en ReliefWeb a través del primer centro con registro legal que use
 >     Araguaney. ReliefWeb no publica a proyectos sin entidad legal (respuesta del 2026-12-03).
