@@ -17,6 +17,40 @@ from app.utils.branding import attribution_for, logo_data_uri, site_domain
 _TEMPLATE_DIR = Path(__file__).parent.parent / "templates"
 _jinja_env = Environment(loader=FileSystemLoader(str(_TEMPLATE_DIR)), autoescape=True)
 
+# El manifiesto va en español de punta a punta, así que el estado también: un
+# `SHIPPED` en medio del documento que revisa la aduana se lee como descuido.
+# Los nombres son los del panel (`dashboard.shipments.status` y
+# `dashboard.transfers.status` en `es.json`), para que pantalla y papel digan
+# lo mismo.
+_SHIPMENT_STATUS_ES: dict[str, str] = {
+    "OPEN": "Abierto",
+    "CLOSED": "Cerrado",
+    "SHIPPED": "Despachado",
+    "DELIVERED": "Entregado",
+    "RECONCILED": "Recepción registrada",
+}
+_TRANSFER_STATUS_ES: dict[str, str] = {
+    "REQUESTED": "Solicitada",
+    "APPROVED": "Aprobada",
+    "IN_TRANSIT": "En tránsito",
+    "RECEIVED": "Recibida",
+    "REJECTED": "Rechazada",
+}
+
+
+def shipment_status_label(status: str) -> str:
+    """Nombre en español del estado de un envío.
+
+    Un estado que aún no tenga nombre sale como su código: el documento se
+    genera igual, y el hueco se ve en lugar de convertirse en una excepción.
+    """
+    return _SHIPMENT_STATUS_ES.get(status, status)
+
+
+def transfer_status_label(status: str) -> str:
+    """Nombre en español del estado de una transferencia entre centros."""
+    return _TRANSFER_STATUS_ES.get(status, status)
+
 
 @dataclass
 class ManifestBoxRow:
@@ -81,6 +115,7 @@ def render_manifest_html(data: ManifestData) -> str:
 
     return template.render(
         shipment=data,
+        status_label=shipment_status_label(data.status),
         pallets=data.pallets,
         total_boxes=total_boxes,
         total_units=total_units,
@@ -118,6 +153,7 @@ def render_transfer_manifest_html(data: TransferManifestData) -> str:
     total_weight = sum(float(b.weight_kg) for b in data.boxes if b.weight_kg)
     return template.render(
         transfer=data,
+        status_label=transfer_status_label(data.status),
         total_units=total_units,
         total_weight_kg=total_weight,
         generated_at=datetime.now(tz=timezone.utc).strftime("%d/%m/%Y %H:%M UTC"),

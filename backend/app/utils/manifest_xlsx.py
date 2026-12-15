@@ -13,7 +13,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from app.legal import CUSTOMS_LEGEND_EN, CUSTOMS_LEGEND_ES
-from app.utils.manifest import ManifestData
+from app.utils.manifest import ManifestData, shipment_status_label
 
 _HEADER_FILL = PatternFill("solid", fgColor="1F5E8C")
 _PALLET_FILL = PatternFill("solid", fgColor="EAE1CF")
@@ -49,7 +49,7 @@ def generate_manifest_xlsx(data: ManifestData) -> bytes:
         ("Destino", data.destination),
         ("Transportista", data.carrier or "—"),
         ("Referencia", data.reference or "—"),
-        ("Estado", data.status),
+        ("Estado", shipment_status_label(data.status)),
         ("Fecha cierre", data.closed_at.strftime("%d/%m/%Y") if data.closed_at else "—"),
         ("Generado", datetime.now(tz=timezone.utc).strftime("%d/%m/%Y %H:%M UTC")),
     ]
