@@ -47,7 +47,7 @@
 | 7 | Router autenticado `/v1/donations/*` | Listado scoped (dirigidas a mi centro / recibidas por mi centro; `national_admin` ve todo), detalle por `code`, `receive`. | 🟠 Media | ✅ Done |
 | 8 | Fotos en R2 | upload-url → confirm desde el enlace de gestión (patrón `messaging`): solo JPEG/PNG/WebP, 5 MB, máx 5 por donación, y solo mientras la donación siga en `REGISTERED`. La llave la arma el servidor con el id de la donación — el nombre del archivo del cliente nunca la toca — y confirmar solo vale dentro de esa carpeta. Lectura con URL firmada de vida corta, para el donante y para el centro que va a recibir; la ficha pública del QR **no** las expone. Se borran del almacenamiento al quitarlas, al cancelar y al vencer. | 🟠 Media | ✅ Done |
 | 9 | QR `DN-` | `donation_qr_png` en `app/utils/qr.py` → `/d/{code}`. | 🟢 Baja | ✅ Done |
-| 9b | Campañas públicas | `GET /v1/campaigns/public` (solo `is_active AND is_public`, sin auth, rate-limited, cacheable). Toggle "mostrar en la página pública" en el gestor de campañas (crear + editar). Índice público `/eventos` que lista esas campañas y enlaza las fichas `/eventos/[slug]` existentes (i18n ES/EN); `[slug]` responde 404 para campañas no públicas. | 🟠 Media | ✅ Done |
+| 9b | Campañas públicas | `GET /v1/public/campaigns` (solo activas, públicas y no generales; sin auth, rate-limited, cacheable) y la ficha `GET /v1/public/campaigns/{slug}`, que responde 404 para campañas no públicas. **El interruptor faltaba**: la task se dio por hecha, pero `CampaignCreate`/`CampaignUpdate` no aceptaban `is_public`, `CampaignOut` no lo devolvía y el gestor no tenía el toggle, así que ninguna campaña podía ser pública. Ahora el alta y la edición lo aceptan (solo `national_admin`, igual que el resto del gestor), la campaña general se rechaza con 422, el gestor tiene la casilla al crear y el botón Pública/Interna por tarjeta con enlace a la ficha, IndexNow recibe el aviso solo cuando la página de verdad pasa a ser pública y la caché pública se vacía al cambiar cualquier dato que la ficha enseña. El índice público `/eventos` queda en la task 23. | 🟠 Media | ✅ Done |
 | 10 | Emails (3 plantillas) | Confirmación de email, QR + enlace de gestión, resumen de recepción. Marca de Fase 16; envío via ARQ. | 🟠 Media | ✅ Done |
 | 11 | Purga y expiración | Job ARQ `purge_donations_cron` (diario 05:00 UTC): `PENDING_EMAIL` pasado el plazo → `EXPIRED` + purga de PII del donante de autoservicio sin otra donación viva o entregada; enlaces de gestión vencidos borrados de la base. Plazo por `DONATION_PENDING_RETENTION_DAYS` (default 7), documentado en `.env.example` y declarado en el aviso de privacidad ES/EN. | 🟠 Media | ✅ Done |
 
@@ -76,6 +76,7 @@
 | 20 | Legal | Aviso de privacidad ES/EN: categoría nueva "personas que registran su donación en línea" (qué se recaba, para qué, qué es obligatorio), finalidad del pre-registro y aclaración de que la ficha del QR nunca muestra datos personales. Plazos de conservación ya declarados en la task 11. `CLAUDE.md`: el NO-objetivo #4 se reescribe (la donación anónima sigue siendo el default, pero el donante puede identificarse), se añaden `/donar` y `/d/[code]` a las rutas públicas, `Donor` y `Donation` al modelo de dominio, y se ajusta la Definition of Done. | 🟠 Media | ✅ Done |
 | 22 | Reenvío del enlace de confirmación | `POST /v1/public/donations/resend`: rota el token (el enlace anterior muere), reenvía el correo y responde 202 exista o no ese correo, para no volver al endpoint un verificador de direcciones. Turnstile en la acción de Next + límite estricto en el backend. Botón en la pantalla de "revisa tu correo" (ES/EN). Migración `033`: `donations.confirmation_sent_at`, el reloj que la purga usa en vez de `created_at`, para que pedirlo el último día sirva de algo. | 🟠 Media | ✅ Done |
 | 21 | Email "salió en envío" | Al despachar (`CLOSED → SHIPPED`), se avisa a quien pre-registró la carga que va en ese envío: donación → intake → cajas → tarima → envío, solo quienes dejaron correo y un aviso por donante. Encolado después del commit — un fallo de correo no puede deshacer un despacho. De paso se conecta el correo de recepción, cuya plantilla existía desde la task 10 pero que nadie disparaba. | 🟠 Media | ✅ Done |
+| 23 | Índice público `/eventos` | Página que lista las campañas públicas (de `GET /v1/public/campaigns`) y enlaza sus fichas `/eventos/[slug]`, en es/en/pt con sus slugs en `ROUTE_SLUGS`. Estaba descrita dentro de la 9b, pero nunca se construyó: hoy esas campañas solo llegan al sitemap y al formulario de `/donar`. | 🟠 Media | ⬜ Pendiente |
 
 ---
 
@@ -83,7 +84,8 @@
 
 1 → 2 → 3 → 6 (alta pública completa) → 9 → 9b → 10 (QR + campañas públicas +
 emails) → 4 → 13 (gestión) → 12 → 14 (frontend público) → 5 → 7 → 15 → 16 → 17
-(recepción) → 8 (fotos) → 11 → 18 → 19 → 20 (cierre). La 21 queda fuera del corte.
+(recepción) → 8 (fotos) → 11 → 18 → 19 → 20 (cierre). La 21 queda fuera del corte;
+la 23 es lo que faltó de la 9b.
 
 ## Definition of Done de la fase
 
