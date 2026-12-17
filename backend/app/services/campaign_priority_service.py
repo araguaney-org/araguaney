@@ -5,6 +5,10 @@ campaña lo enseña arriba del inventario ya reunido, que por sí solo se leía 
 revés: una lista de lo que hay parecía una lista de lo que falta.
 """
 
+# Las anotaciones se evalúan tarde: el método `list` de la clase ocultaría el
+# `list` integrado en `-> list[...]` en Python 3.12 (el de CI).
+from __future__ import annotations
+
 from uuid import UUID
 
 from app.models.campaign import Campaign
