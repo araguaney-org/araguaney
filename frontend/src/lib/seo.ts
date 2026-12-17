@@ -2,6 +2,7 @@ import {
   type Locale,
   type RouteKey,
   DEFAULT_LOCALE,
+  localizedChildPath,
   localizedPath,
   routeLocales,
 } from "@/lib/routes"
@@ -90,6 +91,20 @@ export function alternates(key: RouteKey, locale: string) {
   languages["x-default"] = localizedPath(key, DEFAULT_LOCALE)
   return {
     canonical: localizedPath(key, locale),
+    languages,
+  }
+}
+
+// Lo mismo para una hija de una ruta dinámica (/eventos/{slug}): el slug es el
+// mismo en todos los idiomas, cambia el tramo de la ruta y el prefijo.
+export function childAlternates(key: RouteKey, child: string, locale: string) {
+  const languages: Record<string, string> = {}
+  for (const l of routeLocales(key)) {
+    languages[l === "pt" ? "pt-BR" : l] = localizedChildPath(key, child, l)
+  }
+  languages["x-default"] = localizedChildPath(key, child, DEFAULT_LOCALE)
+  return {
+    canonical: localizedChildPath(key, child, locale),
     languages,
   }
 }

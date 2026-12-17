@@ -14,8 +14,7 @@ type SitemapEntry = MetadataRoute.Sitemap[number]
  * La forma que documenta Google es que cada versión tenga su propio <url> y
  * que todas declaren el mismo grupo de alternativas, incluida la propia. Esto
  * convierte cada entrada con alternativas en una entrada por idioma; las que
- * no tienen alternativas (las campañas, que viven en un solo idioma) pasan
- * igual. */
+ * no tienen alternativas pasan igual. */
 export function expandLocaleEntries(entries: readonly SitemapEntry[]): SitemapEntry[] {
   return entries.flatMap((entry) => {
     const languages = entry.alternates?.languages

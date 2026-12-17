@@ -6,6 +6,7 @@ import { type RouteKey, localizedPath, routeLocales } from "@/lib/routes"
 import { NEEDS_CATEGORIES } from "@/lib/needs-categories"
 import { SCENARIOS } from "@/lib/scenarios"
 import { expandLocaleEntries } from "@/lib/sitemap-locales"
+import { campaignSitemapEntries } from "@/lib/campaign-sitemap"
 
 // hreflang alternates map for a migrated route, for a sitemap entry.
 function langAlternates(key: RouteKey): Record<string, string> {
@@ -181,10 +182,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.2,
       alternates: { languages: langAlternates("politica-de-aceptacion") },
     },
-    ...campaigns.map((c) => ({
-      url: `${SITE_URL}/eventos/${c.slug}`,
-      changeFrequency: "daily" as const,
-      priority: 0.85,
-    })),
+    // Cada campaña pública, en los tres idiomas.
+    ...campaignSitemapEntries(campaigns, SITE_URL),
   ])
 }

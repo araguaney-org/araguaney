@@ -209,7 +209,10 @@ export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }
   "escenarios/incendios": { es: "escenarios/incendios", en: "scenarios/fires", pt: "cenarios/incendios" },
   "escenarios/crisis-migratoria": { es: "escenarios/crisis-migratoria", en: "scenarios/migration-crisis", pt: "cenarios/crise-migratoria" },
   "escenarios/sismo": { es: "escenarios/sismo", en: "scenarios/earthquake", pt: "cenarios/terremoto" },
-  // More routes migrate here in subs 2d–4 (eventos, qr, …).
+  // Página de una campaña: solo existen sus hijas, /eventos/{slug} (ver
+  // CHILD_ROUTE_KEYS). /eventos a secas no tiene página y responde 404, como antes.
+  eventos: { es: "eventos", en: "events", pt: "eventos" },
+  // More routes migrate here in subs 2d–4 (qr, …).
 }
 
 export type RouteKey = keyof typeof ROUTE_SLUGS
@@ -262,4 +265,38 @@ export function canonicalSlug(key: RouteKey): string {
 /** Enlaces del selector de idioma: la misma ruta en cada idioma que la tiene. */
 export function localeLinksFor(key: RouteKey): Partial<Record<Locale, string>> {
   return Object.fromEntries(routeLocales(key).map((l) => [l, localizedPath(key, l)]))
+}
+
+// ── Rutas con un tramo dinámico ───────────────────────────────────────────────
+// Algunas rutas no tienen un slug fijo por página sino uno que viene de datos:
+// /eventos/{slug} es la ficha de una campaña. El tramo de la ruta sí se traduce
+// (eventos / events) y lleva el prefijo del idioma; el `{slug}` de la campaña
+// es dato del usuario y viaja tal cual.
+export const CHILD_ROUTE_KEYS: readonly RouteKey[] = ["eventos"]
+
+/** Dirección pública de una hija de una ruta dinámica en un idioma. */
+export function localizedChildPath(key: RouteKey, child: string, locale: string): string {
+  return `${localizedPath(key, locale)}/${encodeURIComponent(child)}`
+}
+
+/** Los enlaces del selector de idioma para una hija de una ruta dinámica. */
+export function childLocaleLinks(key: RouteKey, child: string): Partial<Record<Locale, string>> {
+  return Object.fromEntries(routeLocales(key).map((l) => [l, localizedChildPath(key, child, l)]))
+}
+
+/* De una URL ya sin prefijo de idioma a la ruta dinámica y su parámetro.
+ *
+ * Solo un tramo de parámetro: /eventos/a/b no es una campaña. El parámetro se
+ * devuelve como viene en la URL (codificado); quien reescribe lo pasa igual. */
+export function resolveChildSlug(
+  locale: Locale,
+  slug: string,
+): { key: RouteKey; child: string } | null {
+  for (const key of CHILD_ROUTE_KEYS) {
+    const base = ROUTE_SLUGS[key][locale]
+    if (base === undefined || !slug.startsWith(`${base}/`)) continue
+    const child = slug.slice(base.length + 1)
+    if (child !== "" && !child.includes("/")) return { key, child }
+  }
+  return null
 }
