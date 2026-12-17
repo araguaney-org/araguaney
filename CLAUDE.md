@@ -306,6 +306,7 @@ Centro (tenant)
 | `ShipmentReception` + `ReceptionLine` | Qué llegó (Fase 22) | Una por envío; una línea por caja. No muta el inventario despachado |
 | `Incident` | Faltante, daño, retención o diferencia de peso | Cuelga del envío; acota a tarima o caja cuando se sabe. `OPEN → RESOLVED` con nota |
 | `RiskReview` | Escalamiento (Fase 20) | Captura de volumen atípico pendiente de que la coordinación la apruebe o rechace |
+| `CampaignPriority` | Qué necesita una campaña | Por categoría o por producto: `URGENT`, `ACCEPTED` o `ENOUGH`, con nota pública opcional. Sin cantidades |
 
 Categorías (`ProductType.category`): `MEDICINE | MEDICAL_SUPPLY | FOOD | WATER | HYGIENE | TOOL | RESCUE_GEAR | OTHER`.
 
@@ -341,6 +342,15 @@ tiene un solo `batch` y una sola `expiry_date`. Si llega mezcla → se divide en
   `from_status = to_status`. Registra que algo pasó en el camino sin inventar
   estados intermedios, así que la máquina no crece con cada aeropuerto ni cada
   trámite.
+
+**Las prioridades de una campaña son cualitativas por diseño.** Urgente, se
+recibe o ya hay suficiente, por categoría o por producto; nunca una meta como
+"faltan 300 frascos". Nadie puede sostener una cifra así en plena emergencia, y
+una cifra pública desactualizada se lee como verdad y mueve compras equivocadas.
+Tres niveles sí se mantienen al día con un clic. La página pública enseña
+primero las prioridades y después "lo que ya se reunió" (cajas selladas), que
+no es una lista de compras. Solo la administración nacional las cambia, y la
+campaña general no lleva, porque no tiene página pública.
 
 **El peso de verdad vive en la tarima** (Fase 21). El peso se mide dos veces, con
 báscula las dos, y hay una referencia que no se mide:
