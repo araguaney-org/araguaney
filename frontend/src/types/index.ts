@@ -66,6 +66,7 @@ export interface Campaign {
   end_date: string | null
   is_active: boolean
   is_general: boolean
+  is_public: boolean
   created_at: string
 }
 

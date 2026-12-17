@@ -454,7 +454,16 @@
       "field_centers_help": "Se agregará automáticamente a todos los usuarios activos de los centros que selecciones como miembros de la campaña.",
       "no_centers_available": "No hay centros disponibles.",
       "centers_selected_one": "1 centro seleccionado",
-      "centers_selected_other": "{count} centros seleccionados"
+      "centers_selected_other": "{count} centros seleccionados",
+      "field_public": "Mostrar en la página pública",
+      "field_public_help": "Publica la campaña en /eventos/<slug>, la suma al listado y al sitemap, y permite que los buscadores la indexen.",
+      "public": "Pública",
+      "internal": "Interna",
+      "toggle_publish": "Clic para mostrar en la página pública",
+      "toggle_unpublish": "Clic para quitar de la página pública",
+      "public_while_inactive": "Pública, pero no se ve mientras esté inactiva.",
+      "view_public_page": "Ver página pública ↗",
+      "update_failed": "No se pudo guardar el cambio. Intenta de nuevo."
     },
     "centers": {
       "title": "Centros",

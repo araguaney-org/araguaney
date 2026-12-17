@@ -454,7 +454,16 @@
       "field_centers_help": "Every active user of the centers you select will be automatically added as a campaign member.",
       "no_centers_available": "No centers available.",
       "centers_selected_one": "1 center selected",
-      "centers_selected_other": "{count} centers selected"
+      "centers_selected_other": "{count} centers selected",
+      "field_public": "Show on the public page",
+      "field_public_help": "Publishes the campaign at /eventos/<slug>, adds it to the listing and the sitemap, and lets search engines index it.",
+      "public": "Public",
+      "internal": "Internal",
+      "toggle_publish": "Click to show on the public page",
+      "toggle_unpublish": "Click to remove from the public page",
+      "public_while_inactive": "Public, but hidden while the campaign is inactive.",
+      "view_public_page": "View public page ↗",
+      "update_failed": "The change could not be saved. Please try again."
     },
     "centers": {
       "title": "Centers",

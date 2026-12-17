@@ -454,7 +454,16 @@
       "field_centers_help": "Todos os usuários ativos dos centros selecionados serão incluídos automaticamente como membros da campanha.",
       "no_centers_available": "Não há centros disponíveis.",
       "centers_selected_one": "1 centro selecionado",
-      "centers_selected_other": "{count} centros selecionados"
+      "centers_selected_other": "{count} centros selecionados",
+      "field_public": "Mostrar na página pública",
+      "field_public_help": "Publica a campanha em /eventos/<slug>, inclui no índice e no sitemap e permite que os buscadores a indexem.",
+      "public": "Pública",
+      "internal": "Interna",
+      "toggle_publish": "Clique para mostrar na página pública",
+      "toggle_unpublish": "Clique para remover da página pública",
+      "public_while_inactive": "Pública, mas oculta enquanto estiver inativa.",
+      "view_public_page": "Ver página pública ↗",
+      "update_failed": "Não foi possível salvar a alteração. Tente novamente."
     },
     "centers": {
       "title": "Centros",
