@@ -5,6 +5,8 @@ import {
   categoryLevels,
   groupPrioritiesByLevel,
   productPriorities,
+  removePriority,
+  upsertPriority,
 } from "@/lib/campaign-priorities"
 import type { CampaignPriority, PublicCampaignPriority } from "@/types"
 
@@ -59,5 +61,30 @@ describe("editor helpers", () => {
     const rows = [row("FOOD", "URGENT"), row("MEDICINE", "ACCEPTED", "Insulina")]
     expect(Object.keys(categoryLevels(rows))).toEqual(["FOOD"])
     expect(productPriorities(rows).map((r) => r.product_display_name)).toEqual(["Insulina"])
+  })
+})
+
+describe("upsertPriority / removePriority", () => {
+  const row = (id: string, category: string, level: CampaignPriority["level"]): CampaignPriority => ({
+    id, campaign_id: "c", category, product_type_id: null, product_display_name: null,
+    level, note: null, updated_at: null,
+  })
+
+  it("replaces the saved row in place, so the selector shows the new level", () => {
+    const before = [row("a", "MEDICINE", "URGENT"), row("b", "FOOD", "ACCEPTED")]
+    const after = upsertPriority(before, row("b", "FOOD", "ENOUGH"))
+    expect(categoryLevels(after).FOOD?.level).toBe("ENOUGH")
+    expect(after.map((p) => p.id)).toEqual(["a", "b"])
+    expect(before[1].level).toBe("ACCEPTED")
+  })
+
+  it("adds a row that did not exist yet", () => {
+    const after = upsertPriority([row("a", "MEDICINE", "URGENT")], row("b", "WATER", "URGENT"))
+    expect(categoryLevels(after).WATER?.level).toBe("URGENT")
+  })
+
+  it("removes a cleared row", () => {
+    const after = removePriority([row("a", "MEDICINE", "URGENT"), row("b", "FOOD", "ACCEPTED")], "a")
+    expect(categoryLevels(after).MEDICINE).toBeUndefined()
   })
 })
