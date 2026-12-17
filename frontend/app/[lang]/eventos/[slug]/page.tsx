@@ -6,7 +6,8 @@ import HomeFooter from "@/components/HomeFooter"
 import { CampaignPrioritiesSection } from "@/components/CampaignPrioritiesSection"
 import { getDictionary } from "@/lib/i18n"
 import { childAlternates, ogImageUrl } from "@/lib/seo"
-import { eventSeo } from "@/lib/event-seo"
+import { countryName, eventSeo } from "@/lib/event-seo"
+import { campaignCardParams } from "@/lib/share-card"
 import { EVENT_PAGE_COPY } from "@/lib/event-page-copy"
 import { JsonLd } from "@/components/JsonLd"
 import { breadcrumbSchema, eventSchema, type Schema } from "@/lib/structured-data"
@@ -46,6 +47,8 @@ async function fetchCampaign(slug: string): Promise<PublicCampaign | null> {
 
 type Params = Promise<{ lang: string; slug: string }>
 
+const OG_LOCALE = { es: "es_MX", en: "en_US", pt: "pt_BR" } as const
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, slug } = await params
   const locale = resolveLocale(lang)
@@ -57,14 +60,35 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 
   const { title, description } = eventSeo(campaign, locale)
-  const ogImage = ogImageUrl(campaign.name, copy.eyebrow)
+  const dict = await getDictionary(locale)
+  const categoryLabels = dict.dashboard.national.categories as Record<string, string>
+  const card = campaignCardParams(
+    campaign,
+    categoryLabels,
+    copy.levelTitles.URGENT,
+    countryName(campaign.destination_country, locale),
+  )
+  const image = { url: ogImageUrl(campaign.name, copy.eyebrow, card), width: 1200, height: 630, alt: campaign.name }
+  const shareTitle = `${title} — Araguaney`
 
+  // Una página que define su propio openGraph reemplaza el del layout entero:
+  // url, nombre del sitio, idioma y tamaño de la imagen se declaran aquí o se
+  // pierden. Facebook y LinkedIn los usan para la vista previa y para no
+  // mezclar las tres versiones de idioma de la misma campaña.
   return {
     title,
     description,
     alternates: childAlternates("eventos", campaign.slug, locale),
-    openGraph: { title: `${title} — Araguaney`, description, images: [ogImage] },
-    twitter: { card: "summary_large_image", title: `${title} — Araguaney`, description, images: [ogImage] },
+    openGraph: {
+      type: "website",
+      siteName: "Araguaney",
+      locale: OG_LOCALE[locale],
+      url: localizedChildPath("eventos", campaign.slug, locale),
+      title: shareTitle,
+      description,
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title: shareTitle, description, images: [image] },
   }
 }
 
