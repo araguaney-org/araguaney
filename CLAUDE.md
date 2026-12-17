@@ -169,7 +169,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 ```
 
 **Separación lectura pública / escritura autenticada (anti-EDoS):**
-- *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), panel "qué falta".
+- *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), prioridades de las campañas públicas.
 - *Escritura/operación autenticada*: intake, sellado, paletizado, manifiesto. Rate-limited.
 - *Operaciones caras* (PDF, exportes): siempre autenticadas + rate-limited + encoladas en ARQ.
 
@@ -197,7 +197,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 | `volunteer` | su centro | Intake, crear/llenar/sellar cajas, imprimir etiquetas, ver sus propias solicitudes |
 | `coordinator` | su centro | Todo lo del volunteer + crear/cerrar tarimas y envíos, generar manifiesto, agregar volunteers a su centro (con invitación o enlace/QR), desactivar y reactivar volunteers de su centro, reiniciar contraseña de volunteers de su centro, gestionar miembros de campaña (solo de su centro) |
 | `national_admin` | `NULL` | Ver agregado nacional, crear/editar centros y campañas, crear cualquier usuario (cualquier centro y rol), reiniciar contraseña de cualquier usuario de dominio, promover ProductTypes a global, ver auditoría, gestionar solicitudes |
-| público (sin login) | — | Ver ficha mínima de caja/tarima por QR; panel "qué falta" |
+| público (sin login) | — | Ver ficha mínima de caja/tarima por QR; prioridades de las campañas públicas |
 
 El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
@@ -409,6 +409,16 @@ Alcance declarado: registro y escalamiento. **No** hay screening de sanciones ni
 verificación documental de identidad — desproporcionado para una plataforma que
 no maneja dinero (FATF R.8 pide controles proporcionales al riesgo).
 
+**Las páginas públicas enseñan prioridades, nunca inventario.** Qué donar lo
+dicen las prioridades cualitativas de cada campaña (`campaign_priorities`:
+urgente, también se recibe, no traer por ahora, con una nota opcional), en su
+página y agregadas en `/necesidades` (`GET /v1/public/priorities`). El stock
+sellado no se publica: quien dona lo lee como lista de compras (lo que más hay
+parece lo que más falta) y expone la operación de los centros (cuánto guardan,
+los errores de captura, dónde está el medicamento). `GET /v1/public/needs` y
+`by_category` siguen en la API solo por el contrato aditivo de `/v1`; ninguna
+página los usa.
+
 ---
 
 ## 8. Catálogos y datos de referencia
@@ -441,7 +451,7 @@ no maneja dinero (FATF R.8 pide controles proporcionales al riesgo).
    ese peer es siempre el proxy interno de Railway, nunca el edge de Cloudflare.
 3. Vercel WAF + rate limiting en el front.
 4. **Turnstile** (gratis) en formularios públicos de escritura.
-5. **Cache en el edge** de las lecturas públicas de la API (panel "qué falta", campañas,
+5. **Cache en el edge** de las lecturas públicas de la API (prioridades y fichas de campaña,
    fichas de tarima y de donación, imágenes QR): una Cache Rule de la zona que respeta el
    `Cache-Control` del origen (Fase 30). La ficha de caja es `no-store` a propósito, porque
    va detrás de Turnstile.

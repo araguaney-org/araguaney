@@ -83,6 +83,7 @@ export interface PublicCampaign {
   destination_country: string | null
   start_date: string | null
   end_date: string | null
+  /** Inventario sellado. La web ya no lo enseña (ver `public-priorities.ts`). */
   by_category: { category: string; total_units: number; box_count: number }[]
   /** Centros que participan en la campaña. Solo nombre, estado y país. */
   centers?: PublicCampaignCenter[]
@@ -98,6 +99,19 @@ export interface PublicCampaignPriority {
   product_display_name: string | null
   level: PriorityLevel
   note: string | null
+}
+
+/** Una campaña pública con sus prioridades (`GET /v1/public/priorities`). */
+export interface PublicCampaignPriorities {
+  slug: string
+  name: string
+  destination_country: string | null
+  priorities: PublicCampaignPriority[]
+}
+
+/** Lo que marcan todas las campañas públicas, la más reciente primero. */
+export interface PublicPrioritiesOut {
+  campaigns: PublicCampaignPriorities[]
 }
 
 export interface CampaignPriority extends PublicCampaignPriority {
@@ -400,6 +414,7 @@ export interface NationalDashboardOut {
   by_inn: InnStockOut[]
 }
 
+/** `GET /v1/public/needs`: inventario sellado. Ninguna página pública lo usa ya. */
 export interface PublicNeedsOut {
   by_category: CategoryStockOut[]
 }

@@ -8,6 +8,7 @@ from app.repositories.campaign_repository import CampaignRepository
 from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.schemas.campaign import CampaignCreate, CampaignUpdate
 from app.services.base import BaseService
+from app.services.campaign_priority_service import PUBLIC_PRIORITIES_CACHE_KEY
 from app.utils import cache
 from app.utils.errors import api_error
 from app.utils.slug import slugify
@@ -127,7 +128,12 @@ class CampaignService(BaseService):
 
     @staticmethod
     def _invalidate_public_cache(slug: str | None) -> None:
-        """Vacía el listado público y la ficha de la campaña."""
+        """Vacía el listado público, el agregado de prioridades y la ficha.
+
+        El agregado depende de qué campañas son visibles y de su nombre y país,
+        así que cae con los mismos cambios que el listado.
+        """
         cache.delete("public:campaigns")
+        cache.delete(PUBLIC_PRIORITIES_CACHE_KEY)
         if slug:
             cache.delete(f"public:campaign:{slug}")

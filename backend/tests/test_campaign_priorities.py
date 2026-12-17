@@ -303,9 +303,11 @@ def test_priorities_of_one_campaign_never_show_on_another(env):
 
 def test_changing_a_priority_clears_the_campaign_page_cache(env):
     created = _put(env, category="FOOD", level="URGENT").json()
-    assert env["deleted"] == ["public:campaign:terremoto"]
+    # La ficha de la campaña y el agregado de `/necesidades` enseñan prioridades.
+    page_keys = ["public:priorities", "public:campaign:terremoto"]
+    assert env["deleted"] == page_keys
     env["client"].delete(f"/v1/campaigns/{env['ids']['campaign']}/priorities/{created['id']}")
-    assert env["deleted"] == ["public:campaign:terremoto", "public:campaign:terremoto"]
+    assert env["deleted"] == page_keys * 2
 
 
 def test_a_failed_change_leaves_the_cache_alone(env):

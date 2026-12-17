@@ -49,33 +49,33 @@ interface SeoCopy {
 
 const COPY: Record<Locale, SeoCopy> = {
   es: {
-    noCountryTitle: (name) => `Qué falta: ${name}`,
+    noCountryTitle: (name) => `Qué se necesita: ${name}`,
     noCountryDescription: (name) =>
-      `Inventario de ayuda humanitaria disponible para ${name}, actualizado en tiempo real.`,
-    titleWithCountryInName: (name) => `${name}: qué donar y qué falta`,
+      `Qué urge, qué también se recibe y qué no traer por ahora para ${name}, según lo que marca la coordinación de la campaña.`,
+    titleWithCountryInName: (name) => `${name}: qué donar y qué se necesita`,
     title: (name, country) => `${name}: qué donar a ${country}`,
     description: (country) =>
-      `Qué donar a ${country} y qué ya tienen los centros de acopio que preparan esta ayuda humanitaria, actualizado en tiempo real.`,
+      `Qué donar a ${country}: lo que la campaña marca como urgente, lo que también se recibe y los centros de acopio que preparan esta ayuda humanitaria.`,
   },
   en: {
     noCountryTitle: (name) => `What's needed: ${name}`,
     noCountryDescription: (name) =>
-      `Humanitarian aid priorities and collected supplies for ${name}, updated in real time.`,
+      `What is urgent, what is also accepted and what not to bring for now for ${name}, as flagged by the campaign's coordinators.`,
     titleWithCountryInName: (name) => `${name}: what to donate and what's needed`,
     title: (name, country) => `${name}: what to donate to ${country}`,
     description: (country) =>
-      `What to donate to ${country} and what the collection centers preparing this humanitarian aid already have, updated in real time.`,
+      `What to donate to ${country}: what the campaign marks as urgent, what is also accepted, and the collection centers preparing this humanitarian aid.`,
   },
   pt: {
     // Sem "para a/o <país>": o artigo muda com cada país, e errar o artigo
     // num título soa pior do que evitá-lo.
-    noCountryTitle: (name) => `O que falta: ${name}`,
+    noCountryTitle: (name) => `O que é necessário: ${name}`,
     noCountryDescription: (name) =>
-      `Prioridades e doações já arrecadadas para ${name}, atualizadas em tempo real.`,
-    titleWithCountryInName: (name) => `${name}: o que doar e o que falta`,
+      `O que é urgente, o que também é recebido e o que não trazer por enquanto para ${name}, segundo a coordenação da campanha.`,
+    titleWithCountryInName: (name) => `${name}: o que doar e o que é necessário`,
     title: (name, country) => `${name} · ${country}: o que doar`,
     description: (country) =>
-      `Destino: ${country}. O que doar e o que os centros de coleta que preparam esta ajuda humanitária já têm, atualizado em tempo real.`,
+      `Destino: ${country}. O que doar: o que a campanha marca como urgente, o que também é recebido e os centros de coleta que preparam esta ajuda humanitária.`,
   },
 }
 

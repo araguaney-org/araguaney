@@ -31,6 +31,19 @@ class CampaignPriorityRepository(BaseRepository[CampaignPriority]):
         )
         return [(row[0], row[1]) for row in self.db.execute(stmt).all()]
 
+    def list_for_campaigns(
+        self, campaign_ids: list[UUID]
+    ) -> list[tuple[CampaignPriority, str | None]]:
+        """Lo mismo que `list_with_product_names`, para varias campañas en una consulta."""
+        if not campaign_ids:
+            return []
+        stmt = (
+            select(CampaignPriority, ProductType.display_name)
+            .outerjoin(ProductType, ProductType.id == CampaignPriority.product_type_id)
+            .where(CampaignPriority.campaign_id.in_(campaign_ids))
+        )
+        return [(row[0], row[1]) for row in self.db.execute(stmt).all()]
+
     def find_by_id(self, priority_id: UUID) -> CampaignPriority | None:
         return self.db.get(CampaignPriority, priority_id)
 

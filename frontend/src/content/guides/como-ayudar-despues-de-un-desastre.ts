@@ -63,7 +63,7 @@ export const comoAyudarDespuesDeUnDesastre: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Las donaciones en especie sirven cuando cubren un faltante concreto y llegan a un centro que puede registrarlas, empacarlas y enviarlas. Antes de comprar, revisa la lista que publica el centro o el panel de necesidades, que suma el inventario de los centros que usan Araguaney y muestra por categoría qué hay y qué falta.",
+              text: "Las donaciones en especie sirven cuando cubren un faltante concreto y llegan a un centro que puede registrarlas, empacarlas y enviarlas. Antes de comprar, revisa la lista que publica el centro o las prioridades de las campañas que usan Araguaney, que marcan por categoría qué urge, qué también se recibe y qué no traer por ahora.",
             },
             {
               kind: "list",
@@ -223,7 +223,7 @@ export const comoAyudarDespuesDeUnDesastre: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Donated goods help when they cover a specific gap and reach a center that can record, pack and ship them. Before you buy, check the list the center publishes or the needs panel, which adds up the inventory of the centers using Araguaney and shows by category what there is and what is missing.",
+              text: "Donated goods help when they cover a specific gap and reach a center that can record, pack and ship them. Before you buy, check the list the center publishes or the priorities of the campaigns using Araguaney, which mark by category what is urgent, what is also accepted and what not to bring for now.",
             },
             {
               kind: "list",
@@ -383,7 +383,7 @@ export const comoAyudarDespuesDeUnDesastre: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Doações em espécie servem quando cobrem uma falta concreta e chegam a um centro capaz de registrar, embalar e enviar. Antes de comprar, confira a lista que o centro divulga ou o painel de necessidades, que soma o estoque dos centros que usam o Araguaney e mostra por categoria o que há e o que falta.",
+              text: "Doações em espécie servem quando cobrem uma falta concreta e chegam a um centro capaz de registrar, embalar e enviar. Antes de comprar, confira a lista que o centro divulga ou as prioridades das campanhas que usam o Araguaney, que indicam por categoria o que é urgente, o que também é recebido e o que não trazer por enquanto.",
             },
             {
               kind: "list",

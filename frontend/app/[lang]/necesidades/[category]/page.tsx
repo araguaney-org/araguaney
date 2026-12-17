@@ -6,76 +6,81 @@ import HomeFooter from "@/components/HomeFooter"
 import { Breadcrumbs } from "@/components/Breadcrumbs"
 import { JsonLd } from "@/components/JsonLd"
 import { CtaLink } from "@/components/CtaLink"
-import { apiFetch } from "@/lib/api"
 import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
 import { findNeedsCategory } from "@/lib/needs-categories"
-import { type PluralForms, pluralWord } from "@/lib/plural"
-import type { PublicNeedsOut } from "@/types"
+import { EVENT_PAGE_COPY } from "@/lib/event-page-copy"
+import { LEVEL_STYLE } from "@/components/CampaignPrioritiesSection"
+import { prioritiesForCategory } from "@/lib/public-priorities"
+import { fetchPublicPriorities } from "@/lib/public-priorities-fetch"
 
-// ISR (revalidate 300), no generateStaticParams — a build-time fetch hangs the
+// Página editorial por categoría: qué se acepta y qué no, más qué campañas
+// públicas marcan hoy esta categoría (y a qué nivel). Sin inventario: el stock
+// sellado se leía como lista de compras y exponía la operación de los centros.
+//
+// ISR (revalidate 300), no generateStaticParams: a build-time fetch hangs the
 // Vercel build (see app/sitemap.ts). Unknown slugs 404 via findNeedsCategory.
 export const revalidate = 300
 
 const UI: Record<SiteLocale, {
-  eyebrow: string; donate: (l: string) => string; availableNow: string
-  boxes: PluralForms; updatedEvery: string; units: PluralForms
+  eyebrow: string; donate: (l: string) => string
+  campaignsTitle: string; campaignsSubtitle: string; noCampaigns: string; unavailable: string
   accepted: string; rejected: string; registerCta: (l: string) => string
   start: string; seeAll: string; guideLink: string
   crumbHome: string; crumbNeeds: string; ogEyebrow: string
 }> = {
   es: {
-    eyebrow: "Qué falta",
+    eyebrow: "Qué se necesita",
     donate: (l) => `Donar ${l.toLowerCase()}`,
-    availableNow: "Disponible ahora en centros activos",
-    boxes: { one: "caja", other: "cajas" },
-    updatedEvery: "Actualizado cada 5 minutos",
-    units: { one: "unidad", other: "unidades" },
+    campaignsTitle: "Qué piden hoy las campañas",
+    campaignsSubtitle: "Lo que cada campaña pública marca en esta categoría. Sin cantidades.",
+    noCampaigns: "Por ahora ninguna campaña pública marca esta categoría. Las reglas de abajo aplican igual.",
+    unavailable: "No pudimos cargar las prioridades de las campañas. Las reglas de abajo aplican igual.",
     accepted: "Qué se acepta",
     rejected: "Qué no se acepta",
     registerCta: (l) => `Registra donaciones de ${l.toLowerCase()} con Araguaney`,
     start: "Empezar ahora",
-    seeAll: "Ver todo lo que falta",
+    seeAll: "Ver qué se necesita en todas las campañas",
     guideLink: "Guía completa: qué se puede donar →",
     crumbHome: "Inicio",
-    crumbNeeds: "Qué falta",
-    ogEyebrow: "Qué falta",
+    crumbNeeds: "Qué se necesita",
+    ogEyebrow: "Qué se necesita",
   },
   en: {
-    eyebrow: "Needs",
+    eyebrow: "What's needed",
     donate: (l) => `Donate ${l.toLowerCase()}`,
-    availableNow: "Available now at active centers",
-    boxes: { one: "box", other: "boxes" },
-    updatedEvery: "Updated every 5 minutes",
-    units: { one: "unit", other: "units" },
+    campaignsTitle: "What campaigns are asking for today",
+    campaignsSubtitle: "What each public campaign flags in this category. No quantities.",
+    noCampaigns: "No public campaign flags this category right now. The rules below still apply.",
+    unavailable: "We couldn't load the campaigns' priorities. The rules below still apply.",
     accepted: "What's accepted",
     rejected: "What's not accepted",
     registerCta: (l) => `Register ${l.toLowerCase()} donations with Araguaney`,
     start: "Get started",
-    seeAll: "See everything that's needed",
+    seeAll: "See what's needed across all campaigns",
     guideLink: "Full guide: what can be donated →",
     crumbHome: "Home",
-    crumbNeeds: "Needs",
-    ogEyebrow: "Needs",
+    crumbNeeds: "What's needed",
+    ogEyebrow: "What's needed",
   },
   pt: {
-    eyebrow: "O que falta",
+    eyebrow: "O que é necessário",
     donate: (l) => `Doar ${l.toLowerCase()}`,
-    availableNow: "Disponível agora nos centros ativos",
-    boxes: { one: "caixa", other: "caixas" },
-    updatedEvery: "Atualizado a cada 5 minutos",
-    units: { one: "unidade", other: "unidades" },
+    campaignsTitle: "O que as campanhas pedem hoje",
+    campaignsSubtitle: "O que cada campanha pública indica nesta categoria. Sem quantidades.",
+    noCampaigns: "Por enquanto nenhuma campanha pública indica esta categoria. As regras abaixo valem do mesmo jeito.",
+    unavailable: "Não conseguimos carregar as prioridades das campanhas. As regras abaixo valem do mesmo jeito.",
     accepted: "O que é aceito",
     rejected: "O que não é aceito",
     registerCta: (l) => `Registre doações de ${l.toLowerCase()} com o Araguaney`,
     start: "Começar agora",
-    seeAll: "Ver tudo o que falta",
+    seeAll: "Ver o que é necessário em todas as campanhas",
     guideLink: "Guia completo: o que pode ser doado →",
     crumbHome: "Início",
-    crumbNeeds: "O que falta",
-    ogEyebrow: "O que falta",
+    crumbNeeds: "O que é necessário",
+    ogEyebrow: "O que é necessário",
   },
 }
 
@@ -101,19 +106,6 @@ export async function generateMetadata({
   }
 }
 
-async function fetchTotals(categoryEnum: string): Promise<{ units: number; boxes: number } | null> {
-  try {
-    const data = await apiFetch<PublicNeedsOut>("/v1/public/needs", {
-      next: { revalidate: 300, tags: ["public-needs"] },
-      signal: AbortSignal.timeout(5000),
-    })
-    const row = data.by_category.find((r) => r.category === categoryEnum)
-    return row ? { units: row.total_units, boxes: row.box_count } : { units: 0, boxes: 0 }
-  } catch {
-    return null
-  }
-}
-
 export default async function NeedsCategoryPage({
   params,
 }: {
@@ -126,7 +118,9 @@ export default async function NeedsCategoryPage({
   const dict = await getDictionary(locale)
   const t = UI[locale]
   const c = entry[locale]
-  const totals = await fetchTotals(entry.category)
+  const data = await fetchPublicPriorities()
+  const campaigns = prioritiesForCategory(data?.campaigns ?? [], entry.category, locale)
+  const levelTitles = EVENT_PAGE_COPY[locale].levelTitles
 
   const key = `necesidades/${entry.slug}` as RouteKey
   const crumbs = [
@@ -177,23 +171,38 @@ export default async function NeedsCategoryPage({
               {c.intro}
             </p>
 
-            {/* ── Live total ── */}
-            <div className="flex items-center justify-between p-5 mb-10" style={{ border: "1px solid #EEE6D4", borderRadius: 14, background: "#fff" }}>
-              <div>
-                <p className="text-[13px]" style={{ color: "#6E6557", margin: 0 }}>{t.availableNow}</p>
-                <p className="text-[12px]" style={{ color: "#8A8073", margin: "2px 0 0" }}>
-                  {totals ? `${totals.boxes.toLocaleString()} ${pluralWord(totals.boxes, t.boxes)}` : t.updatedEvery}
+            {/* ── Qué marcan las campañas públicas en esta categoría ── */}
+            <section className="mb-10">
+              <h2 style={{ ...h2Style, margin: "0 0 4px" }}>{t.campaignsTitle}</h2>
+              <p className="text-[13px] mb-4" style={{ color: "#6E6557" }}>{t.campaignsSubtitle}</p>
+              {campaigns.length === 0 ? (
+                <p className="p-5 text-[14px]" style={{ border: "1px solid #EEE6D4", borderRadius: 14, background: "#fff", color: "#5C5347", margin: 0 }}>
+                  {data ? t.noCampaigns : t.unavailable}
                 </p>
-              </div>
-              <div className="text-right">
-                <p className="text-[26px] md:text-[30px] font-bold" style={{ color: "#1F5E8C", margin: 0 }}>
-                  {totals ? totals.units.toLocaleString() : "—"}
-                </p>
-                <p className="text-[12px]" style={{ color: "#8A8073", margin: 0 }}>
-                  {totals ? pluralWord(totals.units, t.units) : t.units.other}
-                </p>
-              </div>
-            </div>
+              ) : (
+                <ul className="space-y-3" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  {campaigns.map((campaign) => (
+                    <li key={campaign.slug} className="p-5" style={{ border: "1px solid #EEE6D4", borderRadius: 14, background: "#fff" }}>
+                      <Link href={campaign.href} style={{ color: "#1F5E8C", fontWeight: 600, fontSize: 15 }}>
+                        {campaign.name} →
+                      </Link>
+                      <ul className="mt-2 space-y-1.5" style={{ listStyle: "none", padding: 0 }}>
+                        {campaign.priorities.map((priority, i) => (
+                          <li key={`${priority.product_display_name ?? ""}-${i}`} className="text-[14px]" style={{ color: "#5C5347", lineHeight: 1.5 }}>
+                            <span style={{ color: LEVEL_STYLE[priority.level].accent, fontWeight: 600 }}>
+                              {levelTitles[priority.level]}
+                            </span>
+                            {": "}
+                            {priority.product_display_name ?? c.label}
+                            {priority.note && <span style={{ color: "#6E6557" }}> ({priority.note})</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
             <h2 style={h2Style}>{t.accepted}</h2>
             <ul className="mb-8 mt-2" style={{ listStyle: "none", padding: 0, margin: "8px 0 32px" }}>

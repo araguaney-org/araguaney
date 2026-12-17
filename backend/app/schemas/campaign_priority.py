@@ -55,3 +55,24 @@ class PublicCampaignPriorityOut(StrictModel):
     product_display_name: str | None
     level: str
     note: str | None
+
+
+class PublicCampaignPrioritiesOut(StrictModel):
+    """Una campaña pública con sus prioridades, para el agregado de `/necesidades`.
+
+    Solo lo necesario para enlazar a su página: ni ids, ni centros, ni cifras de
+    inventario.
+    """
+    slug: str
+    name: str
+    destination_country: str | None
+    priorities: list[PublicCampaignPriorityOut]
+
+
+class PublicPrioritiesOut(StrictModel):
+    """Lo que marcan todas las campañas públicas, la más reciente primero.
+
+    Envuelto en un objeto y no como lista suelta: así se le puede añadir un campo
+    más adelante sin romper a un cliente que ya lo lee.
+    """
+    campaigns: list[PublicCampaignPrioritiesOut]

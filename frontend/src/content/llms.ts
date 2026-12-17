@@ -11,8 +11,8 @@ export function llmsTxt(): string {
 
 > Software para centros de acopio y ayuda humanitaria. Un mismo estándar para
 > registrar donaciones en especie, empacarlas en cajas homogéneas con QR,
-> consolidarlas en tarimas y envíos con manifiesto exportable, y ver el stock
-> agregado de todos los centros en tiempo real.
+> consolidarlas en tarimas y envíos con manifiesto exportable, y darle a la
+> coordinación un panel privado con el stock agregado de todos los centros.
 
 > Última actualización: 2026-07-24.
 
@@ -34,7 +34,7 @@ Todo el sitio público existe en español (sin prefijo), inglés (/en) y portugu
 - [Qué es un centro de acopio](${SITE_URL}/centro-de-acopio): qué es un centro de acopio y qué software necesita — el estándar de registro por ítem, empaque en cajas con QR y envío con manifiesto. Para coordinadores y voluntarios.
 - [Ayuda humanitaria](${SITE_URL}/ayuda-humanitaria): cómo Araguaney sirve para cualquier emergencia (sismo, inundación, incendio, crisis migratoria), no solo un evento puntual.
 - [Alternativa a Excel para donaciones](${SITE_URL}/alternativa-a-excel-para-donaciones): responde "¿Excel/WhatsApp o software para gestionar donaciones?" — tabla comparativa hoja de cálculo vs Araguaney (trazabilidad, QR, manifiesto para aduana, validación OMS, panel nacional). Para quien viene de una hoja de cálculo.
-- [Qué falta](${SITE_URL}/necesidades): qué inventario hay disponible ahora mismo en los centros de acopio activos, por categoría, actualizado cada 5 minutos.
+- [Qué se necesita](${SITE_URL}/necesidades): las prioridades que publica cada campaña pública (urgente, también se recibe, no traer por ahora), por categoría o producto, con enlace a la página de cada campaña. No publica inventario ni cantidades: el stock de los centros es información operativa y no una lista de compras.
 - [Nosotros](${SITE_URL}/nosotros): qué es Araguaney, por qué existe, los estándares que respalda, su postura de privacidad y quién lo fundó.
 - [Preguntas frecuentes](${SITE_URL}/preguntas-frecuentes): respuestas directas sobre producto, donaciones y reglas, operación (acopio→envío) y privacidad. Formato pregunta-respuesta.
 - [Centro de acopio en México](${SITE_URL}/centro-de-acopio-mexico): montar un centro de acopio en México — identificación de medicamentos (COFEPRIS), aduana e importación humanitaria (SAT), y cómo Araguaney ayuda a cumplir.
@@ -60,7 +60,7 @@ ${GUIDE_DEFINITIONS.map((g) => `- [${g.content.es.title}](${SITE_URL}/${g.key}):
 
 ## Qué se puede donar por categoría
 
-Reglas y disponibilidad en tiempo real por categoría:
+Reglas por categoría y qué campañas públicas la marcan hoy como prioridad:
 
 - [Medicamentos](${SITE_URL}/necesidades/medicamentos): reglas OMS, vida útil ≥ 365 días, INN/lote/caducidad.
 - [Insumos médicos](${SITE_URL}/necesidades/insumos-medicos): material de curación, protección y aplicación (catálogo IFRC/ICRC).
@@ -99,7 +99,7 @@ export function llmsFullTxt(): string {
 > humanitaria bajo un estándar común. Registra donaciones en especie por ítem,
 > las empaca en cajas homogéneas con QR, las consolida en tarimas y envíos con
 > manifiesto exportable, y agrega el stock de todos los centros en un panel
-> nacional en tiempo real.
+> nacional privado para la coordinación.
 
 > Última actualización: 2026-07-24.
 
@@ -166,6 +166,15 @@ enviarle el código QR), nunca aparecen en una página pública y tienen un plaz
 de conservación declarado en el aviso de privacidad. Un pre-registro que nadie
 confirma se borra solo.
 
+## Qué publican las páginas públicas
+
+Las páginas públicas enseñan las prioridades que fija la coordinación de cada
+campaña (urgente, también se recibe, no traer por ahora), sin cantidades. Nunca
+enseñan el inventario en vivo: las cifras de cajas selladas exponen la operación
+de los centros y quien dona las lee al revés, como si fueran una lista de lo que
+falta. El agregado de stock existe, pero solo dentro del panel de la
+coordinación.
+
 ## Quién está detrás
 
 Araguaney fue creado en 2026 por Antony Delgado, ingeniero de software con más
@@ -187,7 +196,7 @@ tratamiento de datos personales son verificables leyendo el repositorio.
 - Qué es un centro de acopio: ${SITE_URL}/centro-de-acopio
 - Ayuda humanitaria: ${SITE_URL}/ayuda-humanitaria
 - Alternativa a Excel para donaciones (comparativa): ${SITE_URL}/alternativa-a-excel-para-donaciones
-- Qué falta (inventario en tiempo real): ${SITE_URL}/necesidades
+- Qué se necesita (prioridades de las campañas públicas): ${SITE_URL}/necesidades
 - Guías: ${SITE_URL}/guias
 - Nosotros (about / entity home): ${SITE_URL}/nosotros
 - Preguntas frecuentes: ${SITE_URL}/preguntas-frecuentes

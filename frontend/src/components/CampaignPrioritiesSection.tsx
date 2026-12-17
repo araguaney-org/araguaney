@@ -7,7 +7,7 @@ import type { PriorityLevel, PublicCampaignPriority } from "@/types"
  * Sin prioridades no se pinta nada: una caja vacía diría que no se necesita
  * nada, que es justo lo contrario de lo que pasa en una emergencia. */
 
-const LEVEL_STYLE: Record<PriorityLevel, { border: string; background: string; accent: string }> = {
+export const LEVEL_STYLE: Record<PriorityLevel, { border: string; background: string; accent: string }> = {
   URGENT: { border: "#E8B4A8", background: "#FDF1EE", accent: "#A63A24" },
   ACCEPTED: { border: "#C9DCC0", background: "#F3F8F0", accent: "#3D6B2C" },
   ENOUGH: { border: "#E2DACB", background: "#F7F4EE", accent: "#6E6557" },

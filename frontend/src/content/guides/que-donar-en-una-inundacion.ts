@@ -119,7 +119,7 @@ export const queDonarEnUnaInundacion: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Los centros que usan Araguaney registran cada caja y suman su inventario en un panel público, donde se ve por categoría qué hay y qué falta. Es la forma más rápida de saber si hoy se necesitan botas o ya sobran.",
+              text: "Las campañas que usan Araguaney publican sus prioridades por categoría: qué urge, qué también se recibe y qué no traer por ahora. Es la forma más rápida de saber si hoy se necesitan botas o ya sobran.",
             },
           ],
         },
@@ -257,7 +257,7 @@ export const queDonarEnUnaInundacion: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Centers using Araguaney record every box and add up their inventory on a public panel showing, by category, what there is and what is missing. It is the quickest way to know whether boots are needed today or already in surplus.",
+              text: "Campaigns using Araguaney publish their priorities by category: what is urgent, what is also accepted and what not to bring for now. It is the quickest way to know whether boots are needed today or already in surplus.",
             },
           ],
         },
@@ -395,7 +395,7 @@ export const queDonarEnUnaInundacion: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Os centros que usam o Araguaney registram cada caixa e somam o estoque em um painel público, onde se vê por categoria o que há e o que falta. É o jeito mais rápido de saber se hoje faltam botas ou se já sobram.",
+              text: "As campanhas que usam o Araguaney publicam suas prioridades por categoria: o que é urgente, o que também é recebido e o que não trazer por enquanto. É o jeito mais rápido de saber se hoje faltam botas ou se já sobram.",
             },
           ],
         },

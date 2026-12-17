@@ -3,6 +3,7 @@
 import { auth } from "@/auth"
 import { apiFetch } from "@/lib/api"
 import { revalidateTag } from "next/cache"
+import { PUBLIC_PRIORITIES_TAG } from "@/lib/public-priorities"
 import type { Campaign, CampaignPriority, PriorityLevel } from "@/types"
 
 export interface CampaignFormData {
@@ -24,6 +25,9 @@ export async function createCampaignAction(data: CampaignFormData): Promise<Camp
     body: JSON.stringify(data),
   })
   revalidateTag("campaigns", "max")
+  // /necesidades enseña las prioridades de las campañas públicas: publicar,
+  // despublicar o cerrar una cambia qué aparece ahí.
+  revalidateTag(PUBLIC_PRIORITIES_TAG, "max")
   return campaign
 }
 
@@ -38,6 +42,9 @@ export async function updateCampaignAction(
     body: JSON.stringify(data),
   })
   revalidateTag("campaigns", "max")
+  // /necesidades enseña las prioridades de las campañas públicas: publicar,
+  // despublicar o cerrar una cambia qué aparece ahí.
+  revalidateTag(PUBLIC_PRIORITIES_TAG, "max")
   return campaign
 }
 
@@ -48,9 +55,11 @@ export interface CampaignPriorityInput {
   note?: string | null
 }
 
-/* La ficha pública cachea con la etiqueta `campaign-<slug>`: sin esto, un
- * cambio de prioridad tardaría hasta cinco minutos en verse en la página. */
+/* La ficha pública cachea con la etiqueta `campaign-<slug>` y /necesidades con
+ * la del agregado: sin esto, un cambio de prioridad tardaría hasta cinco
+ * minutos en verse en esas páginas. */
 function revalidatePublicCampaign(slug: string | null): void {
+  revalidateTag(PUBLIC_PRIORITIES_TAG, "max")
   if (slug) revalidateTag(`campaign-${slug}`, "max")
 }
 

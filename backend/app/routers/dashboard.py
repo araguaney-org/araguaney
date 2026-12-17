@@ -32,7 +32,11 @@ from app.schemas.aggregate import (
 )
 from app.schemas.qr_ficha import QrBoxFicha, QrEventOut, QrPalletBoxRow, QrPalletFicha
 from app.services.ai import national_summary as national_summary_service
-from app.services.campaign_priority_service import CampaignPriorityService
+from app.schemas.campaign_priority import PublicPrioritiesOut
+from app.services.campaign_priority_service import (
+    PUBLIC_PRIORITIES_CACHE_KEY,
+    CampaignPriorityService,
+)
 from app.utils import cache, delivery_status
 from app.utils.errors import api_error
 from app.utils.rate_limit import limiter
@@ -291,6 +295,11 @@ def public_needs(
 ):
     """Public read-only snapshot: what categories have sealed stock.
 
+    La web ya no lo enseña: el inventario sellado se leía como lista de compras
+    y exponía la operación de los centros. Las páginas públicas usan
+    `GET /v1/public/priorities`. Se conserva porque `/v1` solo cambia de forma
+    aditiva y un cliente viejo puede seguir leyéndolo.
+
     No PII, no center names, no auth required.
     Cached in Redis; Cloudflare/Vercel CDN adds another cache layer via
     Cache-Control headers.
@@ -307,6 +316,34 @@ def public_needs(
     payload = PublicNeedsOut(by_category=repo.needed_by_category())
     serialized = payload.model_dump_json()
     cache.set(cache_key, serialized, ttl=_PUBLIC_TTL)
+    return JSONResponse(
+        content=json.loads(serialized),
+        headers={"Cache-Control": f"public, max-age={_PUBLIC_TTL}, s-maxage={_PUBLIC_TTL}, stale-while-revalidate=60"},
+    )
+
+
+# ── Public priorities (aggregate across public campaigns) ─────────────────────
+
+@router.get("/public/priorities", response_model=PublicPrioritiesOut)
+@limiter.limit("60/minute")
+def public_priorities(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """Lo que marcan las campañas públicas: urgente, también se recibe, no traer.
+
+    Alimenta `/necesidades`. Sin ids, sin centros y sin cifras de inventario:
+    solo el nivel cualitativo que la administración fija en cada campaña.
+    """
+    cached = cache.get(PUBLIC_PRIORITIES_CACHE_KEY)
+    if cached:
+        return JSONResponse(
+            content=json.loads(cached),
+            headers={"Cache-Control": f"public, max-age={_PUBLIC_TTL}, s-maxage={_PUBLIC_TTL}, stale-while-revalidate=60"},
+        )
+
+    serialized = CampaignPriorityService(db).list_public_by_campaign().model_dump_json()
+    cache.set(PUBLIC_PRIORITIES_CACHE_KEY, serialized, ttl=_PUBLIC_TTL)
     return JSONResponse(
         content=json.loads(serialized),
         headers={"Cache-Control": f"public, max-age={_PUBLIC_TTL}, s-maxage={_PUBLIC_TTL}, stale-while-revalidate=60"},

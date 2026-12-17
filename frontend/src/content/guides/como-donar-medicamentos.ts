@@ -95,7 +95,7 @@ export const comoDonarMedicamentos: GuideDefinition = {
               items: [
                 "Busca un centro que reciba medicamentos de forma expresa; no todos lo hacen.",
                 "Prefiere centros que registren cada medicamento por separado, con su lote y su caducidad, y que coordinen con un hospital u organización de salud en destino.",
-                "Revisa qué medicamentos faltan antes de comprar: la lista del centro o el panel de necesidades.",
+                "Revisa qué medicamentos urgen antes de comprar: la lista del centro o las prioridades de la campaña.",
                 "Entrégalos separados de alimentos y productos de limpieza, en una bolsa o caja propia.",
                 "Si compras para donar, pide piezas del mismo medicamento y del mismo lote: facilitan el empaque y el control.",
               ],
@@ -223,7 +223,7 @@ export const comoDonarMedicamentos: GuideDefinition = {
               items: [
                 "Look for a center that explicitly accepts medicine; not all of them do.",
                 "Prefer centers that record each medicine separately, with its batch and expiry date, and coordinate with a hospital or health organization at the destination.",
-                "Check which medicines are missing before buying: the center's list or the needs panel.",
+                "Check which medicines are urgent before buying: the center's list or the campaign's priorities.",
                 "Hand them in separately from food and cleaning products, in their own bag or box.",
                 "If you buy to donate, get units of the same medicine and the same batch: they are easier to pack and track.",
               ],
@@ -351,7 +351,7 @@ export const comoDonarMedicamentos: GuideDefinition = {
               items: [
                 "Procure um centro que receba medicamentos expressamente; nem todos recebem.",
                 "Prefira centros que registrem cada remédio separadamente, com lote e validade, e que se coordenem com um hospital ou organização de saúde no destino.",
-                "Veja quais remédios estão faltando antes de comprar: a lista do centro ou o painel de necessidades.",
+                "Veja quais remédios são urgentes antes de comprar: a lista do centro ou as prioridades da campanha.",
                 "Entregue separados de alimentos e produtos de limpeza, em sacola ou caixa própria.",
                 "Se for comprar para doar, leve unidades do mesmo remédio e do mesmo lote: facilitam a embalagem e o controle.",
               ],

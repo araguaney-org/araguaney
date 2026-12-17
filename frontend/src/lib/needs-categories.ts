@@ -1,4 +1,4 @@
-// Editorial data for the per-category "qué falta" landing pages
+// Editorial data for the per-category "qué se necesita" landing pages
 // (/necesidades/[category]). Each entry maps a URL slug to a backend category
 // enum plus the copy that makes the page substantial (not a thin listing).
 // Trilingual (ES/EN/PT): the slug is the Spanish canonical slug and does not

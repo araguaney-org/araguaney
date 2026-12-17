@@ -60,7 +60,7 @@
       {
         "icon": "🗺️",
         "title": "National aggregate view",
-        "desc": "A national dashboard shows total stock by category across all centers in real time."
+        "desc": "A national dashboard, private to the coordinators, shows total stock by category across all centers in real time."
       },
       {
         "icon": "🔒",
@@ -1260,7 +1260,7 @@
     "centers": {
       "title": "Centers",
       "subtitle": "Every center on the platform. Mark as demo the ones that exist for testing, screenshots or videos.",
-      "explainer": "A demo center keeps operating and keeps all its data, and its team sees all of it. But it does not count: it is left out of the public “what is needed” panel, national totals and reports, and it is not listed among the centers donors can choose.",
+      "explainer": "A demo center keeps operating and keeps all its data, and its team sees all of it. But it does not count: it is left out of figures that span centers, national totals and reports, and it is not listed among the centers donors can choose.",
       "empty": "No centers registered.",
       "unavailable": "The center list could not be loaded. Try again in a moment.",
       "col_center": "Center",
@@ -1290,8 +1290,8 @@
     "site_description": "In-kind donation management for aid centers: item-level intake, homogeneous boxes with QR codes, pallets and shipments with an exportable manifest.",
     "home_title": "Araguaney — Donation Center & Humanitarian Aid Software",
     "home_description": "In-kind donation management for aid centers: item-level intake, homogeneous boxes with QR codes, pallets and shipments with an exportable manifest. Full traceability for humanitarian aid.",
-    "necesidades_title": "What's needed — Real-time humanitarian aid inventory",
-    "necesidades_description": "Check available inventory across active aid centers: categories, quantities, and stock updated every 5 minutes.",
+    "necesidades_title": "What's needed: humanitarian aid campaign priorities",
+    "necesidades_description": "What is urgent, what is also accepted and what not to bring for now, according to the priorities each humanitarian aid campaign publishes. No quantities: each priority links to its campaign page.",
     "contacto_title": "Contact",
     "contacto_description": "Get in touch to add your aid center to the national humanitarian coordination network."
   },

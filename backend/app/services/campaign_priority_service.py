@@ -1,14 +1,16 @@
 """Prioridades de una campaña: qué urge, qué se recibe y qué ya sobra.
 
-Cualitativo por diseño (ver `CampaignPriority`). La página pública de la
-campaña lo enseña arriba del inventario ya reunido, que por sí solo se leía al
-revés: una lista de lo que hay parecía una lista de lo que falta.
+Cualitativo por diseño (ver `CampaignPriority`). Es lo único que las páginas
+públicas enseñan sobre qué donar: el inventario sellado se leía al revés (una
+lista de lo que hay parecía una lista de lo que falta) y además exponía la
+operación de los centros.
 """
 
 # Las anotaciones se evalúan tarde: el método `list` de la clase ocultaría el
 # `list` integrado en `-> list[...]` en Python 3.12 (el de CI).
 from __future__ import annotations
 
+from collections import defaultdict
 from uuid import UUID
 
 from app.models.campaign import Campaign
@@ -20,11 +22,16 @@ from app.repositories.campaign_repository import CampaignRepository
 from app.schemas.campaign_priority import (
     CampaignPriorityOut,
     CampaignPriorityUpsert,
+    PublicCampaignPrioritiesOut,
     PublicCampaignPriorityOut,
+    PublicPrioritiesOut,
 )
 from app.services.base import BaseService
 from app.utils import cache
 from app.utils.errors import api_error
+
+# El agregado de todas las campañas públicas (`GET /v1/public/priorities`).
+PUBLIC_PRIORITIES_CACHE_KEY = "public:priorities"
 
 _LEVEL_ORDER = {level: i for i, level in enumerate(PRIORITY_LEVELS)}
 _CATEGORY_ORDER = {category: i for i, category in enumerate(PRODUCT_CATEGORIES)}
@@ -49,12 +56,33 @@ class CampaignPriorityService(BaseService):
         return [self._to_out(p, name) for p, name in self._sorted(campaign_id)]
 
     def list_public(self, campaign_id: UUID) -> list[PublicCampaignPriorityOut]:
-        return [
-            PublicCampaignPriorityOut(
-                category=p.category, product_display_name=name, level=p.level, note=p.note,
+        return [self._to_public(p, name) for p, name in self._sorted(campaign_id)]
+
+    def list_public_by_campaign(self) -> PublicPrioritiesOut:
+        """Las campañas públicas que marcan algo, la más reciente primero.
+
+        Las mismas condiciones que la ficha pública (activa, pública, no general
+        y con slug). Una campaña sin prioridades no aparece: no le dice nada a
+        quien quiere donar.
+        """
+        campaigns = CampaignRepository(self.db).find_public_active()
+        rows = CampaignPriorityRepository(self.db).list_for_campaigns([c.id for c in campaigns])
+        by_campaign: dict[UUID, list[tuple[CampaignPriority, str | None]]] = defaultdict(list)
+        for priority, name in rows:
+            by_campaign[priority.campaign_id].append((priority, name))
+        return PublicPrioritiesOut(campaigns=[
+            PublicCampaignPrioritiesOut(
+                slug=campaign.slug,
+                name=campaign.name,
+                destination_country=campaign.destination_country,
+                priorities=[
+                    self._to_public(p, name)
+                    for p, name in sorted(by_campaign[campaign.id], key=_sort_key)
+                ],
             )
-            for p, name in self._sorted(campaign_id)
-        ]
+            for campaign in campaigns
+            if by_campaign.get(campaign.id)
+        ])
 
     def upsert(
         self,
@@ -156,9 +184,19 @@ class CampaignPriorityService(BaseService):
 
     @staticmethod
     def _invalidate(campaign: Campaign) -> None:
-        """Solo la ficha enseña prioridades; el listado público no cambia."""
+        """La ficha y el agregado enseñan prioridades; el listado público no cambia."""
+        cache.delete(PUBLIC_PRIORITIES_CACHE_KEY)
         if campaign.slug:
             cache.delete(f"public:campaign:{campaign.slug}")
+
+    @staticmethod
+    def _to_public(priority: CampaignPriority, product_name: str | None) -> PublicCampaignPriorityOut:
+        return PublicCampaignPriorityOut(
+            category=priority.category,
+            product_display_name=product_name,
+            level=priority.level,
+            note=priority.note,
+        )
 
     @staticmethod
     def _to_out(priority: CampaignPriority, product_name: str | None) -> CampaignPriorityOut:

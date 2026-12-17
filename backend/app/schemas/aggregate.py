@@ -94,6 +94,10 @@ class PublicCampaignOut(StrictModel):
     destination_country: str | None
     start_date: date | None
     end_date: date | None
+    # La web dejó de enseñarlo: el inventario sellado se leía como lista de
+    # compras y exponía la operación de los centros (cuánto hay, errores de
+    # captura). Lo que guía al donante son las `priorities`. Se sigue mandando
+    # porque `/v1` solo cambia de forma aditiva y otro cliente puede leerlo.
     by_category: list[CategoryStockOut]
     # Aditivo en /v1: un cliente viejo lo ignora y uno nuevo lo recibe vacío
     # cuando ningún centro se ha sumado todavía.
