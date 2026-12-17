@@ -337,7 +337,10 @@ def public_campaigns(
         )
         for c in campaigns
     ]
-    serialized = json.dumps([p.model_dump() for p in payload])
+    # `mode="json"`: el `id` es un UUID y `json.dumps` no lo sabe serializar.
+    # Sin esto el listado da 500 en cuanto existe una sola campaña pública, y con
+    # él caen el sitemap y la elección de campaña en el formulario de donación.
+    serialized = json.dumps([p.model_dump(mode="json") for p in payload])
     cache.set(cache_key, serialized, ttl=_PUBLIC_TTL)
     return JSONResponse(
         content=json.loads(serialized),
@@ -354,8 +357,8 @@ def public_campaign_detail(
 ):
     """Event landing page data: campaign context + what's needed for it.
 
-    Only active, non-general campaigns are exposed — draft/inactive/general
-    campaigns 404 here even if the slug exists.
+    Only active, public, non-general campaigns are exposed: internal, inactive
+    and general campaigns 404 here even if the slug exists.
     """
     cache_key = f"public:campaign:{slug}"
     cached = cache.get(cache_key)
@@ -366,7 +369,9 @@ def public_campaign_detail(
         )
 
     campaign = CampaignRepository(db).find_by_slug(slug)
-    if not campaign or not campaign.is_active or campaign.is_general:
+    # Mismas condiciones que el listado: una campaña interna no se abre por slug,
+    # aunque alguien adivine la dirección.
+    if not campaign or not campaign.is_active or not campaign.is_public or campaign.is_general:
         raise api_error("NOT_FOUND", "Campaign not found", status_code=404)
 
     repo = AggregateRepository(db)

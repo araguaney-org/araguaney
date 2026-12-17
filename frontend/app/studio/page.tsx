@@ -2,17 +2,12 @@ import { auth } from "@/auth"
 import { apiFetch } from "@/lib/api"
 import Link from "next/link"
 import { getLocale, getDictionary } from "@/lib/i18n"
+import { studioStatCards } from "@/lib/studio-stats"
+import type { NationalDashboardOut } from "@/types"
 
-interface NationalStats {
-  total_centers: number
-  active_centers: number
-  total_boxes: number
-  boxes_by_category: Record<string, number>
-}
-
-async function getStats(token: string): Promise<NationalStats | null> {
+async function getStats(token: string): Promise<NationalDashboardOut | null> {
   try {
-    return await apiFetch<NationalStats>("/v1/dashboard/national", { token })
+    return await apiFetch<NationalDashboardOut>("/v1/dashboard/national", { token })
   } catch {
     return null
   }
@@ -34,12 +29,7 @@ export default async function StudioHubPage() {
     { href: "/studio/settings", label: t.link_settings_label, desc: t.link_settings_desc },
   ]
 
-  const STAT_CARDS = stats ? [
-    { label: t.stat_active_centers, value: stats.active_centers },
-    { label: t.stat_total_centers, value: stats.total_centers },
-    { label: t.stat_total_boxes, value: stats.total_boxes },
-    { label: t.stat_active_categories, value: Object.keys(stats.boxes_by_category ?? {}).length },
-  ] : []
+  const STAT_CARDS = stats ? studioStatCards(stats, t) : []
 
   return (
     <div className="max-w-4xl">
