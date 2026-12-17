@@ -11,6 +11,11 @@ from app.utils.center_time import single_timezone_for_country
 from app.utils.errors import api_error
 
 
+# Lo que la página pública de una campaña enseña de cada centro participante,
+# más `is_active`, que decide si aparece. Cambiar otro campo no la toca.
+_PUBLIC_CAMPAIGN_FIELDS = frozenset({"name", "state_name", "country_code", "is_active"})
+
+
 class CenterService(BaseService):
 
     def list_centers(self, active_only: bool = False, country_code: str | None = None) -> list[Center]:
@@ -42,9 +47,16 @@ class CenterService(BaseService):
         center = repo.find_by_id(center_id)
         if not center:
             raise api_error("CENTER_NOT_FOUND", "Center not found", status_code=404)
-        for field, value in data.model_dump(exclude_none=True).items():
+        changes = data.model_dump(exclude_none=True)
+        public_changed = any(
+            field in _PUBLIC_CAMPAIGN_FIELDS and getattr(center, field) != value
+            for field, value in changes.items()
+        )
+        for field, value in changes.items():
             setattr(center, field, value)
         repo.commit()
+        if public_changed:
+            self._invalidate_campaign_pages()
         return center
 
     # ── Centros de demostración (solo plataforma) ────────────────────────────
@@ -87,5 +99,13 @@ class CenterService(BaseService):
         """
         cache.delete("public:needs")
         cache.delete("dashboard:national:all")
+        self._invalidate_campaign_pages()
+
+    def _invalidate_campaign_pages(self) -> None:
+        """Las páginas públicas de campaña enseñan cifras y centros participantes.
+
+        Se borran todas: averiguar en qué campañas participa el centro costaría
+        más que las pocas llaves que hay, y no se equivoca nunca.
+        """
         for slug in CampaignRepository(self.db).all_slugs():
             cache.delete(f"public:campaign:{slug}")

@@ -8,6 +8,8 @@ import { ogImageUrl } from "@/lib/seo"
 import { eventSeo } from "@/lib/event-seo"
 import { JsonLd } from "@/components/JsonLd"
 import { breadcrumbSchema, eventSchema, type Schema } from "@/lib/structured-data"
+import { groupCampaignCenters } from "@/lib/campaign-centers"
+import { pluralWord } from "@/lib/plural"
 import type { PublicCampaign } from "@/types"
 
 export const revalidate = 300
@@ -24,6 +26,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   RESCUE_GEAR: "Equipo de rescate",
   OTHER: "Otros",
 }
+
+const BOX_FORMS = { one: "caja", other: "cajas" }
+const UNIT_FORMS = { one: "unidad", other: "unidades" }
 
 const CATEGORY_EMOJI: Record<string, string> = {
   MEDICINE: "💊",
@@ -94,6 +99,8 @@ export default async function EventoPage({
 
   const path = `/eventos/${campaign.slug}`
   const { description, country } = eventSeo(campaign)
+  // Opcional en el tipo: un backend anterior a este campo no lo manda.
+  const centerGroups = groupCampaignCenters(campaign.centers ?? [])
   const structuredData: Schema[] = [
     breadcrumbSchema([
       { name: "Inicio", path: "/" },
@@ -196,12 +203,74 @@ export default async function EventoPage({
                       <p className="font-medium text-zinc-900">
                         {CATEGORY_LABELS[row.category] ?? row.category}
                       </p>
-                      <p className="text-xs text-zinc-500">{row.box_count.toLocaleString()} cajas</p>
+                      <p className="text-xs text-zinc-500">{row.box_count.toLocaleString("es-MX")} {pluralWord(row.box_count, BOX_FORMS)}
+                      </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-bold text-zinc-900">{row.total_units.toLocaleString()}</p>
-                    <p className="text-xs text-zinc-500">unidades</p>
+                    <p className="text-lg font-bold text-zinc-900">{row.total_units.toLocaleString("es-MX")}</p>
+                    <p className="text-xs text-zinc-500">{pluralWord(row.total_units, UNIT_FORMS)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Dónde llevar tu donación: solo nombre, estado y país del centro ── */}
+      <div className="px-5 md:px-[46px] py-8 md:py-10" style={{ borderTop: "1px solid #EFE7D6" }}>
+        <div className="max-w-2xl mx-auto w-full">
+          <h2
+            className="text-[18px] md:text-[22px] mb-1"
+            style={{ fontFamily: "var(--font-source-serif)", fontWeight: 600, margin: "0 0 4px" }}
+          >
+            Dónde llevar tu donación
+          </h2>
+          <p className="text-[14.5px] mb-6" style={{ color: "#5C5347", lineHeight: 1.6 }}>
+            Centros de acopio que participan en esta campaña. Cada centro confirma su horario y qué
+            recibe; aquí no publicamos direcciones.{" "}
+            <Link href="/guias/que-se-puede-donar" style={{ color: "#1F5E8C", fontWeight: 600 }}>
+              Qué se puede donar →
+            </Link>
+          </p>
+
+          {centerGroups.length === 0 ? (
+            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
+              Todavía no se ha sumado ningún centro a esta campaña.{" "}
+              <Link href="/registrar-centro" style={{ color: "#1F5E8C", fontWeight: 600 }}>
+                ¿Tienes un centro de acopio? Súmalo
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {centerGroups.map((group) => (
+                <div key={group.countryCode ?? "sin-pais"}>
+                  {group.countryCode && (
+                    <h3 className="text-[15px] font-semibold text-zinc-900 mb-2">
+                      <span aria-hidden>{group.flag}</span> {group.countryName}
+                    </h3>
+                  )}
+                  <div className="space-y-3">
+                    {group.states.map((state) => (
+                      <div
+                        key={state.stateName ?? "sin-estado"}
+                        className="rounded-xl border border-zinc-200 bg-white px-5 py-4"
+                      >
+                        {state.stateName && (
+                          <p className="text-xs text-zinc-500 mb-1" style={{ letterSpacing: "0.04em" }}>
+                            {state.stateName}
+                          </p>
+                        )}
+                        <ul className="space-y-1">
+                          {state.centers.map((name, i) => (
+                            <li key={`${name}-${i}`} className="font-medium text-zinc-900">
+                              {name}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}

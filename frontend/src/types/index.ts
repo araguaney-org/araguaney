@@ -84,6 +84,14 @@ export interface PublicCampaign {
   start_date: string | null
   end_date: string | null
   by_category: { category: string; total_units: number; box_count: number }[]
+  /** Centros que participan en la campaña. Solo nombre, estado y país. */
+  centers?: PublicCampaignCenter[]
+}
+
+export interface PublicCampaignCenter {
+  name: string
+  state_name: string | null
+  country_code: string | null
 }
 
 export interface BarcodePrefill {
