@@ -139,7 +139,7 @@
 
 #### Centros de demostración (2026-12-17)
 
-> Un centro de pruebas con datos reales (96 cajas selladas) era todo el inventario del panel público "qué falta". Sus datos sirven para capturas y para el video de demostración, así que no se borran: se marcan.
+> Un centro de pruebas era todo el inventario del panel público "qué falta". Sus datos sirven para capturas y para el video de demostración, así que no se borran: se marcan.
 
 | # | Tarea | Descripción | Complejidad | Estado |
 |---|-------|-------------|-------------|--------|
