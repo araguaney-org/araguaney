@@ -169,7 +169,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 ```
 
 **Separación lectura pública / escritura autenticada (anti-EDoS):**
-- *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), panel "qué falta".
+- *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), prioridades de las campañas públicas.
 - *Escritura/operación autenticada*: intake, sellado, paletizado, manifiesto. Rate-limited.
 - *Operaciones caras* (PDF, exportes): siempre autenticadas + rate-limited + encoladas en ARQ.
 
@@ -197,7 +197,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 | `volunteer` | su centro | Intake, crear/llenar/sellar cajas, imprimir etiquetas, ver sus propias solicitudes |
 | `coordinator` | su centro | Todo lo del volunteer + crear/cerrar tarimas y envíos, generar manifiesto, agregar volunteers a su centro (con invitación o enlace/QR), desactivar y reactivar volunteers de su centro, reiniciar contraseña de volunteers de su centro, gestionar miembros de campaña (solo de su centro) |
 | `national_admin` | `NULL` | Ver agregado nacional, crear/editar centros y campañas, crear cualquier usuario (cualquier centro y rol), reiniciar contraseña de cualquier usuario de dominio, promover ProductTypes a global, ver auditoría, gestionar solicitudes |
-| público (sin login) | — | Ver ficha mínima de caja/tarima por QR; panel "qué falta" |
+| público (sin login) | — | Ver ficha mínima de caja/tarima por QR; prioridades de las campañas públicas |
 
 El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
@@ -451,7 +451,7 @@ página los usa.
    ese peer es siempre el proxy interno de Railway, nunca el edge de Cloudflare.
 3. Vercel WAF + rate limiting en el front.
 4. **Turnstile** (gratis) en formularios públicos de escritura.
-5. **Cache en el edge** de las lecturas públicas de la API (panel "qué falta", campañas,
+5. **Cache en el edge** de las lecturas públicas de la API (prioridades y fichas de campaña,
    fichas de tarima y de donación, imágenes QR): una Cache Rule de la zona que respeta el
    `Cache-Control` del origen (Fase 30). La ficha de caja es `no-store` a propósito, porque
    va detrás de Turnstile.
