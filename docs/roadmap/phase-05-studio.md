@@ -1,4 +1,4 @@
-### Fase 5 — Studio (panel de administración nacional) ✅ — 39/39
+### Fase 5 — Studio (panel de administración nacional) ✅ — 40/40
 
 > Panel exclusivo para `national_admin`: gestión unificada de usuarios, campañas, centros y trazas de auditoría.
 > Criterios de aceptación: el `national_admin` puede crear/editar/desactivar usuarios y campañas desde `/studio`; toda acción relevante queda registrada en el log de auditoría; los eventos se purgan automáticamente a los 90 días.
@@ -134,6 +134,16 @@
 | 36 | `/studio/users` — gestión de plataforma | Placeholder (Fase 5 pendiente) | 🟠 | ✅ Hecho |
 | 37 | `/studio/audit` — auditoría de plataforma | Placeholder (Fase 5 pendiente) | 🟡 | ✅ Hecho |
 | 38 | `/studio/settings` — configuración del sistema | Placeholder (Fase 5 pendiente) | 🟠 | ✅ Hecho |
+
+---
+
+#### Centros de demostración (2026-12-17)
+
+> Un centro de pruebas con datos reales (96 cajas selladas) era todo el inventario del panel público "qué falta". Sus datos sirven para capturas y para el video de demostración, así que no se borran: se marcan.
+
+| # | Tarea | Descripción | Complejidad | Estado |
+|---|-------|-------------|-------------|--------|
+| 40 | Marcar un centro como de demostración desde `/studio/centers` | `centers.is_demo` (migración 054, `false` por defecto). Regla única en `app/repositories/demo_centers.py`: toda consulta que cruza centros (panel público, páginas de campaña, agregado nacional, reportes sin centro, resumen y emparejamiento de IA, lista pública de centros para donar) deja fuera a los de demostración; la vista de un centro sobre sí mismo no cambia. `GET`/`PATCH /v1/studio/centers` solo para superadmin, con bitácora (`CENTER_DEMO_UPDATED`) y limpieza de las llaves de caché que cruzan centros. Insignia "Demo" en `/dashboard/centers` | 🟡 | ✅ Hecho |
 
 ---
 
