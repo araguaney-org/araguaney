@@ -8,6 +8,7 @@ import {
   ROUTE_SLUGS,
   ROUTE_KEYS,
   resolveSlug,
+  resolveChildSlug,
   canonicalSlug,
   localizedPath,
 } from "@/lib/routes"
@@ -44,6 +45,30 @@ function handleI18n(req: NextRequest): NextResponse | null {
     const res = NextResponse.rewrite(url)
     res.headers.set("x-locale", urlLocale)
     return res
+  }
+
+  // Hija de una ruta dinámica (/eventos/{slug}, /en/events/{slug}): se reescribe
+  // al árbol [lang] con el tramo canónico y el parámetro intacto.
+  const child = resolveChildSlug(urlLocale, slug)
+  if (child !== null) {
+    const url = req.nextUrl.clone()
+    url.pathname = `/${urlLocale}/${canonicalSlug(child.key)}/${child.child}`
+    const res = NextResponse.rewrite(url)
+    res.headers.set("x-locale", urlLocale)
+    return res
+  }
+
+  // El tramo de otro idioma (/events/x sin prefijo, /en/eventos/x): 308 a la
+  // dirección canónica, igual que las rutas fijas de abajo.
+  for (const l of LOCALES) {
+    const other = l === urlLocale ? null : resolveChildSlug(l, slug)
+    if (other !== null) {
+      const targetLocale = hasPrefix ? urlLocale : l
+      const dest = new URL(localizedPath(other.key, targetLocale), req.url)
+      dest.pathname = `${dest.pathname}/${other.child}`
+      dest.search = req.nextUrl.search
+      return NextResponse.redirect(dest, 308)
+    }
   }
 
   // A locale prefix on a page that doesn't exist in that language (e.g. /pt/guias
@@ -228,6 +253,9 @@ export const config = {
     "/needs/:path*",
     "/escenarios/:path*",
     "/scenarios/:path*",
+    // Página de una campaña: /eventos/{slug} (es y pt) y /events/{slug} (en).
+    "/eventos/:path*",
+    "/events/:path*",
     // Slugs en portugués sin el prefijo /pt: redirigen a su URL canónica.
     "/centro-de-coleta",
     "/centro-de-coleta-mexico",

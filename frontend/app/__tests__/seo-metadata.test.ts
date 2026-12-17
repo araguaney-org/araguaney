@@ -48,4 +48,12 @@ describe("sitemap", () => {
       expect(entry.lastModified).toBeUndefined()
     }
   })
+
+  it("lists a public campaign in the three languages", async () => {
+    // La ficha de una campaña existe en es/en/pt; cada versión lleva su <url>.
+    const urls = (await sitemap()).map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/eventos/campana-prueba`)
+    expect(urls).toContain(`${SITE_URL}/en/events/campana-prueba`)
+    expect(urls).toContain(`${SITE_URL}/pt/eventos/campana-prueba`)
+  })
 })

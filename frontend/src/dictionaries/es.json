@@ -463,7 +463,8 @@
       "toggle_unpublish": "Clic para quitar de la página pública",
       "public_while_inactive": "Pública, pero no se ve mientras esté inactiva.",
       "view_public_page": "Ver página pública ↗",
-      "update_failed": "No se pudo guardar el cambio. Intenta de nuevo."
+      "update_failed": "No se pudo guardar el cambio. Intenta de nuevo.",
+      "view_priorities": "Prioridades →"
     },
     "centers": {
       "title": "Centros",
@@ -873,6 +874,32 @@
       "removing": "Removiendo...",
       "remove_btn": "Remover",
       "empty": "Sin miembros registrados."
+    },
+    "campaign_priorities": {
+      "title": "Prioridades",
+      "subtitle": "Di qué urge, qué se recibe y qué ya sobra. Se publica en la página de la campaña, arriba de lo que ya se reunió.",
+      "back": "← Campañas",
+      "qualitative_note": "Sin cantidades a propósito: tres niveles que se pueden mantener al día con un clic.",
+      "public_note": "Todo lo que escribas aquí, notas incluidas, se ve en la página pública.",
+      "not_public": "Esta campaña todavía es interna: las prioridades se verán en cuanto la publiques.",
+      "general_blocked": "La campaña general no tiene página pública, así que no lleva prioridades.",
+      "admin_only": "Solo la administración nacional define las prioridades de una campaña.",
+      "not_found": "No se encontró la campaña.",
+      "categories_title": "Por categoría",
+      "products_title": "Productos concretos",
+      "products_help": "Cuando un producto importa más que su categoría (por ejemplo, insulina dentro de medicamentos).",
+      "level_unset": "Sin definir",
+      "level_URGENT": "Urgente",
+      "level_ACCEPTED": "Se recibe",
+      "level_ENOUGH": "Suficiente, no traer más",
+      "note_placeholder": "Nota pública opcional (máx. 140 caracteres)",
+      "note_save": "Guardar nota",
+      "remove": "Quitar",
+      "add_product": "Agregar producto",
+      "search_placeholder": "Buscar en el catálogo…",
+      "search_empty": "Sin resultados en esta categoría.",
+      "pick_level_first": "Elige el nivel del producto:",
+      "save_failed": "No se pudo guardar el cambio. Intenta de nuevo."
     },
     "catalog": {
       "title": "Catálogo de productos",

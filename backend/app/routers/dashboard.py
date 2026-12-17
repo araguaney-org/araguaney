@@ -32,6 +32,7 @@ from app.schemas.aggregate import (
 )
 from app.schemas.qr_ficha import QrBoxFicha, QrEventOut, QrPalletBoxRow, QrPalletFicha
 from app.services.ai import national_summary as national_summary_service
+from app.services.campaign_priority_service import CampaignPriorityService
 from app.utils import cache, delivery_status
 from app.utils.errors import api_error
 from app.utils.rate_limit import limiter
@@ -389,6 +390,7 @@ def public_campaign_detail(
             PublicCampaignCenterOut(name=c.name, state_name=c.state_name, country_code=c.country_code)
             for c in CenterRepository(db).find_public_for_campaign(campaign.id)
         ],
+        priorities=CampaignPriorityService(db).list_public(campaign.id),
     )
     serialized = payload.model_dump_json()
     cache.set(cache_key, serialized, ttl=_PUBLIC_TTL)

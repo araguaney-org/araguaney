@@ -10,7 +10,10 @@ from app.repositories.campaign_repository import CampaignRepository
 from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.campaign import CampaignCreate, CampaignMemberAdd, CampaignMemberOut, CampaignOut, CampaignUpdate
+from app.schemas.campaign_priority import CampaignPriorityOut, CampaignPriorityUpsert
+from app.services.campaign_priority_service import CampaignPriorityService
 from app.services.campaign_service import CampaignService
+from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
 from app.schemas.common import OkOut
 from app.utils.rate_limit import limiter
@@ -151,3 +154,48 @@ def remove_member(
 
     UserCampaignRepository(db).remove(user_id, campaign_id)
     db.commit()
+
+
+# ── Campaign priorities ────────────────────────────────────────────────────────
+# Qué urge, qué se recibe y qué ya sobra en la campaña. Lo publica la ficha
+# /eventos/{slug}; por eso solo lo cambia la administración nacional.
+
+@router.get("/{campaign_id}/priorities", response_model=list[CampaignPriorityOut])
+@limiter.limit("120/minute")
+def list_priorities(
+    request: Request,
+    campaign_id: UUID,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_national_admin),
+):
+    return CampaignPriorityService(db).list(campaign_id)
+
+
+@router.put("/{campaign_id}/priorities", response_model=CampaignPriorityOut)
+@limiter.limit("60/minute")
+def upsert_priority(
+    request: Request,
+    campaign_id: UUID,
+    data: CampaignPriorityUpsert,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_national_admin),
+):
+    return CampaignPriorityService(db).upsert(
+        campaign_id, data, user_id=current_user.id, ip=get_client_ip(request),
+    )
+
+
+# 200 con {"ok": true} y no 204: `apiFetch` del panel siempre lee un cuerpo JSON.
+@router.delete("/{campaign_id}/priorities/{priority_id}", response_model=OkOut)
+@limiter.limit("60/minute")
+def delete_priority(
+    request: Request,
+    campaign_id: UUID,
+    priority_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_national_admin),
+):
+    CampaignPriorityService(db).delete(
+        campaign_id, priority_id, user_id=current_user.id, ip=get_client_ip(request),
+    )
+    return {"ok": True}

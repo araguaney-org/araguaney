@@ -3,7 +3,7 @@
 import { auth } from "@/auth"
 import { apiFetch } from "@/lib/api"
 import { revalidateTag } from "next/cache"
-import type { Campaign } from "@/types"
+import type { Campaign, CampaignPriority, PriorityLevel } from "@/types"
 
 export interface CampaignFormData {
   name: string
@@ -39,4 +39,45 @@ export async function updateCampaignAction(
   })
   revalidateTag("campaigns", "max")
   return campaign
+}
+
+export interface CampaignPriorityInput {
+  category: string
+  product_type_id?: string | null
+  level: PriorityLevel
+  note?: string | null
+}
+
+/* La ficha pública cachea con la etiqueta `campaign-<slug>`: sin esto, un
+ * cambio de prioridad tardaría hasta cinco minutos en verse en la página. */
+function revalidatePublicCampaign(slug: string | null): void {
+  if (slug) revalidateTag(`campaign-${slug}`, "max")
+}
+
+export async function setCampaignPriorityAction(
+  campaignId: string,
+  slug: string | null,
+  data: CampaignPriorityInput,
+): Promise<CampaignPriority> {
+  const session = await auth()
+  const priority = await apiFetch<CampaignPriority>(`/v1/campaigns/${campaignId}/priorities`, {
+    method: "PUT",
+    token: session?.accessToken,
+    body: JSON.stringify(data),
+  })
+  revalidatePublicCampaign(slug)
+  return priority
+}
+
+export async function clearCampaignPriorityAction(
+  campaignId: string,
+  slug: string | null,
+  priorityId: string,
+): Promise<void> {
+  const session = await auth()
+  await apiFetch<{ ok: boolean }>(`/v1/campaigns/${campaignId}/priorities/${priorityId}`, {
+    method: "DELETE",
+    token: session?.accessToken,
+  })
+  revalidatePublicCampaign(slug)
 }
