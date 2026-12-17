@@ -287,7 +287,17 @@ export default function CentersPage() {
           {centers.map((c) => (
             <div key={c.id} className="rounded-xl border border-cardB bg-card p-4">
               <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-tx leading-snug">{c.name}</span>
+                <span className="font-medium text-tx leading-snug">
+                  {c.name}
+                  {c.is_demo && (
+                    <span
+                      className="ml-2 rounded-full bg-chip px-2 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-mut"
+                      title={t.demo_badge_title}
+                    >
+                      {t.demo_badge}
+                    </span>
+                  )}
+                </span>
                 <button
                   onClick={() => toggleActive(c)}
                   className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium cursor-pointer ${

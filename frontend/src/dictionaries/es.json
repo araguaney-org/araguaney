@@ -493,7 +493,9 @@
       "select_timezone": "Sin zona (UTC)",
       "field_timezone_hint": "Define dónde termina el día del centro: en sus reportes y en la fecha de captura con la que se mide la caducidad. Sin zona, el día se corta en UTC.",
       "timezone_load_error": "No se pudo cargar la lista de zonas. Intenta de nuevo.",
-      "timezone_missing": "Sin zona horaria: su día se corta en UTC"
+      "timezone_missing": "Sin zona horaria: su día se corta en UTC",
+      "demo_badge": "Demo",
+      "demo_badge_title": "Centro de demostración: no cuenta en las cifras públicas ni nacionales"
     },
     "reports": {
       "title": "Reportes",
@@ -1084,6 +1086,7 @@
       "metrics": "Métricas",
       "users": "Usuarios",
       "center_applications": "Solicitudes de centro",
+      "centers": "Centros",
       "emails": "Emails",
       "audit": "Auditoría",
       "settings": "Configuración",
@@ -1217,6 +1220,27 @@
       "daily_note": "Mil llamadas repartidas en un mes son uso; mil en una tarde son un bucle. El total no distingue esas dos cosas.",
       "daily_empty": "Todavía no hay consumo registrado.",
       "top_centers": "De dónde salió el gasto"
+    },
+    "centers": {
+      "title": "Centros",
+      "subtitle": "Todos los centros de la plataforma. Marca como de demostración los que existen para pruebas, capturas o videos.",
+      "explainer": "Un centro de demostración sigue operando y conserva todos sus datos, y su equipo lo ve completo. Pero no cuenta: queda fuera del panel público «qué falta», de los totales nacionales y de los reportes, y no aparece en la lista de centros para donar.",
+      "empty": "No hay centros registrados.",
+      "unavailable": "No se pudo cargar la lista de centros. Vuelve a intentarlo en un momento.",
+      "col_center": "Centro",
+      "col_country": "País",
+      "col_boxes": "Cajas selladas",
+      "col_users": "Personas",
+      "col_status": "Estado",
+      "col_demo": "Centro de demostración",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "toggle_on": "Marcar como centro de demostración",
+      "toggle_off": "Volver a contar como centro real",
+      "saving": "Guardando…",
+      "demo_count_one": "1 centro de demostración",
+      "demo_count_other": "{count} centros de demostración",
+      "error": "No se pudo guardar el cambio. Vuelve a intentarlo."
     }
   },
   "footer": {
