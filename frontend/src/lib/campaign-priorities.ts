@@ -51,3 +51,27 @@ export function categoryLevels(
 export function productPriorities(priorities: readonly CampaignPriority[]): CampaignPriority[] {
   return priorities.filter((p) => p.product_type_id !== null)
 }
+
+/**
+ * La lista con `saved` en su lugar: reemplaza la fila con el mismo id, o la
+ * agrega si es nueva. El editor la aplica con lo que devuelve el guardado en
+ * vez de esperar a releer la lista, porque esa relectura puede llegar con la
+ * versión anterior al cambio y dejar el selector mostrando el nivel viejo.
+ */
+export function upsertPriority(
+  priorities: readonly CampaignPriority[],
+  saved: CampaignPriority,
+): CampaignPriority[] {
+  const exists = priorities.some((p) => p.id === saved.id)
+  return exists
+    ? priorities.map((p) => (p.id === saved.id ? saved : p))
+    : [...priorities, saved]
+}
+
+/** La lista sin la fila borrada. */
+export function removePriority(
+  priorities: readonly CampaignPriority[],
+  priorityId: string,
+): CampaignPriority[] {
+  return priorities.filter((p) => p.id !== priorityId)
+}

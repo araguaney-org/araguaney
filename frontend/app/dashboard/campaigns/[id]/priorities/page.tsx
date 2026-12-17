@@ -14,6 +14,8 @@ import {
   PRIORITY_NOTE_MAX_LENGTH,
   categoryLevels,
   productPriorities,
+  removePriority,
+  upsertPriority,
 } from "@/lib/campaign-priorities"
 import { PriorityLevelSelector } from "@/components/PriorityLevelSelector"
 
@@ -65,12 +67,21 @@ export default function CampaignPrioritiesPage() {
 
   const keyOf = (target: Target) => `${target.category}:${target.productTypeId ?? "*"}`
 
-  async function run(key: string, work: () => Promise<unknown>) {
+  // El resultado del guardado se aplica a la lista en pantalla antes de
+  // releerla: la relectura puede llegar con la versión anterior al cambio y
+  // dejar el selector mostrando el nivel viejo aunque ya se guardó.
+  async function run(
+    key: string,
+    work: () => Promise<(list: readonly CampaignPriority[]) => CampaignPriority[]>,
+  ) {
     setBusy(key)
     setError(null)
     try {
-      await work()
-      await qc.invalidateQueries({ queryKey: ["campaign-priorities", id] })
+      const apply = await work()
+      const queryKey = ["campaign-priorities", id]
+      await qc.cancelQueries({ queryKey })
+      qc.setQueryData<CampaignPriority[]>(queryKey, (list) => apply(list ?? []))
+      await qc.invalidateQueries({ queryKey, refetchType: "none" })
     } catch {
       // Un cambio que no se guardó no puede pasar por guardado: la página
       // pública seguiría diciendo lo anterior.
@@ -84,31 +95,38 @@ export default function CampaignPrioritiesPage() {
     if (!campaign) return
     const key = keyOf(target)
     if (level === null) {
-      if (current) void run(key, () => clearCampaignPriorityAction(campaign.id, campaign.slug, current.id))
+      if (current) {
+        void run(key, async () => {
+          await clearCampaignPriorityAction(campaign.id, campaign.slug, current.id)
+          return (list) => removePriority(list, current.id)
+        })
+      }
       return
     }
     const note = notes[key] ?? current?.note ?? null
-    void run(key, () =>
-      setCampaignPriorityAction(campaign.id, campaign.slug, {
+    void run(key, async () => {
+      const saved = await setCampaignPriorityAction(campaign.id, campaign.slug, {
         category: target.category,
         product_type_id: target.productTypeId,
         level,
         note: note || null,
-      }),
-    )
+      })
+      return (list) => upsertPriority(list, saved)
+    })
   }
 
   function saveNote(target: Target, current: CampaignPriority) {
     if (!campaign) return
     const key = keyOf(target)
-    void run(key, () =>
-      setCampaignPriorityAction(campaign.id, campaign.slug, {
+    void run(key, async () => {
+      const saved = await setCampaignPriorityAction(campaign.id, campaign.slug, {
         category: target.category,
         product_type_id: target.productTypeId,
         level: current.level,
         note: (notes[key] ?? "").trim() || null,
-      }),
-    )
+      })
+      return (list) => upsertPriority(list, saved)
+    })
   }
 
   function noteEditor(target: Target, current: CampaignPriority) {
