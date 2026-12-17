@@ -409,6 +409,16 @@ Alcance declarado: registro y escalamiento. **No** hay screening de sanciones ni
 verificación documental de identidad — desproporcionado para una plataforma que
 no maneja dinero (FATF R.8 pide controles proporcionales al riesgo).
 
+**Las páginas públicas enseñan prioridades, nunca inventario.** Qué donar lo
+dicen las prioridades cualitativas de cada campaña (`campaign_priorities`:
+urgente, también se recibe, no traer por ahora, con una nota opcional), en su
+página y agregadas en `/necesidades` (`GET /v1/public/priorities`). El stock
+sellado no se publica: quien dona lo lee como lista de compras (lo que más hay
+parece lo que más falta) y expone la operación de los centros (cuánto guardan,
+los errores de captura, dónde está el medicamento). `GET /v1/public/needs` y
+`by_category` siguen en la API solo por el contrato aditivo de `/v1`; ninguna
+página los usa.
+
 ---
 
 ## 8. Catálogos y datos de referencia
