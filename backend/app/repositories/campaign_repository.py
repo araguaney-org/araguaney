@@ -37,6 +37,12 @@ class CampaignRepository(BaseRepository[Campaign]):
     def slug_exists(self, slug: str) -> bool:
         return self.find_by_slug(slug) is not None
 
+    def all_slugs(self) -> list[str]:
+        """Los slugs de todas las campañas que tienen uno (para invalidar caché)."""
+        return list(
+            self.db.execute(select(Campaign.slug).where(Campaign.slug.isnot(None))).scalars().all()
+        )
+
     def find_public_active(self) -> list[Campaign]:
         """Campañas activas, públicas y con slug — seguras para listar (sin PII).
 

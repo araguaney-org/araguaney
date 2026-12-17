@@ -19,6 +19,8 @@ from app.schemas.studio import (
     AIUsageReportOut,
     AuditListOut,
     AuditLogOut,
+    StudioCenterDemoPatch,
+    StudioCenterOut,
     StudioUserCreate,
     StudioUserPatch,
 )
@@ -32,6 +34,7 @@ from app.services.user_admin_scope import (
     scope_user_query,
 )
 from app.services.auth_service import AuthService
+from app.services.center_service import CenterService
 from app.utils.audit import fire_audit
 from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
@@ -213,6 +216,39 @@ def patch_user(
     db.commit()
     db.refresh(user)
     return user
+
+
+# ── Centros de demostración ─────────────────────────────────────────────────
+
+@router.get("/centers", response_model=list[StudioCenterOut])
+@limiter.limit("30/minute")
+def list_studio_centers(
+    request: Request,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_superadmin),
+):
+    """Todos los centros, de todos los países, con su marca de demostración."""
+    return CenterService(db).studio_overview()
+
+
+@router.patch("/centers/{center_id}", response_model=StudioCenterOut)
+@limiter.limit("30/hour")
+def set_center_demo(
+    request: Request,
+    center_id: UUID,
+    data: StudioCenterDemoPatch,
+    db: Session = Depends(get_db),
+    actor: User = Depends(get_current_superadmin),
+):
+    """Marca un centro como de demostración, o lo devuelve a real.
+
+    Es de `superadmin` y no de la administración nacional: decide qué cuenta
+    en las cifras públicas y nacionales, y quien administra la operación no
+    debería poder sacar de esas cifras a un centro que le incomoda.
+    """
+    return CenterService(db).set_demo(
+        center_id, data.is_demo, actor_id=actor.id, ip=get_client_ip(request)
+    )
 
 
 # ── Audit ─────────────────────────────────────────────────────────────────────

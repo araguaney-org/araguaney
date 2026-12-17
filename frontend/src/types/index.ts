@@ -122,6 +122,8 @@ export interface Center {
   /** Zona IANA donde se corta el día del centro (Fase 27). `null` = UTC. */
   timezone?: string | null
   is_active: boolean
+  /** Centro de demostración: opera, pero no cuenta en cifras públicas ni nacionales. */
+  is_demo?: boolean
   created_at: string
 }
 

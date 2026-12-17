@@ -224,10 +224,21 @@ El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 > Una cuenta **sin centro** es una administración nacional, así que dejar el
 > centro en blanco es el mismo ascenso por la puerta de atrás y también está
 > cerrado.
+>
+> **Centros de demostración.** Desde `/studio/centers` el superadmin marca un
+> centro como de demostración (`centers.is_demo`). Sigue operando y conserva
+> sus datos, y su equipo lo ve completo, pero no cuenta: toda cifra que cruza
+> centros (panel público, páginas de campaña, agregado nacional, reportes sin
+> centro, resúmenes de IA) lo deja fuera y no aparece en la lista pública de
+> centros para donar. La regla vive en `app/repositories/demo_centers.py`;
+> una consulta nueva que cruce centros la usa, no la reescribe. Solo la
+> plataforma lo marca: quien administra la operación no puede sacar de las
+> cifras a un centro que le incomoda.
 
 | Puede |
 |---|
 | Crear y gestionar national_admins |
+| Marcar o desmarcar centros de demostración |
 | Reiniciar contraseña de cualquier usuario (incluidos national_admins) |
 | Ver auditoría general de la plataforma |
 | Ver métricas de la aplicación (centros activos, cajas selladas, envíos) |

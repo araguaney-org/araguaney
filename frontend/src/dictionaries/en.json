@@ -493,7 +493,9 @@
       "select_timezone": "No time zone (UTC)",
       "field_timezone_hint": "Sets where the center's day ends: in its reports and in the capture date that shelf life is measured from. Without one, the day ends in UTC.",
       "timezone_load_error": "Could not load the list of time zones. Try again.",
-      "timezone_missing": "No time zone: its day ends in UTC"
+      "timezone_missing": "No time zone: its day ends in UTC",
+      "demo_badge": "Demo",
+      "demo_badge_title": "Demo center: not counted in public or national figures"
     },
     "reports": {
       "title": "Reports",
@@ -1084,6 +1086,7 @@
       "metrics": "Metrics",
       "users": "Users",
       "center_applications": "Center applications",
+      "centers": "Centers",
       "emails": "Emails",
       "audit": "Audit",
       "settings": "Settings",
@@ -1217,6 +1220,27 @@
       "daily_note": "A thousand calls spread over a month is usage; a thousand in one afternoon is a loop. The total does not tell those apart.",
       "daily_empty": "No consumption recorded yet.",
       "top_centers": "Where the spend came from"
+    },
+    "centers": {
+      "title": "Centers",
+      "subtitle": "Every center on the platform. Mark as demo the ones that exist for testing, screenshots or videos.",
+      "explainer": "A demo center keeps operating and keeps all its data, and its team sees all of it. But it does not count: it is left out of the public “what is needed” panel, national totals and reports, and it is not listed among the centers donors can choose.",
+      "empty": "No centers registered.",
+      "unavailable": "The center list could not be loaded. Try again in a moment.",
+      "col_center": "Center",
+      "col_country": "Country",
+      "col_boxes": "Sealed boxes",
+      "col_users": "People",
+      "col_status": "Status",
+      "col_demo": "Demo center",
+      "active": "Active",
+      "inactive": "Inactive",
+      "toggle_on": "Mark as demo center",
+      "toggle_off": "Count as a real center again",
+      "saving": "Saving…",
+      "demo_count_one": "1 demo center",
+      "demo_count_other": "{count} demo centers",
+      "error": "The change could not be saved. Try again."
     }
   },
   "footer": {

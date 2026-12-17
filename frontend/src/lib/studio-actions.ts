@@ -1,5 +1,6 @@
 "use server"
 
+import { revalidatePath } from "next/cache"
 import { auth } from "@/auth"
 import { apiFetch } from "@/lib/api"
 import type { UserOut } from "@/types"
@@ -107,4 +108,47 @@ export async function listAuditAction(params?: {
   if (params?.offset) qs.set("offset", String(params.offset))
   const q = qs.toString()
   return apiFetch<AuditListOut>(`/v1/studio/audit${q ? `?${q}` : ""}`, { token: session.accessToken })
+}
+
+// ── Centros de demostración ──────────────────────────────────────────────────
+
+export interface StudioCenter {
+  id: string
+  name: string
+  country_code: string | null
+  state_name: string | null
+  is_active: boolean
+  is_demo: boolean
+  created_at: string
+  sealed_boxes: number
+  users: number
+}
+
+export async function listStudioCentersAction(): Promise<StudioCenter[] | null> {
+  const session = await auth()
+  if (!session?.accessToken) return null
+  try {
+    return await apiFetch<StudioCenter[]>("/v1/studio/centers", { token: session.accessToken })
+  } catch {
+    return null
+  }
+}
+
+export type SetCenterDemoResult = { ok: true; center: StudioCenter } | { ok: false }
+
+/** Marca o desmarca un centro como de demostración (solo superadmin). */
+export async function setCenterDemoAction(centerId: string, isDemo: boolean): Promise<SetCenterDemoResult> {
+  const session = await auth()
+  if (!session?.accessToken) return { ok: false }
+  try {
+    const center = await apiFetch<StudioCenter>(`/v1/studio/centers/${encodeURIComponent(centerId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ is_demo: isDemo }),
+      token: session.accessToken,
+    })
+    revalidatePath("/studio/centers")
+    return { ok: true, center }
+  } catch {
+    return { ok: false }
+  }
 }

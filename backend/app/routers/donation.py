@@ -13,7 +13,6 @@ aquí son correos, ya acotados por el límite de tasa.
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, Query
 from pydantic import EmailStr, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -250,13 +249,15 @@ def public_donation_qr(request: Request, code: str, db: Session = Depends(get_db
 @router.get("/public/centers", response_model=list[PublicCenterOut])
 @limiter.limit("60/minute")
 def public_centers(request: Request, response: Response, db: Session = Depends(get_db)):
-    """Centros activos, sin datos de contacto. Cacheable: cambia poco."""
-    from app.models.center import Center
+    """Centros activos y reales, sin datos de contacto. Cacheable: cambia poco.
+
+    Los de demostración no se ofrecen: una donación de verdad no puede ir a un
+    centro de pruebas.
+    """
+    from app.repositories.center_repository import CenterRepository
 
     response.headers["Cache-Control"] = _FICHA_CACHE
-    return db.execute(
-        select(Center).where(Center.is_active.is_(True)).order_by(Center.name)
-    ).scalars().all()
+    return CenterRepository(db).find_public()
 
 
 # ── Recepción en el centro (autenticado) ─────────────────────────────────────

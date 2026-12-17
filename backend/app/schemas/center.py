@@ -84,6 +84,9 @@ class CenterOut(StrictORMModel):
     tax_id: str | None = None
     timezone: str | None = None
     is_active: bool
+    # Centro de demostración: opera, pero queda fuera de las cifras públicas y
+    # nacionales. Solo se cambia desde /studio (`StudioCenterDemoPatch`).
+    is_demo: bool = False
     created_at: datetime
 
 

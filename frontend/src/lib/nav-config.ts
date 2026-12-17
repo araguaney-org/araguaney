@@ -172,6 +172,7 @@ export type StudioNav = {
   metrics: string
   users: string
   center_applications: string
+  centers: string
   emails: string
   ai: string
   audit: string
@@ -208,6 +209,7 @@ export const STUDIO_NAV_ITEMS: StudioNavItem[] = [
   { href: "/studio", labelKey: "metrics", icon: BarChart2, exact: true },
   { href: "/studio/users", labelKey: "users", icon: Users },
   { href: "/studio/center-applications", labelKey: "center_applications", icon: Inbox },
+  { href: "/studio/centers", labelKey: "centers", icon: Building2 },
   { href: "/studio/ai", labelKey: "ai", icon: Sparkles },
   { href: "/studio/audit", labelKey: "audit", icon: ScrollText },
   { href: "/studio/settings", labelKey: "settings", icon: Settings },
