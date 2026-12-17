@@ -3,6 +3,7 @@ from datetime import date
 from uuid import UUID
 
 from app.schemas._base import StrictModel
+from app.schemas.campaign_priority import PublicCampaignPriorityOut
 
 
 class CategoryStockOut(StrictModel):
@@ -97,3 +98,6 @@ class PublicCampaignOut(StrictModel):
     # Aditivo en /v1: un cliente viejo lo ignora y uno nuevo lo recibe vacío
     # cuando ningún centro se ha sumado todavía.
     centers: list[PublicCampaignCenterOut] = []
+    # Aditivo en /v1: qué urge, qué se recibe y qué ya sobra. Vacío mientras la
+    # administración no fije ninguna; la página entonces oculta la sección.
+    priorities: list[PublicCampaignPriorityOut] = []
