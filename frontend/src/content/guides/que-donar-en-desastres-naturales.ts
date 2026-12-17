@@ -133,7 +133,7 @@ export const queDonarEnDesastresNaturales: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Los centros que usan Araguaney aplican esas reglas al recibir: piden nombre genérico, lote, forma, concentración y caducidad, rechazan lo que tiene menos de 365 días de vida útil y no aceptan medicamentos controlados. Su panel público muestra qué falta por categoría, para que puedas revisar antes de comprar.",
+              text: "Los centros que usan Araguaney aplican esas reglas al recibir: piden nombre genérico, lote, forma, concentración y caducidad, rechazan lo que tiene menos de 365 días de vida útil y no aceptan medicamentos controlados. Cada campaña publica qué urge y qué no traer por ahora, para que puedas revisarlo antes de comprar.",
             },
           ],
         },
@@ -294,7 +294,7 @@ export const queDonarEnDesastresNaturales: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Centers using Araguaney apply those rules at intake: they record the generic name, batch, form, strength and expiry, reject anything with less than 365 days of shelf life and do not accept controlled substances. Their public panel shows what is missing by category, so you can check before buying.",
+              text: "Centers using Araguaney apply those rules at intake: they record the generic name, batch, form, strength and expiry, reject anything with less than 365 days of shelf life and do not accept controlled substances. Each campaign publishes what is urgent and what not to bring for now, so you can check before buying.",
             },
           ],
         },
@@ -455,7 +455,7 @@ export const queDonarEnDesastresNaturales: GuideDefinition = {
             },
             {
               kind: "p",
-              text: "Os centros que usam o Araguaney aplicam essas regras no recebimento: registram nome genérico, lote, forma, concentração e validade, recusam o que tem menos de 365 dias de validade e não aceitam medicamentos controlados. O painel público deles mostra o que falta por categoria, para você conferir antes de comprar.",
+              text: "Os centros que usam o Araguaney aplicam essas regras no recebimento: registram nome genérico, lote, forma, concentração e validade, recusam o que tem menos de 365 dias de validade e não aceitam medicamentos controlados. Cada campanha publica o que é urgente e o que não trazer por enquanto, para você conferir antes de comprar.",
             },
           ],
         },

@@ -122,7 +122,7 @@ export const queDonarAVenezuela: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Busca centros que publiquen qué reciben, a dónde envían y con quién se coordinan en Venezuela. Los que usan Araguaney registran cada donación caja por caja y su inventario se suma en un panel público que muestra qué hay y qué falta por categoría en todos los centros. Revisarlo antes de comprar te dice dónde rinde más tu donación.",
+              text: "Busca centros que publiquen qué reciben, a dónde envían y con quién se coordinan en Venezuela. Los que usan Araguaney registran cada donación caja por caja, y cada campaña publica sus prioridades: qué urge, qué también se recibe y qué no traer por ahora. Revisarlas antes de comprar te dice dónde rinde más tu donación.",
             },
           ],
         },
@@ -265,7 +265,7 @@ export const queDonarAVenezuela: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Look for centers that publish what they accept, where they ship and who they coordinate with in Venezuela. Centers using Araguaney record every donation box by box, and their inventory adds up on a public panel showing what there is and what is missing by category across all centers. Checking it before you buy tells you where your donation goes furthest.",
+              text: "Look for centers that publish what they accept, where they ship and who they coordinate with in Venezuela. Centers using Araguaney record every donation box by box, and each campaign publishes its priorities: what is urgent, what is also accepted and what not to bring for now. Checking them before you buy tells you where your donation goes furthest.",
             },
           ],
         },
@@ -408,7 +408,7 @@ export const queDonarAVenezuela: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Procure centros que publiquem o que recebem, para onde enviam e com quem se coordenam na Venezuela. Os que usam o Araguaney registram cada doação caixa por caixa, e o estoque deles se soma em um painel público que mostra o que há e o que falta por categoria em todos os centros. Conferir antes de comprar mostra onde a sua doação rende mais.",
+              text: "Procure centros que publiquem o que recebem, para onde enviam e com quem se coordenam na Venezuela. Os que usam o Araguaney registram cada doação caixa por caixa, e cada campanha publica suas prioridades: o que é urgente, o que também é recebido e o que não trazer por enquanto. Conferir antes de comprar mostra onde a sua doação rende mais.",
             },
           ],
         },

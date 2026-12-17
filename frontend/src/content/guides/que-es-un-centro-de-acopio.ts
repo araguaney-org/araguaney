@@ -88,7 +88,7 @@ export const queEsUnCentroDeAcopio: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Lo que falta cambia cada día. Llevar lo que ya sobra ocupa espacio y horas de voluntarios que se necesitan para otra cosa. Antes de comprar, revisa la lista que publica el centro o el inventario agregado de los centros que usan Araguaney, que muestra qué hay y qué falta por categoría.",
+              text: "Lo que falta cambia cada día. Llevar lo que ya sobra ocupa espacio y horas de voluntarios que se necesitan para otra cosa. Antes de comprar, revisa la lista que publica el centro o las prioridades de las campañas que usan Araguaney, que marcan por categoría qué urge y qué no traer por ahora.",
             },
           ],
         },
@@ -190,7 +190,7 @@ export const queEsUnCentroDeAcopio: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "What is missing changes every day. Bringing what is already in surplus takes up space and volunteer hours needed elsewhere. Before buying, check the list the center publishes, or the aggregated inventory of the centers using Araguaney, which shows what there is and what is missing by category.",
+              text: "What is missing changes every day. Bringing what is already in surplus takes up space and volunteer hours needed elsewhere. Before buying, check the list the center publishes, or the priorities of the campaigns using Araguaney, which mark by category what is urgent and what not to bring for now.",
             },
           ],
         },
@@ -292,7 +292,7 @@ export const queEsUnCentroDeAcopio: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "O que falta muda todos os dias. Levar o que já sobra ocupa espaço e horas de voluntários que fazem falta em outra tarefa. Antes de comprar, confira a lista que o centro publica ou o inventário agregado dos centros que usam o Araguaney, que mostra o que há e o que falta por categoria.",
+              text: "O que falta muda todos os dias. Levar o que já sobra ocupa espaço e horas de voluntários que fazem falta em outra tarefa. Antes de comprar, confira a lista que o centro publica ou as prioridades das campanhas que usam o Araguaney, que indicam por categoria o que é urgente e o que não trazer por enquanto.",
             },
           ],
         },

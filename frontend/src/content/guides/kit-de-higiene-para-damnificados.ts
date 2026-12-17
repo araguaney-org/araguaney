@@ -117,7 +117,7 @@ export const kitDeHigieneParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Lo que falta cambia: un día sobra el jabón y faltan los pañales talla 5. Antes de comprar, revisa la lista del centro o el panel público de los centros que usan Araguaney, donde el inventario de higiene se suma por categoría y se ve qué hay y qué falta.",
+              text: "Lo que falta cambia: un día sobra el jabón y faltan los pañales talla 5. Antes de comprar, revisa la lista del centro o las prioridades de las campañas que usan Araguaney, donde la coordinación marca si la higiene urge, también se recibe o ya hay suficiente.",
             },
           ],
         },
@@ -253,7 +253,7 @@ export const kitDeHigieneParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "What is missing changes: one day there is too much soap and not enough size 5 diapers. Before buying, check the center's list or the public panel of centers using Araguaney, where hygiene stock is added up by category and you can see what there is and what is missing.",
+              text: "What is missing changes: one day there is too much soap and not enough size 5 diapers. Before buying, check the center's list or the priorities of the campaigns using Araguaney, where the coordinators mark whether hygiene is urgent, also accepted or already enough.",
             },
           ],
         },
@@ -389,7 +389,7 @@ export const kitDeHigieneParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "O que falta muda: num dia sobra sabonete e faltam fraldas tamanho XG. Antes de comprar, confira a lista do centro ou o painel público dos centros que usam o Araguaney, onde o estoque de higiene é somado por categoria e dá para ver o que há e o que falta.",
+              text: "O que falta muda: num dia sobra sabonete e faltam fraldas tamanho XG. Antes de comprar, confira a lista do centro ou as prioridades das campanhas que usam o Araguaney, onde a coordenação indica se a higiene é urgente, também é recebida ou já há o suficiente.",
             },
           ],
         },

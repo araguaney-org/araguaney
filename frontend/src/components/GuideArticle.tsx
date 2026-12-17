@@ -49,7 +49,7 @@ const LABELS: Record<
 }
 
 const CTA_LABELS: Record<GuideCtaTarget, Record<Locale, string>> = {
-  necesidades: { es: "Ver qué falta ahora", en: "See what's missing now", pt: "Ver o que está faltando" },
+  necesidades: { es: "Ver qué se necesita hoy", en: "See what's needed today", pt: "Ver o que é necessário hoje" },
   "registrar-centro": {
     es: "Registrar un centro gratis",
     en: "Register a center for free",

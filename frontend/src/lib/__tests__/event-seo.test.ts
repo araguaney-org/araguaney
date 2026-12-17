@@ -35,7 +35,7 @@ describe("eventSeo", () => {
 
   it("does not repeat the country when the name already has it", () => {
     const seo = eventSeo({ name: "Ayuda a Venezuela", description: null, destination_country: "VE" })
-    expect(seo.title).toBe("Ayuda a Venezuela: qué donar y qué falta")
+    expect(seo.title).toBe("Ayuda a Venezuela: qué donar y qué se necesita")
   })
 
   it("keeps the description the coordination wrote", () => {
@@ -43,9 +43,19 @@ describe("eventSeo", () => {
     expect(seo.description).toBe("Texto propio.")
   })
 
-  it("falls back to the inventory wording without a country", () => {
+  it("falls back to the priorities wording without a country", () => {
     const seo = eventSeo({ name: "Campaña", description: null, destination_country: null })
-    expect(seo.title).toBe("Qué falta: Campaña")
+    expect(seo.title).toBe("Qué se necesita: Campaña")
     expect(seo.country).toBeNull()
+  })
+
+  it("never promises live inventory in any locale", () => {
+    // Las páginas públicas enseñan prioridades, nunca inventario en vivo.
+    for (const locale of ["es", "en", "pt"]) {
+      for (const country of [null, "VE"]) {
+        const seo = eventSeo({ name: "Campaña", description: null, destination_country: country }, locale)
+        expect(`${seo.title} ${seo.description}`).not.toMatch(/tiempo real|real time|tempo real|inventario|inventory|estoque/i)
+      }
+    }
   })
 })

@@ -131,7 +131,7 @@ export const despensaParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Antes de comprar, revisa la lista del centro o el panel de necesidades de los centros que usan Araguaney, que muestra el inventario por categoría y lo que falta. Si un centro ya tiene arroz para meses, una despensa con más arroz no ayuda tanto como una con proteína en lata.",
+              text: "Antes de comprar, revisa la lista del centro o las prioridades de las campañas que usan Araguaney, que marcan qué urge y qué no traer por ahora. Si un centro ya tiene arroz para meses, una despensa con más arroz no ayuda tanto como una con proteína en lata.",
             },
           ],
         },
@@ -280,7 +280,7 @@ export const despensaParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Before buying, check the center's list or the needs panel of the centers using Araguaney, which shows inventory by category and what is missing. If a center already has rice for months, a kit with more rice helps less than one with canned protein.",
+              text: "Before buying, check the center's list or the priorities of the campaigns using Araguaney, which mark what is urgent and what not to bring for now. If a center already has rice for months, a kit with more rice helps less than one with canned protein.",
             },
           ],
         },
@@ -429,7 +429,7 @@ export const despensaParaDamnificados: GuideDefinition = {
           blocks: [
             {
               kind: "p",
-              text: "Antes de comprar, confira a lista do centro ou o painel de necessidades dos centros que usam o Araguaney, que mostra o estoque por categoria e o que falta. Se um centro já tem arroz para meses, uma cesta com mais arroz ajuda menos que uma com proteína em lata.",
+              text: "Antes de comprar, confira a lista do centro ou as prioridades das campanhas que usam o Araguaney, que indicam o que é urgente e o que não trazer por enquanto. Se um centro já tem arroz para meses, uma cesta com mais arroz ajuda menos que uma com proteína em lata.",
             },
           ],
         },

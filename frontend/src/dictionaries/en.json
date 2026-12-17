@@ -60,7 +60,7 @@
       {
         "icon": "🗺️",
         "title": "National aggregate view",
-        "desc": "A national dashboard shows total stock by category across all centers in real time."
+        "desc": "A national dashboard, private to the coordinators, shows total stock by category across all centers in real time."
       },
       {
         "icon": "🔒",
@@ -1290,8 +1290,8 @@
     "site_description": "In-kind donation management for aid centers: item-level intake, homogeneous boxes with QR codes, pallets and shipments with an exportable manifest.",
     "home_title": "Araguaney — Donation Center & Humanitarian Aid Software",
     "home_description": "In-kind donation management for aid centers: item-level intake, homogeneous boxes with QR codes, pallets and shipments with an exportable manifest. Full traceability for humanitarian aid.",
-    "necesidades_title": "What's needed — Real-time humanitarian aid inventory",
-    "necesidades_description": "Check available inventory across active aid centers: categories, quantities, and stock updated every 5 minutes.",
+    "necesidades_title": "What's needed: humanitarian aid campaign priorities",
+    "necesidades_description": "What is urgent, what is also accepted and what not to bring for now, according to the priorities each humanitarian aid campaign publishes. No quantities: each priority links to its campaign page.",
     "contacto_title": "Contact",
     "contacto_description": "Get in touch to add your aid center to the national humanitarian coordination network."
   },

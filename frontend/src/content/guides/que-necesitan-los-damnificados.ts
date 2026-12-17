@@ -132,7 +132,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
               ordered: true,
               items: [
                 "Revisa la lista que publica el centro de acopio al que piensas ir: en redes, en su puerta o por teléfono.",
-                "Consulta el panel de necesidades de los centros que usan Araguaney, que suma el inventario por categoría y muestra dónde hay faltantes.",
+                "Consulta las prioridades de las campañas que usan Araguaney, que marcan por categoría qué urge, qué también se recibe y qué no traer por ahora.",
                 "Si la lista dice que algo ya sobra, no lo compres aunque lo tengas en mente desde el principio.",
                 "Ante la duda, pregunta antes de comprar. Una llamada ahorra un viaje y una caja que nadie va a usar.",
               ],
@@ -161,7 +161,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
         },
         {
           q: "¿Cómo sé qué falta en un centro de acopio?",
-          a: "Revisa la lista que publica el centro o el panel de necesidades de los centros que usan Araguaney, que muestra el inventario por categoría y los faltantes. Si tienes dudas, llama antes de comprar.",
+          a: "Revisa la lista que publica el centro o las prioridades de las campañas que usan Araguaney, que marcan por categoría qué urge y qué no traer por ahora. Si tienes dudas, llama antes de comprar.",
         },
         {
           q: "¿Es mejor donar dinero o víveres?",
@@ -292,7 +292,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
               ordered: true,
               items: [
                 "Check the list published by the collection center you plan to visit: on social media, at its door or by phone.",
-                "Look at the needs panel of the centers using Araguaney, which adds up inventory by category and shows where there are gaps.",
+                "Look at the priorities of the campaigns using Araguaney, which mark by category what is urgent, what is also accepted and what not to bring for now.",
                 "If the list says something is already in surplus, don't buy it, even if it was your first idea.",
                 "When in doubt, ask before buying. A phone call saves a trip and a box nobody will use.",
               ],
@@ -321,7 +321,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
         },
         {
           q: "How do I know what a collection center is missing?",
-          a: "Check the list the center publishes, or the needs panel of the centers using Araguaney, which shows inventory by category and the gaps. If in doubt, call before buying.",
+          a: "Check the list the center publishes, or the priorities of the campaigns using Araguaney, which mark by category what is urgent and what not to bring for now. If in doubt, call before buying.",
         },
         {
           q: "Is it better to donate money or supplies?",
@@ -452,7 +452,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
               ordered: true,
               items: [
                 "Confira a lista publicada pelo centro de coleta que você pretende visitar: nas redes, na porta ou por telefone.",
-                "Consulte o painel de necessidades dos centros que usam o Araguaney, que soma o estoque por categoria e mostra onde há falta.",
+                "Consulte as prioridades das campanhas que usam o Araguaney, que indicam por categoria o que é urgente, o que também é recebido e o que não trazer por enquanto.",
                 "Se a lista diz que algo já sobra, não compre, mesmo que fosse sua primeira ideia.",
                 "Na dúvida, pergunte antes de comprar. Uma ligação economiza uma viagem e uma caixa que ninguém vai usar.",
               ],
@@ -481,7 +481,7 @@ export const queNecesitanLosDamnificados: GuideDefinition = {
         },
         {
           q: "Como saber o que está faltando em um ponto de arrecadação?",
-          a: "Confira a lista que o centro publica ou o painel de necessidades dos centros que usam o Araguaney, que mostra o estoque por categoria e o que falta. Na dúvida, ligue antes de comprar.",
+          a: "Confira a lista que o centro publica ou as prioridades das campanhas que usam o Araguaney, que indicam por categoria o que é urgente e o que não trazer por enquanto. Na dúvida, ligue antes de comprar.",
         },
         {
           q: "É melhor doar dinheiro ou mantimentos?",

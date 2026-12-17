@@ -60,7 +60,7 @@
       {
         "icon": "🗺️",
         "title": "Visão nacional agregada",
-        "desc": "Um painel nacional mostra o estoque total por categoria de todos os centros em tempo real."
+        "desc": "Um painel nacional, privado para a coordenação, mostra o estoque total por categoria de todos os centros em tempo real."
       },
       {
         "icon": "🔒",
@@ -1290,8 +1290,8 @@
     "site_description": "Gestão de doações em espécie para centros de coleta: registro por item, caixas homogêneas com QR, paletes e remessas com manifesto exportável.",
     "home_title": "Araguaney — Software para centros de coleta e ajuda humanitária",
     "home_description": "Gestão de doações em espécie para centros de coleta: registro por item, caixas homogêneas com QR, paletes e remessas com manifesto exportável. Rastreabilidade completa para ajuda humanitária.",
-    "necesidades_title": "O que falta — Estoque de ajuda humanitária em tempo real",
-    "necesidades_description": "Consulte o estoque disponível nos centros de coleta ativos: categorias, quantidades e estoque atualizado a cada 5 minutos.",
+    "necesidades_title": "O que é necessário: prioridades das campanhas de ajuda humanitária",
+    "necesidades_description": "O que é urgente, o que também é recebido e o que não trazer por enquanto, segundo as prioridades que cada campanha de ajuda humanitária publica. Sem quantidades: cada prioridade leva à página da sua campanha.",
     "contacto_title": "Contato",
     "contacto_description": "Fale conosco para incluir seu centro de coleta na coordenação nacional de ajuda humanitária."
   },
