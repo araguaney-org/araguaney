@@ -24,6 +24,9 @@ class CampaignCreate(StrictModel):
     # Optional: every active user of these centers is added as a campaign
     # member on creation (same mechanism as adding members one by one).
     center_ids: list[StrictUUID] | None = None
+    # Decisión explícita de enseñar la campaña en /eventos/{slug}. Por defecto
+    # interna: publicar una campaña nunca es un efecto secundario del alta.
+    is_public: bool = False
 
     @field_validator("origin_country", "destination_country")
     @classmethod
@@ -39,6 +42,7 @@ class CampaignUpdate(StrictModel):
     start_date: StrictDate | None = None
     end_date: StrictDate | None = None
     is_active: bool | None = None
+    is_public: bool | None = None
     weight_goal_kg: StrictDecimal | None = None
 
     @field_validator("origin_country", "destination_country")
@@ -58,6 +62,7 @@ class CampaignOut(StrictORMModel):
     end_date: date | None
     is_active: bool
     is_general: bool
+    is_public: bool = False
     weight_goal_kg: Decimal | None
     created_at: datetime
 

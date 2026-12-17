@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useEffect, useState } from "react"
 import { createCampaignAction, updateCampaignAction } from "@/lib/campaign-actions"
+import { canBePublic, publicPageHref } from "@/lib/campaign-visibility"
 import { COUNTRIES, countryName, flagEmoji } from "@/lib/countries"
 import type { Campaign, Center } from "@/types"
 import { useDict } from "@/context/DictionaryContext"
@@ -17,6 +18,7 @@ const EMPTY_FORM = {
   description: "",
   start_date: "",
   end_date: "",
+  is_public: false,
 }
 
 export default function CampaignsPage() {
@@ -32,6 +34,7 @@ export default function CampaignsPage() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   const [centers, setCenters] = useState<Center[]>([])
   const [selectedCenterIds, setSelectedCenterIds] = useState<string[]>([])
@@ -60,7 +63,7 @@ export default function CampaignsPage() {
   }
 
   const field =
-    (k: keyof typeof EMPTY_FORM) =>
+    (k: Exclude<keyof typeof EMPTY_FORM, "is_public">) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -78,6 +81,7 @@ export default function CampaignsPage() {
         start_date: form.start_date || undefined,
         end_date: form.end_date || undefined,
         center_ids: selectedCenterIds.length > 0 ? selectedCenterIds : undefined,
+        is_public: form.is_public,
       })
       setCampaigns((cs) => [created, ...cs])
       closeForm()
@@ -105,6 +109,19 @@ export default function CampaignsPage() {
     }
   }
 
+  async function togglePublic(campaign: Campaign) {
+    if (!isAdmin || !canBePublic(campaign)) return
+    setActionError(null)
+    try {
+      const updated = await updateCampaignAction(campaign.id, { is_public: !campaign.is_public })
+      setCampaigns((cs) => cs.map((c) => (c.id === updated.id ? updated : c)))
+    } catch {
+      // Publicar o retirar una página pública no puede fallar en silencio:
+      // quien administra creería que la campaña ya se ve (o ya no).
+      setActionError(t.update_failed)
+    }
+  }
+
   if (status === "loading" || loading) {
     return <div className="text-sm text-fnt py-8 text-center">{dict.dashboard.common.loading}</div>
   }
@@ -125,6 +142,12 @@ export default function CampaignsPage() {
           )}
         </div>
       </div>
+
+      {actionError && (
+        <p role="alert" className="mb-4 rounded-lg bg-dRejB border border-dRejB px-3 py-2 text-xs text-dRejT">
+          {actionError}
+        </p>
+      )}
 
       {showForm && isAdmin && (
         <form
@@ -210,6 +233,21 @@ export default function CampaignsPage() {
           </div>
 
           <div className="pt-2 border-t border-line">
+            <label className="flex items-start gap-2 text-sm text-tx cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.is_public}
+                onChange={(e) => setForm((f) => ({ ...f, is_public: e.target.checked }))}
+                className="mt-0.5 h-4 w-4 rounded border-inpB text-tx focus:ring-[var(--gold)]"
+              />
+              <span>
+                {t.field_public}
+                <span className="block text-xs text-fnt mt-0.5">{t.field_public_help}</span>
+              </span>
+            </label>
+          </div>
+
+          <div className="pt-2 border-t border-line">
             <label className="text-xs text-mut">{t.field_centers}</label>
             <p className="text-xs text-fnt mt-0.5 mb-2">{t.field_centers_help}</p>
             {centers.length === 0 ? (
@@ -269,61 +307,94 @@ export default function CampaignsPage() {
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {campaigns.map((c) => (
-            <div
-              key={c.id}
-              className="rounded-xl border border-cardB bg-card p-4 flex flex-col gap-2"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-tx leading-snug">{c.name}</span>
-                <button
-                  onClick={() => toggleActive(c)}
-                  disabled={!isAdmin}
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                    c.is_active
-                      ? "bg-dSealB text-dSealT" + (isAdmin ? " hover:bg-dSealB cursor-pointer" : "")
-                      : "bg-chip text-mut" + (isAdmin ? " hover:bg-chip cursor-pointer" : "")
-                  }`}
-                  title={isAdmin ? (c.is_active ? t.toggle_deactivate : t.toggle_activate) : undefined}
-                >
-                  {c.is_active ? t.active : t.inactive}
-                </button>
+          {campaigns.map((c) => {
+            const publicHref = publicPageHref(c)
+            return (
+              <div
+                key={c.id}
+                className="rounded-xl border border-cardB bg-card p-4 flex flex-col gap-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-medium text-tx leading-snug">{c.name}</span>
+                  <button
+                    onClick={() => toggleActive(c)}
+                    disabled={!isAdmin}
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                      c.is_active
+                        ? "bg-dSealB text-dSealT" + (isAdmin ? " hover:bg-dSealB cursor-pointer" : "")
+                        : "bg-chip text-mut" + (isAdmin ? " hover:bg-chip cursor-pointer" : "")
+                    }`}
+                    title={isAdmin ? (c.is_active ? t.toggle_deactivate : t.toggle_activate) : undefined}
+                  >
+                    {c.is_active ? t.active : t.inactive}
+                  </button>
+                </div>
+
+                {canBePublic(c) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => togglePublic(c)}
+                      disabled={!isAdmin}
+                      aria-pressed={c.is_public}
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        c.is_public ? "bg-dSealB text-dSealT" : "bg-chip text-mut"
+                      }${isAdmin ? " cursor-pointer hover:opacity-80" : ""}`}
+                      title={isAdmin ? (c.is_public ? t.toggle_unpublish : t.toggle_publish) : undefined}
+                    >
+                      {c.is_public ? t.public : t.internal}
+                    </button>
+                    {publicHref ? (
+                      <Link
+                        href={publicHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-mut hover:text-tx underline"
+                      >
+                        {t.view_public_page}
+                      </Link>
+                    ) : (
+                      c.is_public && !c.is_active && (
+                        <span className="text-xs text-fnt">{t.public_while_inactive}</span>
+                      )
+                    )}
+                  </div>
+                )}
+
+                {(c.origin_country || c.destination_country) && (
+                  <p className="text-xs font-medium text-mut">
+                    {c.origin_country && (
+                      <>{flagEmoji(c.origin_country)} {countryName(c.origin_country)}</>
+                    )}
+                    {c.origin_country && c.destination_country && " → "}
+                    {c.destination_country && (
+                      <>{flagEmoji(c.destination_country)} {countryName(c.destination_country)}</>
+                    )}
+                  </p>
+                )}
+
+                {c.description && (
+                  <p className="text-xs text-mut line-clamp-2">{c.description}</p>
+                )}
+
+                {(c.start_date || c.end_date) && (
+                  <p className="text-xs text-fnt">
+                    {c.start_date && new Date(c.start_date).toLocaleDateString("es-MX")}
+                    {c.start_date && c.end_date && " — "}
+                    {c.end_date && new Date(c.end_date).toLocaleDateString("es-MX")}
+                  </p>
+                )}
+
+                <div className="pt-1 border-t border-line">
+                  <Link
+                    href={`/dashboard/campaigns/${c.id}/members`}
+                    className="text-xs text-mut hover:text-tx"
+                  >
+                    {t.view_members}
+                  </Link>
+                </div>
               </div>
-
-              {(c.origin_country || c.destination_country) && (
-                <p className="text-xs font-medium text-mut">
-                  {c.origin_country && (
-                    <>{flagEmoji(c.origin_country)} {countryName(c.origin_country)}</>
-                  )}
-                  {c.origin_country && c.destination_country && " → "}
-                  {c.destination_country && (
-                    <>{flagEmoji(c.destination_country)} {countryName(c.destination_country)}</>
-                  )}
-                </p>
-              )}
-
-              {c.description && (
-                <p className="text-xs text-mut line-clamp-2">{c.description}</p>
-              )}
-
-              {(c.start_date || c.end_date) && (
-                <p className="text-xs text-fnt">
-                  {c.start_date && new Date(c.start_date).toLocaleDateString("es-MX")}
-                  {c.start_date && c.end_date && " — "}
-                  {c.end_date && new Date(c.end_date).toLocaleDateString("es-MX")}
-                </p>
-              )}
-
-              <div className="pt-1 border-t border-line">
-                <Link
-                  href={`/dashboard/campaigns/${c.id}/members`}
-                  className="text-xs text-mut hover:text-tx"
-                >
-                  {t.view_members}
-                </Link>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

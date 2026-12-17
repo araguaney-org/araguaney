@@ -104,7 +104,7 @@ class TestCampaignServiceSlugGeneration:
 
 
 class TestCampaignServiceIndexNow:
-    """create() pings IndexNow for public campaigns only (Fase 17 task 2)."""
+    """create() pings IndexNow only when the page is public (Fase 17 task 2, Fase 18 task 9b)."""
 
     def _service(self, MockRepo, *, is_active=True, is_general=False) -> CampaignService:
         repo = MockRepo.return_value
@@ -125,7 +125,7 @@ class TestCampaignServiceIndexNow:
              patch("app.services.campaign_service.enqueue") as mock_enqueue:
             service = self._service(MockRepo)
             bg = MagicMock()
-            campaign = service.create(CampaignCreate(name="Sismo MX"), bg)
+            campaign = service.create(CampaignCreate(name="Sismo MX", is_public=True), bg)
             mock_enqueue.assert_called_once_with(
                 bg, "submit_indexnow_task", f"/eventos/{campaign.slug}"
             )
@@ -134,19 +134,26 @@ class TestCampaignServiceIndexNow:
         with patch("app.services.campaign_service.CampaignRepository") as MockRepo, \
              patch("app.services.campaign_service.enqueue") as mock_enqueue:
             service = self._service(MockRepo, is_general=True)
-            service.create(CampaignCreate(name="Donaciones Generales"), MagicMock())
+            service.create(CampaignCreate(name="Donaciones Generales", is_public=True), MagicMock())
             mock_enqueue.assert_not_called()
 
     def test_inactive_campaign_does_not_ping(self):
         with patch("app.services.campaign_service.CampaignRepository") as MockRepo, \
              patch("app.services.campaign_service.enqueue") as mock_enqueue:
             service = self._service(MockRepo, is_active=False)
-            service.create(CampaignCreate(name="Borrador"), MagicMock())
+            service.create(CampaignCreate(name="Borrador", is_public=True), MagicMock())
             mock_enqueue.assert_not_called()
 
     def test_no_background_tasks_does_not_ping(self):
         with patch("app.services.campaign_service.CampaignRepository") as MockRepo, \
              patch("app.services.campaign_service.enqueue") as mock_enqueue:
             service = self._service(MockRepo)
-            service.create(CampaignCreate(name="Sin background"))
+            service.create(CampaignCreate(name="Sin background", is_public=True))
+            mock_enqueue.assert_not_called()
+
+    def test_internal_campaign_does_not_ping(self):
+        with patch("app.services.campaign_service.CampaignRepository") as MockRepo, \
+             patch("app.services.campaign_service.enqueue") as mock_enqueue:
+            service = self._service(MockRepo)
+            service.create(CampaignCreate(name="Interna"), MagicMock())
             mock_enqueue.assert_not_called()
