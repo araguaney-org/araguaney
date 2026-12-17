@@ -358,3 +358,50 @@ def test_center_out_exposes_the_flag_for_the_badge(world):
     response = world["client"].get("/v1/centers", params={"country_code": "US"})
     assert response.status_code == 200
     assert response.json()[0]["is_demo"] is True
+
+
+# ── Donaciones en línea ──────────────────────────────────────────────────────
+
+def _donation_payload(center_id) -> dict:
+    return {
+        "donor": {"donor_type": "fisica", "first_name": "Ana", "last_name": "Rios",
+                  "email": f"ana-{uuid.uuid4().hex[:6]}@example.com"},
+        "intended_center_id": str(center_id),
+        "items": [{"free_text": "20 latas de atun", "quantity": 20, "unit": "latas"}],
+        "terms_accepted": True,
+    }
+
+
+def _submit_donation(world, center_id):
+    from unittest.mock import patch
+
+    with patch("app.services.donation_service.enqueue"):
+        return world["client"].post("/v1/public/donations", json=_donation_payload(center_id))
+
+
+def test_a_donation_cannot_target_a_demo_center(world):
+    """El formulario ya no lo ofrece; esto cierra la petición armada a mano."""
+    response = _submit_donation(world, world["ids"]["demo"])
+    assert response.status_code == 422
+    assert "CENTER_NOT_AVAILABLE" in response.text
+
+
+def test_a_donation_cannot_target_an_unknown_or_inactive_center(world):
+    """Antes un id inventado llegaba hasta la llave foránea y respondía 500."""
+    assert _submit_donation(world, uuid.uuid4()).status_code == 422
+
+    db = world["sessions"]()
+    db.get(Center, world["ids"]["real"]).is_active = False
+    db.commit()
+    db.close()
+    assert _submit_donation(world, world["ids"]["real"]).status_code == 422
+
+
+def test_a_donation_to_a_real_center_is_accepted(world):
+    from app.models.donation import Donation
+
+    response = _submit_donation(world, world["ids"]["real"])
+    assert response.status_code == 202
+    db = world["sessions"]()
+    assert db.execute(select(Donation.intended_center_id)).scalar_one() == world["ids"]["real"]
+    db.close()

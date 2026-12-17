@@ -35,6 +35,17 @@ class CenterRepository(BaseRepository[Center]):
         )
         return list(self.db.execute(stmt).scalars().all())
 
+    def accepts_public_donations(self, center_id: UUID) -> bool:
+        """Si el formulario público puede apuntar una donación a este centro.
+
+        Es la misma regla que `find_public`: activo y no de demostración. El
+        formulario ya solo ofrece esos, pero la petición se puede armar a mano.
+        """
+        stmt = select(Center.id).where(
+            Center.id == center_id, Center.is_active.is_(True), Center.is_demo.is_(False)
+        )
+        return self.db.execute(stmt).first() is not None
+
     def find_public_for_campaign(self, campaign_id: UUID) -> list[Center]:
         """Centros que participan en una campaña, para su página pública.
 
