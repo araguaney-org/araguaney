@@ -73,6 +73,18 @@ class PublicCampaignListItemOut(StrictModel):
     destination_country: str | None
 
 
+class PublicCampaignCenterOut(StrictModel):
+    """Centro que participa en una campaña, tal como se enseña en su página.
+
+    Solo nombre, estado y país, lo mismo que ya publica `GET /v1/public/centers`.
+    Domicilio, contacto, razón social e identificación fiscal no salen nunca: el
+    centro confirma horario y qué recibe por sus propios canales.
+    """
+    name: str
+    state_name: str | None
+    country_code: str | None
+
+
 class PublicCampaignOut(StrictModel):
     """Public event-landing payload — campaign context + what's needed for it."""
     slug: str
@@ -82,3 +94,6 @@ class PublicCampaignOut(StrictModel):
     start_date: date | None
     end_date: date | None
     by_category: list[CategoryStockOut]
+    # Aditivo en /v1: un cliente viejo lo ignora y uno nuevo lo recibe vacío
+    # cuando ningún centro se ha sumado todavía.
+    centers: list[PublicCampaignCenterOut] = []

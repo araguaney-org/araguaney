@@ -1,12 +1,15 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.box import Box
 from app.models.center import Center
+from app.models.intake import Intake
 from app.models.user import User
+from app.models.user_campaign import UserCampaign
 from app.repositories.base import BaseRepository
+from app.repositories.demo_centers import real_centers_only
 
 
 class CenterRepository(BaseRepository[Center]):
@@ -31,6 +34,29 @@ class CenterRepository(BaseRepository[Center]):
             .order_by(Center.name)
         )
         return list(self.db.execute(stmt).scalars().all())
+
+    def find_public_for_campaign(self, campaign_id: UUID) -> list[Center]:
+        """Centros que participan en una campaña, para su página pública.
+
+        Participa quien tiene al menos una recepción en la campaña o alguien de
+        su equipo como miembro (`user_campaigns`; así entran los centros que se
+        eligieron al crearla). Solo activos y no de demostración. Los `EXISTS`
+        evitan duplicados sin `DISTINCT`, y el orden se resuelve en Python
+        porque SQLite y Postgres no ponen los nulos en el mismo lugar.
+        """
+        has_intake = exists().where(
+            Intake.center_id == Center.id, Intake.campaign_id == campaign_id
+        )
+        has_member = exists().where(
+            User.center_id == Center.id,
+            UserCampaign.user_id == User.id,
+            UserCampaign.campaign_id == campaign_id,
+        )
+        stmt = select(Center).where(
+            Center.is_active.is_(True), real_centers_only(), or_(has_intake, has_member)
+        )
+        centers = self.db.execute(stmt).scalars().all()
+        return sorted(centers, key=_public_location_key)
 
     def studio_overview(self) -> list[dict]:
         """Todos los centros con sus cifras básicas, para el panel de plataforma.
@@ -91,3 +117,12 @@ class CenterRepository(BaseRepository[Center]):
 
     def commit(self) -> None:
         self.db.commit()
+
+
+def _public_location_key(center: Center) -> tuple:
+    """País, luego estado, luego nombre; lo que no tiene país o estado va al final."""
+    return (
+        center.country_code is None, center.country_code or "",
+        center.state_name is None, (center.state_name or "").casefold(),
+        center.name.casefold(),
+    )

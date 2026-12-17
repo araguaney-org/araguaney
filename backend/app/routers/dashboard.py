@@ -20,10 +20,12 @@ from app.models.user import User
 from app.repositories.aggregate_repository import AggregateRepository
 from app.repositories.box_repository import BoxRepository
 from app.repositories.campaign_repository import CampaignRepository
+from app.repositories.center_repository import CenterRepository
 from app.repositories.pallet_repository import PalletRepository
 from app.schemas.aggregate import (
     NationalDashboardOut,
     PublicCampaignListItemOut,
+    PublicCampaignCenterOut,
     PublicCampaignOut,
     PublicNeedsOut,
     WeightDashboardOut,
@@ -383,6 +385,10 @@ def public_campaign_detail(
         start_date=campaign.start_date,
         end_date=campaign.end_date,
         by_category=repo.needed_by_category(campaign_id=campaign.id),
+        centers=[
+            PublicCampaignCenterOut(name=c.name, state_name=c.state_name, country_code=c.country_code)
+            for c in CenterRepository(db).find_public_for_campaign(campaign.id)
+        ],
     )
     serialized = payload.model_dump_json()
     cache.set(cache_key, serialized, ttl=_PUBLIC_TTL)
