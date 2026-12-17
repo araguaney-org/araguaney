@@ -294,7 +294,7 @@ export default async function InventarioDamnificadosGuidePage({
               </p>
               <div className="flex flex-col md:flex-row gap-3 justify-center">
                 <CtaLink
-                  href="/login"
+                  href={localizedPath("registrar-centro", locale)}
                   ctaLabel="guia_inventario_damnificados_final"
                   className="inline-flex items-center justify-center px-5 py-2.5"
                   style={{ background: "#1F5E8C", color: "#fff", fontWeight: 600, fontSize: 14, borderRadius: 99 }}
