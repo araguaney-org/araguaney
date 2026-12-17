@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n"
 import { ogImageUrl, alternates } from "@/lib/seo"
 import { type SiteLocale, localizedPath } from "@/lib/routes"
 import { slugForCategory } from "@/lib/needs-categories"
+import { type PluralForms, pluralWord } from "@/lib/plural"
 import type { PublicNeedsOut } from "@/types"
 
 const KEY = "necesidades"
@@ -58,15 +59,15 @@ const CATEGORY_EMOJI: Record<string, string> = {
 }
 
 const UI: Record<SiteLocale, {
-  h1: string; subtitle: string; empty: string; boxes: string; units: string
+  h1: string; subtitle: string; empty: string; boxes: PluralForms; units: PluralForms
   donateLink: string; privacy: string; ogEyebrow: string
 }> = {
   es: {
     h1: "Inventario disponible",
     subtitle: "Stock sellado consolidado de los centros de acopio activos. Actualizado cada 5 minutos.",
     empty: "No hay inventario disponible en este momento.",
-    boxes: "cajas",
-    units: "unidades",
+    boxes: { one: "caja", other: "cajas" },
+    units: { one: "unidad", other: "unidades" },
     donateLink: "¿Qué se puede donar? →",
     privacy: "Esta página es pública y no contiene información personal.",
     ogEyebrow: "Qué falta",
@@ -75,8 +76,8 @@ const UI: Record<SiteLocale, {
     h1: "Available inventory",
     subtitle: "Consolidated sealed stock from active collection centers. Updated every 5 minutes.",
     empty: "No inventory available right now.",
-    boxes: "boxes",
-    units: "units",
+    boxes: { one: "box", other: "boxes" },
+    units: { one: "unit", other: "units" },
     donateLink: "What can be donated? →",
     privacy: "This page is public and contains no personal data.",
     ogEyebrow: "Needs",
@@ -85,8 +86,8 @@ const UI: Record<SiteLocale, {
     h1: "Estoque disponível",
     subtitle: "Estoque lacrado consolidado dos centros de coleta ativos. Atualizado a cada 5 minutos.",
     empty: "Não há estoque disponível no momento.",
-    boxes: "caixas",
-    units: "unidades",
+    boxes: { one: "caixa", other: "caixas" },
+    units: { one: "unidade", other: "unidades" },
     donateLink: "O que pode ser doado? →",
     privacy: "Esta página é pública e não contém dados pessoais.",
     ogEyebrow: "O que falta",
@@ -169,14 +170,14 @@ export default async function NecesidadesPage({
                       <p className="font-medium text-zinc-900">
                         {labels[row.category] ?? row.category}
                       </p>
-                      <p className="text-xs text-zinc-500">{row.box_count.toLocaleString()} {t.boxes}</p>
+                      <p className="text-xs text-zinc-500">{row.box_count.toLocaleString()} {pluralWord(row.box_count, t.boxes)}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-bold text-zinc-900">
                       {row.total_units.toLocaleString()}
                     </p>
-                    <p className="text-xs text-zinc-500">{t.units}</p>
+                    <p className="text-xs text-zinc-500">{pluralWord(row.total_units, t.units)}</p>
                   </div>
                 </>
               )

@@ -12,6 +12,7 @@ import { ogImageUrl, alternates } from "@/lib/seo"
 import { type SiteLocale, type RouteKey, localizedPath } from "@/lib/routes"
 import { breadcrumbSchema, type Schema } from "@/lib/structured-data"
 import { findNeedsCategory } from "@/lib/needs-categories"
+import { type PluralForms, pluralWord } from "@/lib/plural"
 import type { PublicNeedsOut } from "@/types"
 
 // ISR (revalidate 300), no generateStaticParams — a build-time fetch hangs the
@@ -20,7 +21,7 @@ export const revalidate = 300
 
 const UI: Record<SiteLocale, {
   eyebrow: string; donate: (l: string) => string; availableNow: string
-  boxes: string; updatedEvery: string; units: string
+  boxes: PluralForms; updatedEvery: string; units: PluralForms
   accepted: string; rejected: string; registerCta: (l: string) => string
   start: string; seeAll: string; guideLink: string
   crumbHome: string; crumbNeeds: string; ogEyebrow: string
@@ -29,9 +30,9 @@ const UI: Record<SiteLocale, {
     eyebrow: "Qué falta",
     donate: (l) => `Donar ${l.toLowerCase()}`,
     availableNow: "Disponible ahora en centros activos",
-    boxes: "cajas",
+    boxes: { one: "caja", other: "cajas" },
     updatedEvery: "Actualizado cada 5 minutos",
-    units: "unidades",
+    units: { one: "unidad", other: "unidades" },
     accepted: "Qué se acepta",
     rejected: "Qué no se acepta",
     registerCta: (l) => `Registra donaciones de ${l.toLowerCase()} con Araguaney`,
@@ -46,9 +47,9 @@ const UI: Record<SiteLocale, {
     eyebrow: "Needs",
     donate: (l) => `Donate ${l.toLowerCase()}`,
     availableNow: "Available now at active centers",
-    boxes: "boxes",
+    boxes: { one: "box", other: "boxes" },
     updatedEvery: "Updated every 5 minutes",
-    units: "units",
+    units: { one: "unit", other: "units" },
     accepted: "What's accepted",
     rejected: "What's not accepted",
     registerCta: (l) => `Register ${l.toLowerCase()} donations with Araguaney`,
@@ -63,9 +64,9 @@ const UI: Record<SiteLocale, {
     eyebrow: "O que falta",
     donate: (l) => `Doar ${l.toLowerCase()}`,
     availableNow: "Disponível agora nos centros ativos",
-    boxes: "caixas",
+    boxes: { one: "caixa", other: "caixas" },
     updatedEvery: "Atualizado a cada 5 minutos",
-    units: "unidades",
+    units: { one: "unidade", other: "unidades" },
     accepted: "O que é aceito",
     rejected: "O que não é aceito",
     registerCta: (l) => `Registre doações de ${l.toLowerCase()} com o Araguaney`,
@@ -181,14 +182,16 @@ export default async function NeedsCategoryPage({
               <div>
                 <p className="text-[13px]" style={{ color: "#6E6557", margin: 0 }}>{t.availableNow}</p>
                 <p className="text-[12px]" style={{ color: "#8A8073", margin: "2px 0 0" }}>
-                  {totals ? `${totals.boxes.toLocaleString()} ${t.boxes}` : t.updatedEvery}
+                  {totals ? `${totals.boxes.toLocaleString()} ${pluralWord(totals.boxes, t.boxes)}` : t.updatedEvery}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-[26px] md:text-[30px] font-bold" style={{ color: "#1F5E8C", margin: 0 }}>
                   {totals ? totals.units.toLocaleString() : "—"}
                 </p>
-                <p className="text-[12px]" style={{ color: "#8A8073", margin: 0 }}>{t.units}</p>
+                <p className="text-[12px]" style={{ color: "#8A8073", margin: 0 }}>
+                  {totals ? pluralWord(totals.units, t.units) : t.units.other}
+                </p>
               </div>
             </div>
 
