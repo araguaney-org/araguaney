@@ -86,6 +86,25 @@ export interface PublicCampaign {
   by_category: { category: string; total_units: number; box_count: number }[]
   /** Centros que participan en la campaña. Solo nombre, estado y país. */
   centers?: PublicCampaignCenter[]
+  /** Qué urge, qué se recibe y qué ya sobra. Opcional: un backend anterior no lo manda. */
+  priorities?: PublicCampaignPriority[]
+}
+
+/** Cualitativo por diseño: no hay metas numéricas por producto. */
+export type PriorityLevel = "URGENT" | "ACCEPTED" | "ENOUGH"
+
+export interface PublicCampaignPriority {
+  category: string
+  product_display_name: string | null
+  level: PriorityLevel
+  note: string | null
+}
+
+export interface CampaignPriority extends PublicCampaignPriority {
+  id: string
+  campaign_id: string
+  product_type_id: string | null
+  updated_at: string | null
 }
 
 export interface PublicCampaignCenter {

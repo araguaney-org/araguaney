@@ -463,7 +463,8 @@
       "toggle_unpublish": "Click to remove from the public page",
       "public_while_inactive": "Public, but hidden while the campaign is inactive.",
       "view_public_page": "View public page ↗",
-      "update_failed": "The change could not be saved. Please try again."
+      "update_failed": "The change could not be saved. Please try again.",
+      "view_priorities": "Priorities →"
     },
     "centers": {
       "title": "Centers",
@@ -873,6 +874,32 @@
       "removing": "Removing...",
       "remove_btn": "Remove",
       "empty": "No members registered."
+    },
+    "campaign_priorities": {
+      "title": "Priorities",
+      "subtitle": "Say what is urgent, what is still accepted and what is no longer needed. It is published on the campaign page, above what has already been collected.",
+      "back": "← Campaigns",
+      "qualitative_note": "No quantities on purpose: three levels that can be kept current with one click.",
+      "public_note": "Everything you write here, notes included, is shown on the public page.",
+      "not_public": "This campaign is still internal: priorities will show once you publish it.",
+      "general_blocked": "The general campaign has no public page, so it takes no priorities.",
+      "admin_only": "Only the national administration sets a campaign's priorities.",
+      "not_found": "Campaign not found.",
+      "categories_title": "By category",
+      "products_title": "Specific products",
+      "products_help": "When one product matters more than its category (for example, insulin within medicine).",
+      "level_unset": "Not set",
+      "level_URGENT": "Urgent",
+      "level_ACCEPTED": "Accepted",
+      "level_ENOUGH": "Enough, don't bring more",
+      "note_placeholder": "Optional public note (max. 140 characters)",
+      "note_save": "Save note",
+      "remove": "Remove",
+      "add_product": "Add product",
+      "search_placeholder": "Search the catalog…",
+      "search_empty": "No results in this category.",
+      "pick_level_first": "Choose the product's level:",
+      "save_failed": "The change could not be saved. Please try again."
     },
     "catalog": {
       "title": "Product catalog",

@@ -384,13 +384,21 @@ export default function CampaignsPage() {
                   </p>
                 )}
 
-                <div className="pt-1 border-t border-line">
+                <div className="pt-1 border-t border-line flex flex-wrap gap-x-4 gap-y-1">
                   <Link
                     href={`/dashboard/campaigns/${c.id}/members`}
                     className="text-xs text-mut hover:text-tx"
                   >
                     {t.view_members}
                   </Link>
+                  {isAdmin && canBePublic(c) && (
+                    <Link
+                      href={`/dashboard/campaigns/${c.id}/priorities`}
+                      className="text-xs text-mut hover:text-tx"
+                    >
+                      {t.view_priorities}
+                    </Link>
+                  )}
                 </div>
               </div>
             )

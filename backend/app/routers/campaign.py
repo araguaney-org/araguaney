@@ -185,7 +185,8 @@ def upsert_priority(
     )
 
 
-@router.delete("/{campaign_id}/priorities/{priority_id}", status_code=204)
+# 200 con {"ok": true} y no 204: `apiFetch` del panel siempre lee un cuerpo JSON.
+@router.delete("/{campaign_id}/priorities/{priority_id}", response_model=OkOut)
 @limiter.limit("60/minute")
 def delete_priority(
     request: Request,
@@ -197,3 +198,4 @@ def delete_priority(
     CampaignPriorityService(db).delete(
         campaign_id, priority_id, user_id=current_user.id, ip=get_client_ip(request),
     )
+    return {"ok": True}

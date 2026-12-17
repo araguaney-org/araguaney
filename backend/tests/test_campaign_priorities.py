@@ -230,7 +230,8 @@ def test_delete_removes_the_row(env):
     created = _put(env, category="FOOD", level="URGENT").json()
     campaign_id = env["ids"]["campaign"]
     response = env["client"].delete(f"/v1/campaigns/{campaign_id}/priorities/{created['id']}")
-    assert response.status_code == 204
+    assert response.status_code == 200
+    assert response.json() == {"ok": True}
     assert env["client"].get(f"/v1/campaigns/{campaign_id}/priorities").json() == []
 
 
