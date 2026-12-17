@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -164,10 +164,14 @@ def remove_member(
 @limiter.limit("120/minute")
 def list_priorities(
     request: Request,
+    response: Response,
     campaign_id: UUID,
     db: Session = Depends(get_db),
     _: User = Depends(require_national_admin),
 ):
+    # Lo lee el editor justo después de guardar: ninguna capa intermedia puede
+    # quedarse con una copia, o al recargar se ve el nivel anterior.
+    response.headers["Cache-Control"] = "no-store"
     return CampaignPriorityService(db).list(campaign_id)
 
 
@@ -185,7 +189,7 @@ def upsert_priority(
     )
 
 
-# 200 con {"ok": true} y no 204: `apiFetch` del panel siempre lee un cuerpo JSON.
+# 200 con {"ok": true}: es el contrato publicado de `/v1` y no se cambia.
 @router.delete("/{campaign_id}/priorities/{priority_id}", response_model=OkOut)
 @limiter.limit("60/minute")
 def delete_priority(

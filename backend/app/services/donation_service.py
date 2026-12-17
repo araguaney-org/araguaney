@@ -8,6 +8,7 @@ import hashlib
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone
+from uuid import UUID
 
 from fastapi import BackgroundTasks
 
@@ -15,6 +16,7 @@ from app.arq_pool import enqueue
 from app.legal import CURRENT_DONATION_TERMS_VERSION
 from app.models.center import Center
 from app.models.donation import Donation, DonationItem
+from app.repositories.center_repository import CenterRepository
 from app.repositories.donation_repository import DonationRepository
 from app.repositories.donor_repository import DonorRepository
 from app.schemas.donation import DonationCreate
@@ -51,6 +53,7 @@ class DonationService(BaseService):
         formulario en un verificador de correos ajenos, y basta con probar una
         dirección para saber si esa persona está donando.
         """
+        self._ensure_center_accepts_donations(data.intended_center_id)
         repo = DonationRepository(self.db)
 
         open_donation = repo.find_open_for_email(data.donor.email)
@@ -105,6 +108,24 @@ class DonationService(BaseService):
             donation.locale,
         )
         return donation
+
+    def _ensure_center_accepts_donations(self, center_id: UUID | None) -> None:
+        """Rechaza un centro que el formulario no ofrece: inexistente, inactivo o de demostración.
+
+        Una donación a un centro de demostración no es ayuda real, y uno
+        inexistente acabaría en un error de llave foránea. La respuesta es la
+        misma en los tres casos: el formulario público no confirma qué centros
+        existen fuera de la lista que ya publica.
+        """
+        if center_id is None:
+            return
+        if not CenterRepository(self.db).accepts_public_donations(center_id):
+            raise api_error(
+                "CENTER_NOT_AVAILABLE",
+                "Ese centro no recibe donaciones por este medio",
+                status_code=422,
+                field="intended_center_id",
+            )
 
     def _resend_if_pending(self, open_donation: Donation, background_tasks: BackgroundTasks) -> None:
         """Quien de verdad es dueño del correo recibe su enlace otra vez.

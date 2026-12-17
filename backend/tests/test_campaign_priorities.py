@@ -190,6 +190,16 @@ def test_put_creates_then_updates_the_same_row(env):
     assert len(listed) == 1
 
 
+def test_the_editor_read_is_never_cached(env):
+    """El editor relee justo después de guardar; una copia en el camino le
+    enseñaría el nivel anterior al recargar."""
+    _put(env, category="FOOD", level="URGENT")
+    _put(env, category="FOOD", level="ENOUGH")
+    response = env["client"].get(f"/v1/campaigns/{env['ids']['campaign']}/priorities")
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()[0]["level"] == "ENOUGH"
+
+
 def test_put_records_who_changed_it(env):
     _put(env, category="WATER", level="URGENT")
     db = env["sessions"]()

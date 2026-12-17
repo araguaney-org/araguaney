@@ -91,5 +91,9 @@ export async function apiFetch<T>(
     throw new ApiError(message, { status: res.status, code, field });
   }
 
+  // Un 204 no trae cuerpo: `res.json()` lanzaba "Unexpected end of JSON input"
+  // y la acción reportaba error aunque el borrado sí se hubiera hecho.
+  if (res.status === 204 || res.status === 205) return undefined as T;
+
   return res.json();
 }

@@ -3,8 +3,8 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (624 tareas)
-    "Listas" : 602
+pie title Tareas completadas (627 tareas)
+    "Listas" : 605
     "Pendientes" : 9
     "Canceladas" : 13
 ```
@@ -16,7 +16,7 @@ pie title Tareas completadas (624 tareas)
 | 2 | [Caja homogénea, QR y etiqueta](phase-02-box-qr-label.md) | 6 | 0 | 0 | ✅ 100% |
 | 3 | [Tarima, envío y manifiesto](phase-03-pallet-shipment-manifest.md) | 9 | 0 | 0 | ✅ 100% |
 | 4 | [Panel agregado nacional + endurecimiento + OTP + scanning móvil](phase-04-national-dashboard-hardening.md) | 24 | 0 | 1 | ✅ 100% |
-| 5 | [Studio — panel de administración + solicitudes](phase-05-studio.md) | 42 | 0 | 0 | ✅ 100% |
+| 5 | [Studio — panel de administración + solicitudes](phase-05-studio.md) | 45 | 0 | 0 | ✅ 100% |
 | 6 | [Catálogos de referencia + lookups en tiempo real](phase-06-catalog-integrations.md) | 37 | 0 | 0 | ✅ 100% |
 | 7 | [Transferencias entre centros](phase-07-transfers.md) | 21 | 0 | 0 | ✅ 100% |
 | 8 | [Mensajería entre usuarios](phase-08-messaging.md) | 22 | 0 | 0 | ✅ 100% |
@@ -46,7 +46,7 @@ pie title Tareas completadas (624 tareas)
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 14 | 1 | 0 | 🟡 93% |
-| **Total** | | **602** | **9** | **13** | **🟡 96%** |
+| **Total** | | **605** | **9** | **13** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
