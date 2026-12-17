@@ -70,10 +70,11 @@ def update_campaign(
     request: Request,
     campaign_id: UUID,
     data: CampaignUpdate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     _: User = Depends(require_national_admin),
 ):
-    return CampaignService(db).update(campaign_id, data)
+    return CampaignService(db).update(campaign_id, data, background_tasks)
 
 
 # ── Campaign members ───────────────────────────────────────────────────────────
