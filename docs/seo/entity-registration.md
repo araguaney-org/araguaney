@@ -381,7 +381,10 @@ portal.
     en *General solutions*. Es una lista con pocas fusiones: tiene PRs abiertos
     desde marzo.
   - Sugerencia a [`EticaAI/awesome-humanitarian-foss`](https://github.com/EticaAI/awesome-humanitarian-foss/issues/8),
-    que pide las altas por issue.
+    que pide las altas por issue. **Aceptada el 2026-12-16:** tras la
+    declaración de autoría, el mantenedor fusionó
+    [#10](https://github.com/EticaAI/awesome-humanitarian-foss/pull/10), que agrega
+    la fila en *Humanitarian Logistics* con la etiqueta `under-revision`.
   - **ReliefWeb:** comunicado de prensa enviado el 2026-11-28 por correo a la
     dirección de envíos de ReliefWeb, en inglés y español, a partir de
     [`launch-announcement.md`](launch-announcement.md), con la pregunta de si hace
