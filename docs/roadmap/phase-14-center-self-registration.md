@@ -62,6 +62,7 @@
 |---|-------|-------------|-----------|--------|
 | 16 | Manual "Solicitudes de centro" (ES/EN) | Manual de ayuda del módulo para el national_admin (`/dashboard/ayuda`), en ambos idiomas. | 🟢 | ✅ Done |
 | 17 | Actualizar roadmap README | Totales del índice al completar la fase. | 🟢 | ✅ Done |
+| 18 | Los botones públicos llevan al registro | "Empezar ahora" en guías, "Cómo funciona", "Ayuda humanitaria", las páginas de necesidades y "Sumar un centro de acopio" en las fichas de campaña llevaban a `/login`, que no le sirve a quien todavía no tiene cuenta (y a quien tiene sesión lo mandaba al panel). Ahora van a `/registrar-centro` en su idioma. `app/__tests__/public-cta-targets.test.ts` fija qué archivos pueden enlazar a `/login`. | 🟢 | ✅ Done (2026-12-17) |
 
 ---
 

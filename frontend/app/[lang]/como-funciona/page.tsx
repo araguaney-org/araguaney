@@ -503,7 +503,7 @@ export default async function ComoFuncionaPage({
               </p>
               <div className="flex flex-col md:flex-row gap-3 justify-center">
                 <CtaLink
-                  href="/login"
+                  href={localizedPath("registrar-centro", locale)}
                   ctaLabel="como_funciona_final"
                   className="inline-flex items-center justify-center px-[26px] py-[13px]"
                   style={{ background: "#1F5E8C", color: "#fff", fontWeight: 700, fontSize: 14.5, borderRadius: 999 }}

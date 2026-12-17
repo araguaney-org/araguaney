@@ -236,7 +236,7 @@ export default async function EventoPage({
       {/* ── CTA final + link cruzado ── */}
       <div className="px-5 md:px-[46px] py-10 md:py-12 text-center" style={{ borderTop: "1px solid #EFE7D6" }}>
         <Link
-          href="/login"
+          href="/registrar-centro"
           className="inline-flex items-center justify-center px-[26px] py-[14px] mb-4"
           style={{
             background: "#1F5E8C",
