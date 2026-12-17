@@ -53,7 +53,7 @@ export default function Image() {
             Que cada donación llegue ordenada
           </div>
           <div style={{ fontSize: 30, color: "#5C5347", lineHeight: 1.35, display: "flex", maxWidth: 940 }}>
-            Un mismo estándar para registrar, empacar y enviar ayuda humanitaria — con manifiesto y un panel nacional para la coordinación.
+            Un mismo estándar para registrar, empacar y enviar ayuda humanitaria, con manifiesto y un panel nacional para la coordinación.
           </div>
         </div>
 
