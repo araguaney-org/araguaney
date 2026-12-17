@@ -13,8 +13,10 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const { id } = await params
   const res = await fetch(`${API_URL}/v1/campaigns/${encodeURIComponent(id)}/priorities`, {
     headers: { Authorization: `Bearer ${session.accessToken}` },
-    next: { revalidate: 0 },
+    cache: "no-store",
   })
   const body = await res.json().catch(() => ({ error: { code: "UPSTREAM", message: "Error" } }))
-  return NextResponse.json(body, { status: res.status })
+  // El editor relee esto justo después de guardar; una copia en cualquier capa
+  // enseñaría el nivel anterior al recargar.
+  return NextResponse.json(body, { status: res.status, headers: { "Cache-Control": "private, no-store" } })
 }
