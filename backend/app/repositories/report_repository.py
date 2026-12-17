@@ -12,6 +12,7 @@ from app.models.product_type import ProductType
 from app.models.reception import ReceptionLine, ShipmentReception
 from app.models.shipment import Shipment
 from app.models.user_campaign import UserCampaign
+from app.repositories.demo_centers import center_scope_conditions
 from app.utils.center_time import day_window_utc, local_date, zone_name
 
 
@@ -30,6 +31,12 @@ def _local_stamp(instant: datetime | None, tz: tzinfo) -> str:
 
 
 class ReportRepository:
+    """Consultas del reporte de campaña.
+
+    `center_id` None cruza centros y deja fuera a los de demostración
+    (`app.repositories.demo_centers`); con centro, ese centro se ve entero.
+    """
+
     def __init__(self, db: Session) -> None:
         self.db = db
 
@@ -43,10 +50,9 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
+                *center_scope_conditions(Box.center_id, center_id),
             )
         )
-        if center_id is not None:
-            stmt = stmt.where(Box.center_id == center_id)
         return stmt
 
     def center_timezone(self, center_id: UUID) -> str | None:
@@ -80,10 +86,11 @@ class ReportRepository:
             select(ReceptionLine.outcome, func.count(ReceptionLine.id).label("cnt"))
             .join(ShipmentReception, ReceptionLine.reception_id == ShipmentReception.id)
             .join(Shipment, ShipmentReception.shipment_id == Shipment.id)
-            .where(Shipment.campaign_id == campaign_id)
+            .where(
+                Shipment.campaign_id == campaign_id,
+                *center_scope_conditions(Shipment.center_id, center_id),
+            )
         )
-        if center_id is not None:
-            stmt = stmt.where(Shipment.center_id == center_id)
 
         rows = self.db.execute(stmt.group_by(ReceptionLine.outcome)).all()
         counts = {r.outcome: r.cnt for r in rows}
@@ -115,7 +122,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
             .group_by(Box.status)
         ).all()
@@ -130,7 +137,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
         ).scalar_one() or 0
 
@@ -138,27 +145,27 @@ class ReportRepository:
         intake_q = select(func.count(Intake.id)).where(
             Intake.campaign_id == campaign_id,
             *_in_window(Intake.created_at, start, end, tz),
+            *center_scope_conditions(Intake.center_id, center_id),
         )
-        if center_id:
-            intake_q = intake_q.where(Intake.center_id == center_id)
         total_intakes = self.db.execute(intake_q).scalar_one() or 0
 
         # Shipments count
         ship_q = select(func.count(Shipment.id)).where(
             Shipment.campaign_id == campaign_id,
             *_in_window(Shipment.created_at, start, end, tz),
+            *center_scope_conditions(Shipment.center_id, center_id),
         )
-        if center_id:
-            ship_q = ship_q.where(Shipment.center_id == center_id)
         total_shipments = self.db.execute(ship_q).scalar_one() or 0
 
-        # Active centers in period
+        # Centros activos en el periodo: cifra entre centros, nunca cuenta los
+        # de demostración aunque el reporte sea de uno.
         centers_q = (
             select(func.count(func.distinct(Box.center_id)))
             .join(Intake, Box.intake_id == Intake.id)
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
+                *center_scope_conditions(Box.center_id, None),
             )
         )
         active_centers = self.db.execute(centers_q).scalar_one() or 0
@@ -203,7 +210,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
             .order_by(Box.created_at)
         )
@@ -242,7 +249,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
                 *([Box.status == status] if status else []),
             )
             .group_by(ProductType.category)
@@ -275,7 +282,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
             .group_by(Center.id, Center.name, Center.country_code)
             .order_by(func.count(Box.id).desc())
@@ -313,7 +320,7 @@ class ReportRepository:
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
                 Center.country_code.isnot(None),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
             .group_by(Center.country_code)
             .order_by(func.count(Box.id).desc())
@@ -363,7 +370,7 @@ class ReportRepository:
             .where(
                 Intake.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *([Box.center_id == center_id] if center_id else []),
+                *center_scope_conditions(Box.center_id, center_id),
             )
             .order_by(Box.created_at)
         )

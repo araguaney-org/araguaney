@@ -1,9 +1,12 @@
 from uuid import UUID
 
 from app.models.center import Center
+from app.repositories.audit_repository import AuditRepository
+from app.repositories.campaign_repository import CampaignRepository
 from app.repositories.center_repository import CenterRepository
 from app.schemas.center import CenterCreate, CenterUpdate
 from app.services.base import BaseService
+from app.utils import cache
 from app.utils.center_time import single_timezone_for_country
 from app.utils.errors import api_error
 
@@ -43,3 +46,46 @@ class CenterService(BaseService):
             setattr(center, field, value)
         repo.commit()
         return center
+
+    # ── Centros de demostración (solo plataforma) ────────────────────────────
+
+    def studio_overview(self) -> list[dict]:
+        return CenterRepository(self.db).studio_overview()
+
+    def set_demo(self, center_id: UUID, is_demo: bool, *, actor_id: UUID, ip: str | None) -> dict:
+        """Marca o desmarca un centro como de demostración.
+
+        Queda en la bitácora con el antes y el después, y se borran las copias
+        en caché de las cifras que cambian: sin eso, el panel público seguiría
+        enseñando el número viejo hasta que venciera su TTL.
+        """
+        repo = CenterRepository(self.db)
+        center = repo.find_by_id(center_id)
+        if not center:
+            raise api_error("CENTER_NOT_FOUND", "Center not found", status_code=404)
+
+        before = bool(center.is_demo)
+        center.is_demo = is_demo
+        AuditRepository(self.db).log(
+            "CENTER_DEMO_UPDATED",
+            "center",
+            user_id=actor_id,
+            entity_id=str(center.id),
+            extra={"before": {"is_demo": before}, "after": {"is_demo": is_demo}},
+            ip=ip,
+        )
+        repo.commit()
+        self._invalidate_cross_center_cache()
+
+        return next(row for row in repo.studio_overview() if row["id"] == center.id)
+
+    def _invalidate_cross_center_cache(self) -> None:
+        """Las llaves de las cifras que cruzan centros.
+
+        La vista de cada centro sobre sí mismo no cambia con la marca, así que
+        sus llaves (`dashboard:national:<centro>`) se quedan.
+        """
+        cache.delete("public:needs")
+        cache.delete("dashboard:national:all")
+        for slug in CampaignRepository(self.db).all_slugs():
+            cache.delete(f"public:campaign:{slug}")

@@ -27,6 +27,28 @@ class AuditListOut(StrictModel):
     offset: int
 
 
+# ── Studio centers ────────────────────────────────────────────────────────────
+
+class StudioCenterOut(StrictModel):
+    """Un centro visto por la plataforma, con lo justo para decidir si es demo."""
+
+    id: UUID
+    name: str
+    country_code: str | None
+    state_name: str | None
+    is_active: bool
+    is_demo: bool
+    created_at: datetime
+    sealed_boxes: int
+    users: int
+
+
+class StudioCenterDemoPatch(StrictModel):
+    """Solo la marca: el resto del centro se edita en `PATCH /v1/centers`."""
+
+    is_demo: bool
+
+
 # ── Studio users ──────────────────────────────────────────────────────────────
 
 class StudioUserCreate(StrictModel):

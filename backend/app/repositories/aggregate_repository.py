@@ -3,6 +3,10 @@
 All queries return pure data (lists/dicts), not ORM objects.
 national_admin passes center_id=None → sees all centers.
 coordinator passes their center_id → sees only their center.
+
+Sin centro, la consulta cruza centros y deja fuera a los de demostración
+(`app.repositories.demo_centers`). Con centro, ese centro se ve entero, sea o no
+de demostración.
 """
 
 from __future__ import annotations
@@ -19,6 +23,7 @@ from app.models.center import Center
 from app.models.intake import Intake
 from app.models.product_type import ProductType
 from app.models.shipment import Shipment
+from app.repositories.demo_centers import center_scope_conditions, real_centers_only
 
 
 class AggregateRepository:
@@ -40,10 +45,8 @@ class AggregateRepository:
                 func.count(Box.id).label("box_count"),
             )
             .join(ProductType, Box.product_type_id == ProductType.id)
-            .filter(Box.status == "SEALED")
+            .filter(Box.status == "SEALED", *center_scope_conditions(Box.center_id, center_id))
         )
-        if center_id is not None:
-            q = q.filter(Box.center_id == center_id)
         if campaign_id is not None:
             q = q.join(Intake, Box.intake_id == Intake.id).filter(Intake.campaign_id == campaign_id)
         rows = q.group_by(ProductType.category).order_by(ProductType.category).all()
@@ -66,10 +69,11 @@ class AggregateRepository:
                 func.count(Box.id).label("box_count"),
             )
             .join(Box, Box.center_id == Center.id)
-            .filter(Box.status == "SEALED")
+            .filter(
+                Box.status == "SEALED",
+                Center.id == center_id if center_id is not None else real_centers_only(),
+            )
         )
-        if center_id is not None:
-            q = q.filter(Center.id == center_id)
         rows = q.group_by(Center.id, Center.name, Center.country_code, Center.state_name).all()
         return [
             {
@@ -96,10 +100,13 @@ class AggregateRepository:
                 func.count(Box.id).label("box_count"),
             )
             .join(ProductType, Box.product_type_id == ProductType.id)
-            .filter(Box.status == "SEALED", ProductType.category == "MEDICINE", ProductType.inn_name.isnot(None))
+            .filter(
+                Box.status == "SEALED",
+                ProductType.category == "MEDICINE",
+                ProductType.inn_name.isnot(None),
+                *center_scope_conditions(Box.center_id, center_id),
+            )
         )
-        if center_id is not None:
-            q = q.filter(Box.center_id == center_id)
         rows = (
             q.group_by(ProductType.inn_name, ProductType.strength, ProductType.form)
             .order_by(func.sum(Box.quantity).desc())
@@ -125,24 +132,27 @@ class AggregateRepository:
             func.count(Box.id).label("total_boxes"),
             func.sum(Box.quantity).label("total_units"),
             func.sum(Box.weight_kg).label("total_weight_kg"),
-        ).filter(Box.status == "SEALED")
-        if center_id is not None:
-            box_q = box_q.filter(Box.center_id == center_id)
+        ).filter(Box.status == "SEALED", *center_scope_conditions(Box.center_id, center_id))
         box_row = box_q.one()
 
-        intake_q = self.db.query(func.count(Intake.id).label("total_intakes"))
-        if center_id is not None:
-            intake_q = intake_q.filter(Intake.center_id == center_id)
-        intake_row = intake_q.one()
-
-        shipment_q = self.db.query(func.count(Shipment.id).label("total_shipments")).filter(
-            Shipment.status == "SHIPPED"
+        intake_row = (
+            self.db.query(func.count(Intake.id).label("total_intakes"))
+            .filter(*center_scope_conditions(Intake.center_id, center_id))
+            .one()
         )
-        if center_id is not None:
-            shipment_q = shipment_q.filter(Shipment.center_id == center_id)
-        shipment_row = shipment_q.one()
 
-        active_centers = self.db.query(func.count(Center.id)).filter(Center.is_active == True).scalar()  # noqa: E712
+        shipment_row = (
+            self.db.query(func.count(Shipment.id).label("total_shipments"))
+            .filter(Shipment.status == "SHIPPED", *center_scope_conditions(Shipment.center_id, center_id))
+            .one()
+        )
+
+        # Cifra nacional aunque la pida un centro: nunca cuenta los de demostración.
+        active_centers = (
+            self.db.query(func.count(Center.id))
+            .filter(Center.is_active.is_(True), real_centers_only())
+            .scalar()
+        )
 
         return {
             "total_boxes_sealed": int(box_row.total_boxes or 0),
@@ -169,10 +179,20 @@ class AggregateRepository:
                 func.coalesce(func.sum(Box.weight_kg), 0).label("total_kg"),
             )
             .outerjoin(Intake, Intake.campaign_id == Campaign.id)
-            .outerjoin(Box, (Box.intake_id == Intake.id) & (Box.status == "SEALED"))
         )
         if center_id is not None:
-            q = q.filter((Box.center_id == center_id) | (Box.id.is_(None)))
+            q = q.outerjoin(Box, (Box.intake_id == Intake.id) & (Box.status == "SEALED")).filter(
+                (Box.center_id == center_id) | (Box.id.is_(None))
+            )
+        else:
+            # La exclusión va en el ON y no en el WHERE: una campaña con solo
+            # stock de demostración sigue listada, con cero kilos reales.
+            q = q.outerjoin(
+                Box,
+                (Box.intake_id == Intake.id)
+                & (Box.status == "SEALED")
+                & center_scope_conditions(Box.center_id, None)[0],
+            )
         if campaign_id is not None:
             q = q.filter(Campaign.id == campaign_id)
         q = q.group_by(Campaign.id, Campaign.name, Campaign.weight_goal_kg)
