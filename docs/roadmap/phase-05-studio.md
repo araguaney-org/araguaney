@@ -144,6 +144,8 @@
 | # | Tarea | Descripción | Complejidad | Estado |
 |---|-------|-------------|-------------|--------|
 | 40 | Marcar un centro como de demostración desde `/studio/centers` | `centers.is_demo` (migración 054, `false` por defecto). Regla única en `app/repositories/demo_centers.py`: toda consulta que cruza centros (panel público, páginas de campaña, agregado nacional, reportes sin centro, resumen y emparejamiento de IA, lista pública de centros para donar) deja fuera a los de demostración; la vista de un centro sobre sí mismo no cambia. `GET`/`PATCH /v1/studio/centers` solo para superadmin, con bitácora (`CENTER_DEMO_UPDATED`) y limpieza de las llaves de caché que cruzan centros. Insignia "Demo" en `/dashboard/centers` | 🟡 | ✅ Hecho |
+| 41 | Métricas del inicio de `/studio` | Las tarjetas leían `active_centers`, `total_centers` y `total_boxes` en la raíz de `GET /v1/dashboard/national`, que los devuelve dentro de `totals` (y `total_centers` no existe), así que salían en blanco. Ahora la lectura vive en `src/lib/studio-stats.ts` con su prueba: centros activos, cajas selladas, envíos despachados y categorías con inventario. | 🟢 | ✅ Done (2026-12-17) |
+| 42 | Ficha pública de campaña y su listado | `GET /v1/public/campaigns/{slug}` exige `is_public`, igual que el listado y el sitemap: una campaña interna con slug ya no se abre adivinando la dirección. `GET /v1/public/campaigns` serializaba el `id` (UUID) con `json.dumps` y habría dado 500 con la primera campaña pública, tumbando el sitemap y la elección de campaña al donar. Pruebas en `tests/test_public_campaign_visibility.py`. | 🟢 | ✅ Done (2026-12-17) |
 
 ---
 
