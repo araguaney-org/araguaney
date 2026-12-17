@@ -1260,7 +1260,7 @@
     "centers": {
       "title": "Centros",
       "subtitle": "Todos los centros de la plataforma. Marca como de demostración los que existen para pruebas, capturas o videos.",
-      "explainer": "Un centro de demostración sigue operando y conserva todos sus datos, y su equipo lo ve completo. Pero no cuenta: queda fuera del panel público «qué falta», de los totales nacionales y de los reportes, y no aparece en la lista de centros para donar.",
+      "explainer": "Un centro de demostración sigue operando y conserva todos sus datos, y su equipo lo ve completo. Pero no cuenta: queda fuera de las cifras que cruzan centros, de los totales nacionales y de los reportes, y no aparece en la lista de centros para donar.",
       "empty": "No hay centros registrados.",
       "unavailable": "No se pudo cargar la lista de centros. Vuelve a intentarlo en un momento.",
       "col_center": "Centro",

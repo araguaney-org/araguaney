@@ -7,13 +7,11 @@ import { CampaignPrioritiesSection } from "@/components/CampaignPrioritiesSectio
 import { getDictionary } from "@/lib/i18n"
 import { childAlternates, ogImageUrl } from "@/lib/seo"
 import { eventSeo } from "@/lib/event-seo"
-import { CATEGORY_EMOJI, EVENT_PAGE_COPY } from "@/lib/event-page-copy"
+import { EVENT_PAGE_COPY } from "@/lib/event-page-copy"
 import { JsonLd } from "@/components/JsonLd"
 import { breadcrumbSchema, eventSchema, type Schema } from "@/lib/structured-data"
 import { groupCampaignCenters } from "@/lib/campaign-centers"
-import { pluralWord } from "@/lib/plural"
 import {
-  LOCALE_TAGS,
   childLocaleLinks,
   localizedChildPath,
   localizedPath,
@@ -24,6 +22,10 @@ import type { PublicCampaign } from "@/types"
 // Ficha pública de una campaña, en es/en/pt. El texto fijo se traduce; el
 // nombre y la descripción de la campaña son de quien la administra y se
 // enseñan tal cual, en el idioma en que se escribieron.
+//
+// Sin inventario: lo ya reunido en cajas selladas se leía como lista de compras
+// y exponía la operación de los centros. La API lo sigue mandando
+// (`by_category`, contrato aditivo de /v1) y aquí se ignora.
 export const revalidate = 300
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000"
@@ -76,7 +78,6 @@ export default async function EventPage({ params }: { params: Params }) {
   const dict = await getDictionary(locale)
   const copy = EVENT_PAGE_COPY[locale]
   const categoryLabels = dict.dashboard.national.categories as Record<string, string>
-  const numberFormat = new Intl.NumberFormat(LOCALE_TAGS[locale])
   const priorities = campaign.priorities ?? []
 
   const path = localizedChildPath("eventos", campaign.slug, locale)
@@ -157,53 +158,24 @@ export default async function EventPage({ params }: { params: Params }) {
         </div>
       </div>
 
-      {/* ── Qué se necesita: se oculta si no hay prioridades ── */}
-      <CampaignPrioritiesSection priorities={priorities} copy={copy} categoryLabels={categoryLabels} />
-
-      {/* ── Lo que ya se reunió: inventario sellado, no una lista de compras ── */}
-      <div className="px-5 md:px-[46px] py-8 md:py-10" style={{ background: "#fff", borderTop: "1px solid #EFE7D6" }}>
-        <div className="max-w-2xl mx-auto w-full">
-          <h2 className="text-[18px] md:text-[22px] mb-1" style={sectionTitle}>
-            {copy.collectedTitle}
-          </h2>
-          <p className="text-sm text-zinc-500 mb-6">
-            {priorities.length > 0 ? copy.collectedSubtitleWithPriorities : copy.collectedSubtitle}
-          </p>
-
-          {campaign.by_category.length === 0 ? (
-            <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-500">
-              {copy.collectedEmpty}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {campaign.by_category.map((row) => (
-                <div
-                  key={row.category}
-                  className="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl" aria-hidden>
-                      {CATEGORY_EMOJI[row.category] ?? "📦"}
-                    </span>
-                    <div>
-                      <p className="font-medium text-zinc-900">
-                        {categoryLabels[row.category] ?? row.category}
-                      </p>
-                      <p className="text-xs text-zinc-500">
-                        {numberFormat.format(row.box_count)} {pluralWord(row.box_count, copy.boxes)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-zinc-900">{numberFormat.format(row.total_units)}</p>
-                    <p className="text-xs text-zinc-500">{pluralWord(row.total_units, copy.units)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+      {/* ── Qué se necesita: lo primero que busca quien quiere donar ── */}
+      {priorities.length > 0 ? (
+        <CampaignPrioritiesSection priorities={priorities} copy={copy} categoryLabels={categoryLabels} />
+      ) : (
+        <div className="px-5 md:px-[46px] py-8 md:py-10" style={{ background: "#fff", borderTop: "1px solid #EFE7D6" }}>
+          <div className="max-w-2xl mx-auto w-full">
+            <h2 className="text-[18px] md:text-[22px] mb-1" style={sectionTitle}>
+              {copy.prioritiesTitle}
+            </h2>
+            <p className="text-[14.5px]" style={{ color: "#5C5347", lineHeight: 1.6 }}>
+              {copy.prioritiesEmpty}{" "}
+              <Link href={guideHref} style={{ color: "#1F5E8C", fontWeight: 600 }}>
+                {copy.whatCanBeDonated}
+              </Link>
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ── Dónde llevar tu donación: solo nombre, estado y país del centro ── */}
       <div className="px-5 md:px-[46px] py-8 md:py-10" style={{ borderTop: "1px solid #EFE7D6" }}>

@@ -1260,7 +1260,7 @@
     "centers": {
       "title": "Centers",
       "subtitle": "Every center on the platform. Mark as demo the ones that exist for testing, screenshots or videos.",
-      "explainer": "A demo center keeps operating and keeps all its data, and its team sees all of it. But it does not count: it is left out of the public “what is needed” panel, national totals and reports, and it is not listed among the centers donors can choose.",
+      "explainer": "A demo center keeps operating and keeps all its data, and its team sees all of it. But it does not count: it is left out of figures that span centers, national totals and reports, and it is not listed among the centers donors can choose.",
       "empty": "No centers registered.",
       "unavailable": "The center list could not be loaded. Try again in a moment.",
       "col_center": "Center",
