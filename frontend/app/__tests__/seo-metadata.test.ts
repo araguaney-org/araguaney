@@ -56,4 +56,11 @@ describe("sitemap", () => {
     expect(urls).toContain(`${SITE_URL}/en/events/campana-prueba`)
     expect(urls).toContain(`${SITE_URL}/pt/eventos/campana-prueba`)
   })
+
+  it("lists the campaign index in the three languages", async () => {
+    const urls = (await sitemap()).map((e) => e.url)
+    expect(urls).toContain(`${SITE_URL}/eventos`)
+    expect(urls).toContain(`${SITE_URL}/en/events`)
+    expect(urls).toContain(`${SITE_URL}/pt/eventos`)
+  })
 })

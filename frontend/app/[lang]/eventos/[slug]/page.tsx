@@ -113,6 +113,7 @@ export default async function EventPage({ params }: { params: Params }) {
   const structuredData: Schema[] = [
     breadcrumbSchema([
       { name: copy.crumbHome, path: localizedPath("", locale) },
+      { name: copy.crumbCampaigns, path: localizedPath("eventos", locale) },
       { name: campaign.name, path },
     ]),
   ]
@@ -142,6 +143,13 @@ export default async function EventPage({ params }: { params: Params }) {
       {/* ── Hero ── */}
       <div className="px-5 md:px-[46px] pt-[26px] md:pt-[56px] pb-8 md:pb-10">
         <div className="max-w-[720px]">
+          <Link
+            href={localizedPath("eventos", locale)}
+            className="mb-4 block w-fit text-[13px]"
+            style={{ color: "#1F5E8C", fontWeight: 600 }}
+          >
+            {copy.allCampaigns}
+          </Link>
           <div
             className="text-[10.5px] md:text-[12px] mb-3"
             style={{

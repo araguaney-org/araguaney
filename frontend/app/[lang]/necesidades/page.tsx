@@ -33,6 +33,7 @@ const UI: Record<SiteLocale, {
   h1: string; subtitle: string; markedBy: string; campaignsTitle: string
   empty: string; unavailable: string; guideLink: string; registerLink: string
   categoriesTitle: string; categoriesSubtitle: string; privacy: string; ogEyebrow: string
+  allCampaigns: string
 }> = {
   es: {
     h1: "Qué se necesita",
@@ -49,6 +50,7 @@ const UI: Record<SiteLocale, {
     categoriesSubtitle: "Qué se acepta y qué no en cada tipo de donación.",
     privacy: "Esta página es pública y no contiene información personal.",
     ogEyebrow: "Qué se necesita",
+    allCampaigns: "Ver todas las campañas →",
   },
   en: {
     h1: "What's needed",
@@ -65,6 +67,7 @@ const UI: Record<SiteLocale, {
     categoriesSubtitle: "What's accepted and what isn't for each type of donation.",
     privacy: "This page is public and contains no personal data.",
     ogEyebrow: "What's needed",
+    allCampaigns: "See all campaigns →",
   },
   pt: {
     h1: "O que é necessário",
@@ -81,6 +84,7 @@ const UI: Record<SiteLocale, {
     categoriesSubtitle: "O que é aceito e o que não é em cada tipo de doação.",
     privacy: "Esta página é pública e não contém dados pessoais.",
     ogEyebrow: "O que é necessário",
+    allCampaigns: "Ver todas as campanhas →",
   },
 }
 
@@ -179,6 +183,11 @@ export default async function NeedsPage({
                   )
                 })}
               </ul>
+              <p className="mt-3 text-sm">
+                <Link href={localizedPath("eventos", locale)} style={linkStyle}>
+                  {t.allCampaigns}
+                </Link>
+              </p>
             </section>
           )}
 

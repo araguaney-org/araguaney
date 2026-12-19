@@ -12,6 +12,9 @@ import type { PriorityLevel } from "@/types"
 export interface EventPageCopy {
   eyebrow: string
   crumbHome: string
+  /** Migaja y enlace al índice /eventos. */
+  crumbCampaigns: string
+  allCampaigns: string
   notFound: string
   prioritiesTitle: string
   prioritiesSubtitle: string
@@ -35,6 +38,8 @@ export const EVENT_PAGE_COPY: Record<Locale, EventPageCopy> = {
   es: {
     eyebrow: "Ayuda humanitaria",
     crumbHome: "Inicio",
+    crumbCampaigns: "Campañas",
+    allCampaigns: "← Todas las campañas",
     notFound: "Campaña no encontrada",
     prioritiesTitle: "Qué se necesita",
     prioritiesSubtitle:
@@ -63,6 +68,8 @@ export const EVENT_PAGE_COPY: Record<Locale, EventPageCopy> = {
   en: {
     eyebrow: "Humanitarian aid",
     crumbHome: "Home",
+    crumbCampaigns: "Campaigns",
+    allCampaigns: "← All campaigns",
     notFound: "Campaign not found",
     prioritiesTitle: "What's needed",
     prioritiesSubtitle:
@@ -91,6 +98,8 @@ export const EVENT_PAGE_COPY: Record<Locale, EventPageCopy> = {
   pt: {
     eyebrow: "Ajuda humanitária",
     crumbHome: "Início",
+    crumbCampaigns: "Campanhas",
+    allCampaigns: "← Todas as campanhas",
     notFound: "Campanha não encontrada",
     prioritiesTitle: "O que é necessário",
     prioritiesSubtitle:
