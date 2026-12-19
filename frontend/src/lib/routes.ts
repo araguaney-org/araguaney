@@ -209,8 +209,8 @@ export const ROUTE_SLUGS: Record<string, { es: string; en: string; pt?: string }
   "escenarios/incendios": { es: "escenarios/incendios", en: "scenarios/fires", pt: "cenarios/incendios" },
   "escenarios/crisis-migratoria": { es: "escenarios/crisis-migratoria", en: "scenarios/migration-crisis", pt: "cenarios/crise-migratoria" },
   "escenarios/sismo": { es: "escenarios/sismo", en: "scenarios/earthquake", pt: "cenarios/terremoto" },
-  // Página de una campaña: solo existen sus hijas, /eventos/{slug} (ver
-  // CHILD_ROUTE_KEYS). /eventos a secas no tiene página y responde 404, como antes.
+  // Índice de campañas públicas (/eventos) y, como hijas, la página de cada una:
+  // /eventos/{slug} (ver CHILD_ROUTE_KEYS).
   eventos: { es: "eventos", en: "events", pt: "eventos" },
   // More routes migrate here in subs 2d–4 (qr, …).
 }

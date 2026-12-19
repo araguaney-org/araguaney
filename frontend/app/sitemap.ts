@@ -182,6 +182,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.2,
       alternates: { languages: langAlternates("politica-de-aceptacion") },
     },
+    {
+      url: absoluteUrl(localizedPath("eventos", "es")),
+      changeFrequency: "daily",
+      priority: 0.8,
+      alternates: { languages: langAlternates("eventos") },
+    },
     // Cada campaña pública, en los tres idiomas.
     ...campaignSitemapEntries(campaigns, SITE_URL),
   ])
