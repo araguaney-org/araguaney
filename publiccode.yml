@@ -1,0 +1,136 @@
+# publiccode.yml: machine-readable description of this software for public
+# software catalogues. Standard: https://yml.publiccode.tools
+publiccodeYmlVersion: "0.4"
+
+name: Araguaney
+url: "https://github.com/araguaney-org/araguaney"
+landingURL: "https://www.araguaney.org"
+softwareVersion: "0.1.0"
+releaseDate: "2026-08-23"
+logo: frontend/public/icons/icon-512.png
+
+platforms:
+  - web
+
+categories:
+  - inventory-management
+  - warehouse-management
+
+developmentStatus: stable
+softwareType: standalone/web
+
+description:
+  en:
+    localisedName: Araguaney
+    genericName: Humanitarian aid logistics
+    shortDescription: >-
+      Open-source software for in-kind donation collection centers: QR-coded
+      homogeneous boxes, pallets, shipments with manifest and a shared dashboard.
+    longDescription: >
+      Araguaney is free software for the collection centers that gather in-kind
+      donations (medicine, food, water, hygiene and tools) after a disaster.
+      Each center records donations at item level and packs them into
+      homogeneous boxes, one product, one batch and one expiry date per box,
+      each with its own QR code and printable label. Boxes are consolidated
+      into pallets and pallets into shipments, and every shipment produces an
+      exportable manifest and packing list ready for transport and customs
+      brokers.
+
+
+      Intake applies the WHO Guidelines for Medicine Donations: medicines with
+      less than a year of shelf life are rejected at capture and controlled
+      substances are blocked. Many centers work in basements without signal,
+      so intake also works offline and syncs when the connection returns.
+
+
+      All centers share one deployment and one standard, which makes a
+      national aggregate dashboard possible: what is available across every
+      center, by category. Campaigns publish qualitative priorities (urgent,
+      also accepted, enough for now) on public pages so donors know what to
+      bring, without exposing stock. Reception records capture what actually
+      arrived at destination, so losses can be measured.
+
+
+      Araguaney manages goods only. It does not handle money or beneficiary
+      data, and donor identification is optional with a declared retention
+      period. The interface is available in Spanish, English and Portuguese.
+    documentation: "https://github.com/araguaney-org/araguaney#readme"
+    features:
+      - Item-level intake with WHO medicine donation rules
+      - Homogeneous boxes with QR code and printable label
+      - Pallets and shipments with exportable manifest
+      - Offline intake with automatic sync
+      - National aggregate dashboard across centers
+      - Public campaign priorities without exposing stock
+      - Reception and loss tracking at destination
+      - Multi-center, multi-country, Spanish, English and Portuguese
+  es:
+    localisedName: Araguaney
+    genericName: Logística humanitaria
+    shortDescription: >-
+      Software libre para centros de acopio de donaciones en especie: cajas
+      homogéneas con QR, tarimas, envíos con manifiesto y un panel común.
+    longDescription: >
+      Araguaney es software libre para los centros de acopio que reúnen
+      donaciones en especie (medicamentos, alimentos, agua, higiene y
+      herramientas) después de un desastre. Cada centro registra las
+      donaciones a nivel de artículo y las empaca en cajas homogéneas: un solo
+      producto, un solo lote y una sola caducidad por caja, cada una con su
+      código QR y su etiqueta imprimible. Las cajas se consolidan en tarimas y
+      las tarimas en envíos, y cada envío genera un manifiesto y una lista de
+      empaque exportables, listos para el transporte y el agente aduanal.
+
+
+      La recepción aplica las directrices de la OMS para donaciones de
+      medicamentos: se rechaza al capturar el medicamento con menos de un año
+      de vida útil y se bloquean las sustancias controladas. Muchos centros
+      operan en sótanos sin señal, así que la captura funciona sin conexión y
+      se sincroniza al volver la señal.
+
+
+      Todos los centros comparten un mismo despliegue y un mismo estándar, lo
+      que hace posible un panel nacional agregado: qué hay disponible en todos
+      los centros, por categoría. Las campañas publican prioridades
+      cualitativas (urgente, también se recibe, ya hay suficiente) en páginas
+      públicas para que quien dona sepa qué llevar, sin exponer el inventario.
+      La recepción en destino registra qué llegó de verdad, para medir la
+      merma.
+
+
+      Araguaney gestiona solo bienes. No maneja dinero ni datos de personas
+      beneficiarias, y la identificación de quien dona es opcional y tiene un
+      plazo de conservación declarado. La interfaz está en español, inglés y
+      portugués.
+    documentation: "https://github.com/araguaney-org/araguaney#readme"
+    features:
+      - Recepción por artículo con las reglas de la OMS para medicamentos
+      - Cajas homogéneas con código QR y etiqueta imprimible
+      - Tarimas y envíos con manifiesto exportable
+      - Captura sin conexión con sincronización automática
+      - Panel nacional agregado entre centros
+      - Prioridades públicas por campaña sin exponer inventario
+      - Recepción en destino y medición de merma
+      - Varios centros y países, en español, inglés y portugués
+
+legal:
+  license: AGPL-3.0
+  mainCopyrightOwner: Antony Delgado Casanova
+  repoOwner: araguaney-org
+
+maintenance:
+  type: community
+  contacts:
+    - name: Antony Delgado Casanova
+
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - es
+    - en
+    - pt
+
+dependsOn:
+  open:
+    - name: PostgreSQL
+      versionMin: "16"
+    - name: Redis

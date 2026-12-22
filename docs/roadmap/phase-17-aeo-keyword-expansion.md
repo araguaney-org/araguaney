@@ -201,6 +201,14 @@ ReliefWeb publica solo a organizaciones con registro ante un gobierno, y Araguan
 |---|-------|-------------|-----------|--------|
 | 31 | Reporte en ReliefWeb a través de un centro que adopte Araguaney | Cuando un centro u organización con registro legal use Araguaney en una operación real, proponerle publicar en ReliefWeb un reporte de esa operación que mencione la herramienta. Lo envía la organización desde su propio correo institucional; nosotros solo aportamos datos agregados de la operación y el texto que describe a Araguaney (base en [`docs/seo/launch-announcement.md`](../seo/launch-announcement.md)). | 🟢 | ⬜ Bloqueada: hoy ningún centro usa Araguaney. Se destraba con la adopción que buscan el SEO de esta fase y la publicidad que venga después. |
 
+### Grupo J — Ficha legible por catálogos de software público (2026-12-22)
+
+Los catálogos de software público y de bienes públicos digitales leen una ficha estándar en la raíz del repositorio en lugar de pedir que se llene un formulario por cada uno.
+
+| # | Tarea | Descripción | Prioridad | Estado |
+|---|-------|-------------|-----------|--------|
+| 32 | `publiccode.yml` en la raíz del repositorio | Ficha estándar ([publiccode.yml](https://yml.publiccode.tools)) con nombre, descripción en inglés y español, funciones, licencia, idiomas, estado y dependencias, para los catálogos que la leen y como respaldo de la postulación a la DPGA. Junto con ella, el estado del `README` al día (fases, tareas y pruebas), que es lo primero que mira quien revisa una postulación. | 🟢 | ✅ Done — validada contra el esquema de JSON Schema Store sin errores. |
+
 ---
 
 ## Dependencias y notas

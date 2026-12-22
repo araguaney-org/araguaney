@@ -3,8 +3,8 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (627 tareas)
-    "Listas" : 606
+pie title Tareas completadas (628 tareas)
+    "Listas" : 607
     "Pendientes" : 8
     "Canceladas" : 13
 ```
@@ -28,7 +28,7 @@ pie title Tareas completadas (627 tareas)
 | 14 | [Auto-registro de centros con aprobación](phase-14-center-self-registration.md) | 18 | 0 | 0 | ✅ 100% |
 | 15 | [Deliverability de emails + aviso de solicitudes](phase-15-email-deliverability.md) | 16 | 0 | 0 | ✅ 100% |
 | 16 | [Rediseño de plantillas de email con marca](phase-16-email-brand-redesign.md) | 10 | 0 | 0 | ✅ 100% |
-| 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 27 | 4 | 0 | 🟡 87% |
+| 17 | [AEO/GEO + expansión de keywords](phase-17-aeo-keyword-expansion.md) | 28 | 4 | 0 | 🟡 88% |
 | 18 | [Pre-registro de donaciones por el donante](phase-18-donor-preregistration.md) | 24 | 0 | 0 | ✅ 100% |
 | 19 | [Identidad estructurada del donante en el intake](phase-19-structured-donor-identity.md) | 9 | 0 | 0 | ✅ 100% |
 | 20 | [Prevención de riesgos: responsabilidad y anti-lavado en especie](phase-20-risk-prevention.md) | 10 | 0 | 0 | ✅ 100% |
@@ -46,7 +46,7 @@ pie title Tareas completadas (627 tareas)
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 14 | 1 | 0 | 🟡 93% |
-| **Total** | | **606** | **8** | **13** | **🟡 96%** |
+| **Total** | | **607** | **8** | **13** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
