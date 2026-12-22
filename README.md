@@ -40,8 +40,8 @@ production.
 
 | | |
 |---|---|
-| **Roadmap** | 27 phases · 450 of 477 tasks done (94%) — [`docs/roadmap/`](docs/roadmap/) |
-| **Tests** | 883 backend (`pytest`) · 49 frontend (`vitest`) |
+| **Roadmap** | 35 phases · 607 of 628 tasks done (96%) — [`docs/roadmap/`](docs/roadmap/) |
+| **Tests** | 1,284 backend (`pytest`) · 355 frontend (`vitest`) |
 | **API contract** | `/v1` accepts additive changes only, enforced against an OpenAPI fingerprint so an old native client cannot be broken by a deploy |
 | **Offline capture** | Intake queues locally (IndexedDB) and syncs on reconnect, with an idempotency key minted before the first attempt |
 | **Privacy** | No beneficiary data. Donor data is optional, has a declared retention period and purges itself |
