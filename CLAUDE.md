@@ -1,4 +1,4 @@
-# CLAUDE.md — Acopio (coordinación de centros de acopio → envío humanitario)
+# CLAUDE.md — Araguaney (coordinación de centros de acopio → envío humanitario)
 
 > Contexto para Claude Code. Define **qué** construimos y con **qué reglas**.
 > El **cómo por fases** vive en `docs/roadmap/`.
@@ -181,7 +181,7 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 |---|---|---|
 | `/dashboard` | volunteers, coordinators, national_admins | `users.role = user` (cualquier `center_role`) |
 | `/studio` | superadmin de plataforma | `users.role = superadmin` |
-| público | sin login | rutas `/`, `/qr/[code]`, `/necesidades`, `/donar`, `/d/[code]` |
+| público | sin login | todo lo que cuelga de `frontend/app/[lang]/` y las fichas por QR (`/qr/[code]`, `/b/[code]`, `/d/[code]`), en es/en/pt |
 
 > `users.role` del boilerplate (`user|admin|superadmin`) gobierna el acceso a secciones.
 > `center_role` (`volunteer|coordinator|national_admin`) controla qué ve cada usuario dentro de `/dashboard`.
@@ -348,9 +348,9 @@ recibe o ya hay suficiente, por categoría o por producto; nunca una meta como
 "faltan 300 frascos". Nadie puede sostener una cifra así en plena emergencia, y
 una cifra pública desactualizada se lee como verdad y mueve compras equivocadas.
 Tres niveles sí se mantienen al día con un clic. La página pública enseña
-primero las prioridades y después "lo que ya se reunió" (cajas selladas), que
-no es una lista de compras. Solo la administración nacional las cambia, y la
-campaña general no lleva, porque no tiene página pública.
+solo las prioridades, nunca inventario (ver "Las páginas públicas enseñan
+prioridades, nunca inventario" más abajo). Solo la administración nacional las
+cambia, y la campaña general no lleva, porque no tiene página pública.
 
 **El peso de verdad vive en la tarima** (Fase 21). El peso se mide dos veces, con
 báscula las dos, y hay una referencia que no se mide:
@@ -436,7 +436,7 @@ página los usa.
 
 > **Home pública:** debe incluir una sección visible "Estándares que respaldamos" con logos/nombres
 > de WHO, IFRC/ICRC, IOM, UNSPSC y GS1, explicando cómo garantizan la calidad del inventario y
-> la trazabilidad. Implementación en Fase 6 (task 12) junto al Home page (Fase 4, task 23).
+> la trazabilidad.
 
 ---
 
@@ -539,7 +539,7 @@ schemas/    → Pydantic I/O models (extend StrictModel or StrictORMModel from s
 
 ### Las pruebas corren sobre SQLite; producción es Postgres
 
-Dieciocho de los archivos de prueba levantan una SQLite en memoria. La
+Buena parte de los archivos de prueba levantan una SQLite en memoria. La
 aplicación **nunca** habla con SQLite: Railway y `docker-compose` son Postgres 16.
 
 La brecha muerde en el SQL que depende del dialecto, y de una forma incómoda:
@@ -570,7 +570,8 @@ mismo que corre en producción.
 
 ### Migraciones
 
-- Alembic encadenado: `002` → `001_add_login_lockout`.
+- Alembic con una sola cadena lineal: la migración nueva cuelga de la cabeza
+  actual (`alembic heads` debe dar una sola).
 - Toda nueva migración: `alembic revision --autogenerate -m "desc"` + `alembic upgrade head`.
 - Importar nuevo modelo en `alembic/env.py`.
 - **Todo índice va también en el modelo** (`__table_args__`), no solo en la
@@ -772,7 +773,7 @@ fase** — hay una prueba que lo fija.
 5. Schemas en `backend/app/schemas/` extendiendo `StrictModel` / `StrictORMModel`
 6. Router en `backend/app/routers/` + registrar en `main.py` con `prefix=_V1`
 7. Server action en `frontend/src/lib/actions.ts`
-8. Página/componente en `frontend/src/app/`
+8. Página/componente en `frontend/app/` (las públicas, en `frontend/app/[lang]/`)
 9. Actualizar `docs/roadmap/phase-NN-*.md` + totales en `docs/roadmap/README.md`
 
 ---

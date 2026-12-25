@@ -3,8 +3,7 @@
 **The source of truth is [`CLAUDE.md`](CLAUDE.md).** Read it before writing any
 code. This file exists because several tools look for `AGENTS.md` by convention,
 and it deliberately stays short: two instruction files that repeat each other
-drift, and this one had drifted far enough to still call the project a
-boilerplate long after it stopped being one.
+drift.
 
 ## What this project is
 
