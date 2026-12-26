@@ -47,7 +47,10 @@ jobs:
           pip install -r requirements.txt
           # pypdf: solo para pruebas. Las etiquetas se verifican leyendo el
           # texto del PDF generado, no el fuente que lo escribe.
-          pip install pytest pytest-asyncio httpx pypdf
+          # httpx2: el TestClient de Starlette lo pide; con `httpx` solo da un
+          # aviso de obsolescencia. `httpx` sigue en requirements.txt porque lo
+          # usan los clientes salientes de la aplicación.
+          pip install pytest pytest-asyncio httpx2 pypdf
       # Las migraciones corren completas contra Postgres, y los modelos tienen que
       # coincidir con el esquema que dejan: si no, `alembic revision
       # --autogenerate` propone cambios que nadie pidió (borrar índices de
