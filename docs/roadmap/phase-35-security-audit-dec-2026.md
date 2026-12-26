@@ -73,7 +73,7 @@
 | 17 | Ni datos personales ni tokens en alertas, Sentry y logs de acceso | 🟡 Media | ✅ `app/utils/redact.py`, `hide_parameters` y uvicorn sin log de acceso |
 | 18 | Plazo de conservación, purga y fila en el aviso de privacidad para las solicitudes de centro | 🟡 Media | ✅ Sin confirmar, 7 días; rechazadas, 90 días tras la decisión |
 | 19 | El webhook de correo verifica la firma antes de abrir una sesión de base | 🟡 Media | ✅ Y una sola cubeta del límite por ruta de webhook |
-| 20 | Lote de higiene: respuestas de login uniformes, endurecimiento de TOTP, arranque que falle sin `ENCRYPTION_KEY`, listados que usan `tenant_scope`, adjuntos solo en hilos con acceso, ficha pública por QR más corta, contenedor sin root y CI con permisos mínimos | 🟢 Baja | ⬜ |
+| 20 | Lote de higiene: respuestas de login uniformes, endurecimiento de TOTP, arranque que falle sin `ENCRYPTION_KEY`, listados que usan `tenant_scope`, adjuntos solo en hilos con acceso, ficha pública por QR más corta, contenedor sin root y CI con permisos mínimos | 🟢 Baja | ✅ También: sin inventario en las rutas públicas, captura que respeta el catálogo de la campaña, topes de tamaño en las entradas, `strip_html` corregido, la lista de IP de administración (inerte) retirada y el procedimiento de rotación de secretos (`docs/secrets-rotation.md`) |
 | 21 | Encender en Railway `REQUIRE_SIGNED_PUBLIC_WRITES` cuando el log confirme que la firma de producción se valida, y definir `EMAIL_RESEND_COOLDOWN_MINUTES` (el valor vive solo en el entorno) | 🟡 Media | ✅ 2026-12-26: el log confirmó la firma con un inicio de sesión real; activado en Railway, y una llamada directa sin firma recibe 403 |
 
 **Decisión pendiente:** si la administración nacional gestiona solo los centros
