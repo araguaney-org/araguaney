@@ -104,6 +104,10 @@ _CRON_PROMISES = {
         "Los refresh tokens vencidos dejan de purgarse y su tabla crece sin "
         "límite. No hay riesgo de seguridad (un token vencido se rechaza), pero "
         "la tabla se infla.",
+    "purge_center_applications_cron":
+        "Las solicitudes para abrir un centro dejan de purgarse: quedan nombres, "
+        "correos y teléfonos de solicitudes sin confirmar o rechazadas. El aviso "
+        "de privacidad declara un plazo para eso.",
     "purge_join_requests_cron":
         "Las solicitudes para unirse a un centro dejan de purgarse: quedan "
         "nombres, correos y hashes de contraseña de solicitudes sin confirmar o "
@@ -512,6 +516,19 @@ async def purge_join_requests_cron(ctx) -> None:
     logger.info("Join request purge: deleted %d requests", deleted)
 
 
+def _purge_center_applications() -> int:
+    from app.database import SessionLocal
+    from app.services.center_application_service import CenterApplicationService
+    with SessionLocal() as db:
+        return CenterApplicationService.purge(db)
+
+
+@alert_on_cron_failure
+async def purge_center_applications_cron(ctx) -> None:
+    deleted = await asyncio.to_thread(_purge_center_applications)
+    logger.info("Center application purge: deleted %d applications", deleted)
+
+
 @alert_on_cron_failure
 async def purge_email_failures_cron(ctx) -> None:
     from app.database import SessionLocal
@@ -730,6 +747,7 @@ class WorkerSettings:
         cron(purge_donations_cron, hour=5, minute=0),
         cron(purge_refresh_tokens_cron, hour=5, minute=30),
         cron(purge_join_requests_cron, hour=5, minute=45),
+        cron(purge_center_applications_cron, hour=5, minute=50),
         # Export jobs expire 1h after DONE (see ExportJobRepository.DOWNLOAD_TTL_SECONDS) —
         # runs hourly, not daily like the other purges, to keep R2/db lean on that timescale.
         cron(purge_export_jobs_cron, minute=15),

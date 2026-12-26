@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, or_, select
@@ -82,3 +83,16 @@ class CenterApplicationRepository(BaseRepository[CenterApplication]):
 
     def commit(self) -> None:
         self.db.commit()
+
+    def purge(self, *, unconfirmed_before: datetime, rejected_before: datetime) -> int:
+        """Borra las solicitudes sin confirmar creadas antes de `unconfirmed_before`
+        y las rechazadas antes de `rejected_before`. No confirma la transacción."""
+        unconfirmed = self.db.query(CenterApplication).filter(
+            CenterApplication.status == "PENDING_EMAIL",
+            CenterApplication.created_at < unconfirmed_before,
+        ).delete(synchronize_session=False)
+        rejected = self.db.query(CenterApplication).filter(
+            CenterApplication.status == "REJECTED",
+            CenterApplication.reviewed_at < rejected_before,
+        ).delete(synchronize_session=False)
+        return unconfirmed + rejected

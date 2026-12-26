@@ -1,7 +1,7 @@
 import hashlib
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import BackgroundTasks
@@ -33,7 +33,26 @@ def _username_from_email(email: str) -> str:
     return base
 
 
+# Cuánto se conserva una solicitud que no llegó a nada. Los plazos están
+# publicados en el aviso de privacidad; si cambian aquí, cambian allá.
+UNCONFIRMED_RETENTION = timedelta(days=7)
+REJECTED_RETENTION = timedelta(days=90)
+
+
 class CenterApplicationService(BaseService):
+
+    @staticmethod
+    def purge(db) -> int:
+        """Borra las solicitudes sin confirmar a los 7 días y las rechazadas a los
+        90 de la decisión. Las aprobadas son el registro de cómo nació un centro
+        y su contacto ya es una cuenta; las que esperan revisión se quedan."""
+        now = datetime.now(timezone.utc)
+        deleted = CenterApplicationRepository(db).purge(
+            unconfirmed_before=now - UNCONFIRMED_RETENTION,
+            rejected_before=now - REJECTED_RETENTION,
+        )
+        db.commit()
+        return deleted
 
     # ── Public flow ────────────────────────────────────────────────────────────
 

@@ -26,6 +26,7 @@ CRON_MAX_AGE: dict[str, timedelta] = {
     "purge_donations_cron": timedelta(hours=36),
     "purge_refresh_tokens_cron": timedelta(hours=36),
     "purge_join_requests_cron": timedelta(hours=36),
+    "purge_center_applications_cron": timedelta(hours=36),
     "purge_export_jobs_cron": timedelta(hours=3),      # corre cada hora
     "heartbeat_watchdog_cron": timedelta(hours=3),     # corre cada hora
     "bounce_watchdog_cron": timedelta(hours=3),        # corre cada hora
