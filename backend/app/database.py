@@ -41,6 +41,7 @@ if settings.pgbouncer_mode:
         sqlalchemy_url(settings.database_url),
         poolclass=NullPool,
         connect_args={"prepare_threshold": None, **_KEEPALIVE_ARGS},
+        hide_parameters=True,
     )
 else:
     engine = create_engine(
@@ -50,6 +51,9 @@ else:
         pool_pre_ping=True,
         pool_recycle=300,
         connect_args=_KEEPALIVE_ARGS,
+        # Un error de SQL no lleva los valores: entre ellos va el correo de
+        # quien dona, y el texto del error llega a Slack y a Sentry.
+        hide_parameters=True,
     )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

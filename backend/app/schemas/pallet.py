@@ -4,13 +4,13 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas._base import StrictModel, StrictORMModel, StrictUUID, StrictDecimal
+from app.schemas._base import NonNegativeWeightKg, StrictModel, StrictORMModel, StrictUUID, StrictDecimal
 from app.schemas.box import BoxOut
 
 
 class PalletCreate(StrictModel):
     notes: str | None = None
-    tare_weight_kg: StrictDecimal | None = None
+    tare_weight_kg: NonNegativeWeightKg | None = None
     # Only honored for national_admin (no home center) — coordinator always
     # uses their own center_id, this field is ignored for them.
     center_id: StrictUUID | None = None
@@ -64,8 +64,8 @@ class PalletCloseIn(StrictModel):
     """Pesaje al cerrar. Todo opcional: una báscula descompuesta no puede
     impedir que se cierre una tarima ya armada."""
 
-    gross_weight_kg: StrictDecimal | None = None
-    height_cm: int | None = None
+    gross_weight_kg: NonNegativeWeightKg | None = None
+    height_cm: int | None = Field(default=None, ge=0, le=10_000)
 
 
 class PalletAddBoxIn(StrictModel):

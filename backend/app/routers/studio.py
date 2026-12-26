@@ -36,6 +36,7 @@ from app.services.user_admin_scope import (
 from app.services.auth_service import AuthService
 from app.services.session_revocation import revoke_all_sessions
 from app.services.center_service import CenterService
+from app.services.temporary_password import temporary_password_deadline
 from app.utils.audit import fire_audit
 from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
@@ -114,6 +115,7 @@ def create_user(
         hashed_password=AuthService.hash_password(raw_password),
         is_verified=True,
         must_change_password=True,
+        temp_password_expires_at=temporary_password_deadline(),
         center_id=center_id,
         center_role=data.center_role,
         country_code=data.country_code,
@@ -157,6 +159,7 @@ def reinvite_user(
     raw_password = secrets.token_urlsafe(12)
     user.hashed_password = AuthService.hash_password(raw_password)
     user.must_change_password = True
+    user.temp_password_expires_at = temporary_password_deadline()
     # Reiniciar la contraseña cierra las sesiones: si se reinicia porque la
     # cuenta se comprometió, la sesión robada no puede sobrevivir.
     revoke_all_sessions(db, user)

@@ -8,8 +8,8 @@ import { contactEmail } from "@/lib/seo"
 export const privacyEs: LegalDoc = {
   title: "Aviso de Privacidad",
   version: "1.3",
-  updatedISO: "2026-08-07",
-  updatedLabel: "7 de agosto de 2026",
+  updatedISO: "2026-12-26",
+  updatedLabel: "26 de diciembre de 2026",
   versionLabel: "Versión",
   updatedPrefix: "Última actualización:",
   intro:
@@ -158,6 +158,7 @@ export const privacyEs: LegalDoc = {
               ["Fotos que subes a tu donación", "Lo que dure la donación", "Se eliminan del almacenamiento cuando las quitas, cuando cancelas tu donación o cuando tu registro vence sin confirmar"],
               ["Enlace para gestionar tu donación pre-registrada", "30 días", "El enlace deja de funcionar y se elimina de nuestra base; también se elimina en cuanto entregas la donación"],
               ["Solicitud para unirte a un centro con su enlace de invitación (nombre y correo)", "7 días si nunca confirmas tu correo; 30 días después de que la coordinación la aprueba o la rechaza", "La solicitud se elimina de forma automática. Si se aprobó, tus datos siguen en tu cuenta, con el plazo de los datos de cuenta"],
+              ["Solicitud para abrir un centro de acopio (nombre, correo y teléfono de contacto)", "7 días si nunca confirmas tu correo; 90 días después de que la administración la rechaza", "La solicitud se elimina de forma automática. Si se aprobó, se conserva como registro de cómo nació el centro, y tus datos de contacto pasan a tu cuenta, con el plazo de los datos de cuenta"],
               ["Eventos de inventario (quién selló una caja, cerró una tarima o despachó un envío)", "Indefinido", "No se eliminan: sostienen la trazabilidad de la ayuda enviada"],
             ],
           },

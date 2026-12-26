@@ -5,6 +5,19 @@ from pydantic import field_validator
 from app.schemas._base import StrictModel
 
 
+def check_password_strength(v: str) -> str:
+    """La política de contraseña: 8 a 128 caracteres, con letra y número."""
+    if len(v) < 8:
+        raise ValueError("Password must be at least 8 characters")
+    if len(v) > 128:
+        raise ValueError("Password must be at most 128 characters")
+    if not any(c.isdigit() for c in v):
+        raise ValueError("Password must contain at least one digit")
+    if not any(c.isalpha() for c in v):
+        raise ValueError("Password must contain at least one letter")
+    return v
+
+
 class UserCreate(StrictModel):
     email: str
     username: str
@@ -14,15 +27,7 @@ class UserCreate(StrictModel):
     @field_validator("password")
     @classmethod
     def password_strength(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        if len(v) > 128:
-            raise ValueError("Password must be at most 128 characters")
-        if not any(c.isdigit() for c in v):
-            raise ValueError("Password must contain at least one digit")
-        if not any(c.isalpha() for c in v):
-            raise ValueError("Password must contain at least one letter")
-        return v
+        return check_password_strength(v)
 
 
 class Token(StrictModel):

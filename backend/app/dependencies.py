@@ -1,6 +1,6 @@
 import uuid as _uuid
 
-from fastapi import Query, Depends, HTTPException, status
+from fastapi import Query, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 import jwt
@@ -11,11 +11,31 @@ from app.models.user import User
 from app.repositories.token_denylist_repository import TokenDenylistRepository
 from app.repositories.user_repository import UserRepository
 from app.utils.access_token import is_access_token, token_version
+from app.utils.cloudflare import internal_signature_state
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+# Lo único que atiende la API mientras una cuenta tenga contraseña temporal: ver
+# quién es, cambiarla, aceptar los documentos legales, registrar el teléfono para
+# avisos y cerrar sesión. La web y la app llevan a esa pantalla, pero un cliente no
+# está obligado a hacerlo; el servidor sí lo exige (app/services/temporary_password.py).
+_ALLOWED_WITH_TEMPORARY_PASSWORD = frozenset({
+    ("GET", "/v1/auth/me"),
+    ("GET", "/v1/auth/me/profile"),
+    ("PATCH", "/v1/auth/me/password"),
+    ("POST", "/v1/auth/me/accept-terms"),
+    ("POST", "/v1/auth/logout"),
+    ("POST", "/v1/devices"),
+    ("POST", "/v1/devices/unregister"),
+})
+
+
+def get_current_user(
+    request: Request,
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail={"code": "UNAUTHORIZED", "message": "Could not validate credentials", "field": None, "meta": None},
@@ -51,6 +71,16 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"code": "ACCOUNT_DISABLED", "message": "La cuenta está deshabilitada", "field": None, "meta": None},
+        )
+    if user.must_change_password and (request.method, request.url.path) not in _ALLOWED_WITH_TEMPORARY_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "PASSWORD_CHANGE_REQUIRED",
+                "message": "Cambia tu contraseña temporal antes de continuar",
+                "field": None,
+                "meta": None,
+            },
         )
 
     return user
@@ -200,3 +230,29 @@ def resolve_write_center_id(current_user: User, requested_center_id: _uuid.UUID 
     if not current_user.center_id:
         raise api_error("NO_CENTER", "User has no center assigned", status_code=400)
     return current_user.center_id
+
+
+def require_signed_frontend(request: Request) -> None:
+    """Las escrituras públicas que mandan correo vienen solo del sitio.
+
+    El servidor de Next verifica Turnstile y luego llama a la API firmando con
+    `INTERNAL_API_SECRET` (`X-Internal-Auth`). Sin esta exigencia, cualquiera
+    llamaba a la API directo, se saltaba Turnstile y usaba el dominio del
+    proyecto para mandar correos a terceros. La app nativa no usa estas rutas.
+
+    Se enciende con `REQUIRE_SIGNED_PUBLIC_WRITES`. Encendido pero sin secreto no
+    hay firma posible: se ignora, para no cerrar los formularios por un error de
+    configuración (y `internal_signature_state` ya lo deja en el log).
+    """
+    if not settings.require_signed_public_writes or not settings.internal_api_secret:
+        return
+    if internal_signature_state(request) != "valid":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "SIGNED_REQUEST_REQUIRED",
+                "message": "Usa el formulario del sitio",
+                "field": None,
+                "meta": None,
+            },
+        )

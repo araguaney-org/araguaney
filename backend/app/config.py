@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     # Shared between Next.js server actions and FastAPI to protect
     # server-to-server endpoints (e.g. POST /internal/*) from public access
     internal_api_secret: str = ""
+    # Las escrituras públicas que mandan correo exigen la firma del servidor de
+    # Next (X-Internal-Auth). Apagado hasta confirmar en el log que la firma de
+    # producción se valida: con el secreto desalineado, encenderlo rompería los
+    # formularios públicos. Ver app/dependencies.py:require_signed_frontend.
+    require_signed_public_writes: bool = False
 
     # ── Email — Resend ────────────────────────────────────────────────────────
     resend_api_key: str = ""

@@ -89,18 +89,20 @@ describe("makeOriginAuthFetch: visitor IP", () => {
     expect(headers.get("X-Internal-Auth")).toBeNull()
   })
 
-  it("sends nothing extra when the visitor IP is unknown", async () => {
+  it("still signs a write when the visitor IP is unknown", async () => {
+    // El backend exige la firma en las escrituras públicas que mandan correo:
+    // sin IP conocida la petición sigue viniendo del sitio.
     const original = spyFetch()
     const wrapped = makeOriginAuthFetch(original, BASE, SECRET, {
       internalSecret: INTERNAL,
       clientIp: async () => null,
     })
 
-    await wrapped(`${BASE}/v1/auth/login`, { method: "POST" })
+    await wrapped(`${BASE}/v1/public/donations`, { method: "POST" })
 
     const headers = new Headers((original.mock.calls[0][1] as RequestInit).headers)
     expect(headers.get("X-Client-IP")).toBeNull()
-    expect(headers.get("X-Internal-Auth")).toBeNull()
+    expect(headers.get("X-Internal-Auth")).toBe(INTERNAL)
   })
 
   it("never sends the internal secret to other hosts", async () => {

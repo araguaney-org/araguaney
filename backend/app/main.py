@@ -23,6 +23,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from app.config import settings
 from app.utils.access_token import is_access_token
 from app.utils.cloudflare import get_client_ip
+from app.utils.redact import redact
 from app.utils.rate_limit import limiter
 from app.utils.sentry_setup import api_sentry_options
 
@@ -82,7 +83,7 @@ class AdminIPAllowlistMiddleware(BaseHTTPMiddleware):
 
         client_ip = get_client_ip(request)
         if client_ip not in self._allowed:
-            logger.warning("Admin access denied for IP %s on %s", client_ip, request.url.path)
+            logger.warning("Admin access denied for IP %s on %s", client_ip, redact(request.url.path))
             return Response(content="Forbidden", status_code=403)
 
         return await call_next(request)
@@ -143,7 +144,9 @@ class CloudflareOnlyMiddleware(BaseHTTPMiddleware):
 
         provided = request.headers.get(_CF_AUTH_HEADER, "")
         if not provided or not secrets.compare_digest(provided, settings.cloudflare_shared_secret):
-            logger.warning("Blocked request missing/invalid %s on %s", _CF_AUTH_HEADER, request.url.path)
+            logger.warning(
+                "Blocked request missing/invalid %s on %s", _CF_AUTH_HEADER, redact(request.url.path)
+            )
             return Response(content="Forbidden", status_code=403)
 
         return await call_next(request)
@@ -269,7 +272,7 @@ async def _alert_500(path: str, exc: Exception) -> None:
 
     await notify_slack(
         f":rotating_light: *Backend 500* — `{path}`\n"
-        f"```{type(exc).__name__}: {exc}```" + context,
+        f"```{type(exc).__name__}: {redact(str(exc))[:1000]}```" + context,
         channel=settings.slack_alert_channel,
     )
 
@@ -278,7 +281,9 @@ async def _alert_500(path: str, exc: Exception) -> None:
 async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     import asyncio
 
-    path = f"{request.method} {request.url.path}"
+    # La ruta real puede llevar un token (el de gestión de una donación va en
+    # ella): a la alerta y al log va sin él.
+    path = f"{request.method} {redact(request.url.path)}"
     logger.error("Unhandled exception on %s", path, exc_info=exc)
 
     if settings.sentry_dsn:

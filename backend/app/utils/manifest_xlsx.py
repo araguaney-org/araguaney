@@ -14,6 +14,7 @@ from openpyxl.utils import get_column_letter
 
 from app.legal import CUSTOMS_LEGEND_EN, CUSTOMS_LEGEND_ES
 from app.utils.manifest import ManifestData, shipment_status_label
+from app.utils.spreadsheet_safety import neutralize_formulas
 
 _HEADER_FILL = PatternFill("solid", fgColor="1F5E8C")
 _PALLET_FILL = PatternFill("solid", fgColor="EAE1CF")
@@ -135,5 +136,7 @@ def generate_manifest_xlsx(data: ManifestData) -> bytes:
     ws.freeze_panes = ws.cell(row=header_row + 1, column=1)
 
     buf = io.BytesIO()
+    # Lotes, unidades y referencias los escriben personas: nunca como fórmula.
+    neutralize_formulas(wb)
     wb.save(buf)
     return buf.getvalue()

@@ -7,8 +7,8 @@ import { contactEmail } from "@/lib/seo"
 export const privacyEn: LegalDoc = {
   title: "Privacy Notice",
   version: "1.3",
-  updatedISO: "2026-08-07",
-  updatedLabel: "7 August 2026",
+  updatedISO: "2026-12-26",
+  updatedLabel: "26 December 2026",
   versionLabel: "Version",
   updatedPrefix: "Last updated:",
   intro:
@@ -157,6 +157,7 @@ export const privacyEn: LegalDoc = {
               ["Photos you attach to your donation", "As long as the donation lasts", "Removed from storage when you delete them, when you cancel your donation, or when your registration expires unconfirmed"],
               ["Link to manage your pre-registered donation", "30 days", "The link stops working and is deleted from our database; it is also deleted as soon as you deliver the donation"],
               ["Request to join a center through its invitation link (name and email)", "7 days if you never confirm your email; 30 days after the coordinators approve or reject it", "The request is deleted automatically. If it was approved, your data stays in your account, under the account data period"],
+              ["Request to open a collection center (contact name, email and phone)", "7 days if you never confirm your email; 90 days after the administration rejects it", "The request is deleted automatically. If it was approved, it is kept as the record of how the center was created, and your contact data moves to your account, under the account data period"],
               ["Inventory events (who sealed a box, closed a pallet or dispatched a shipment)", "Indefinite", "Not deleted: they sustain the traceability of the aid that was shipped"],
             ],
           },

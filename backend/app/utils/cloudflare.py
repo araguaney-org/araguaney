@@ -8,10 +8,13 @@ Cloudflare integration utilities.
 
 import hmac
 import ipaddress
+import logging
 
 from fastapi import Request
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 # El servidor de Next (Vercel) llama a la API directo a Railway, sin pasar por
 # Cloudflare, así que la IP que ve el backend es la de salida de Vercel: la misma
@@ -22,12 +25,36 @@ CLIENT_IP_HEADER = "X-Client-IP"
 INTERNAL_AUTH_HEADER = "X-Internal-Auth"
 
 
-def _signed_client_ip(request: Request) -> str | None:
+_verified_logged = False
+
+
+def internal_signature_state(request: Request) -> str:
+    """"valid", "invalid" o "absent": si la petición trae la firma del servidor de
+    Next. Una firma inválida se registra (sin el valor): casi siempre es el
+    secreto desalineado entre Vercel y Railway, y sin este aviso no se nota.
+    La primera válida de cada proceso también se registra, una vez, para poder
+    confirmar en el log que la firma de producción funciona."""
+    global _verified_logged
     secret = settings.internal_api_secret
-    if not secret:
-        return None
-    presented = request.headers.get(INTERNAL_AUTH_HEADER, "")
+    presented = request.headers.get(INTERNAL_AUTH_HEADER)
+    if not secret or presented is None:
+        return "absent"
     if not hmac.compare_digest(presented.encode(), secret.encode()):
+        logger.warning(
+            "Firma interna inválida en %s %s: revisa que INTERNAL_API_SECRET "
+            "coincida en Vercel y Railway",
+            request.method,
+            request.url.path,
+        )
+        return "invalid"
+    if not _verified_logged:
+        _verified_logged = True
+        logger.info("Firma interna del servidor de Next verificada")
+    return "valid"
+
+
+def _signed_client_ip(request: Request) -> str | None:
+    if internal_signature_state(request) != "valid":
         return None
     raw = (request.headers.get(CLIENT_IP_HEADER) or "").strip()
     try:

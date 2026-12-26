@@ -60,7 +60,13 @@ class User(Base):
     country_code = Column(String(2), nullable=True)
 
     # Invitation / forced password change
-    must_change_password = Column(Boolean, nullable=False, server_default="false")
+    # `default=False` además del `server_default`: en SQLite (las pruebas) el
+    # default del servidor se guarda como el texto 'false', que se lee como True.
+    must_change_password = Column(Boolean, nullable=False, default=False, server_default="false")
+    # Hasta cuándo vale la contraseña temporal que se mandó por correo. Pasado el
+    # plazo ya no inicia sesión: hay que pedir que la reinicien. Ver
+    # app/services/temporary_password.py.
+    temp_password_expires_at = Column(DateTime(timezone=True), nullable=True)
 
     # Legal — Fase 13 tarea 3 (LFPDPPP)
     accepted_terms_at = Column(DateTime(timezone=True), nullable=True)
@@ -68,7 +74,7 @@ class User(Base):
 
     # 2FA / TOTP
     totp_secret = Column(String, nullable=True)        # Fernet-encrypted base32 secret
-    totp_enabled = Column(Boolean, nullable=False, server_default="false")
+    totp_enabled = Column(Boolean, nullable=False, default=False, server_default="false")
     totp_backup_codes = Column(String, nullable=True)  # JSON array of bcrypt-hashed codes
 
     # Timestamps

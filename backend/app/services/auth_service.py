@@ -20,6 +20,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserCreate
 from app.services.base import BaseService
 from app.services.session_revocation import revoke_all_sessions
+from app.services.temporary_password import temporary_password_expired
 from app.utils.access_token import ACCESS_TOKEN_TYPE
 from app.utils.errors import api_error
 
@@ -154,6 +155,14 @@ class AuthService(BaseService):
         user = UserRepository(self.db).find_by_id(row.user_id)
         if user is None or not user.is_active:
             raise api_error("INVALID_REFRESH_TOKEN", "Invalid refresh token", status_code=401)
+        if user.must_change_password and temporary_password_expired(user.temp_password_expires_at):
+            # Una sesión abierta con la contraseña temporal no la estira más allá
+            # de su plazo.
+            raise api_error(
+                "TEMP_PASSWORD_EXPIRED",
+                "La contraseña temporal venció. Pide que te la reinicien.",
+                status_code=401,
+            )
 
         # Rota dentro de la misma familia y encadena la sustitución.
         new_raw = self._create_refresh_token(user.id, family_id=row.family_id)
@@ -268,6 +277,13 @@ class AuthService(BaseService):
         if not user.is_verified:
             raise api_error("EMAIL_NOT_VERIFIED", "El correo no está verificado", status_code=403)
 
+        if user.must_change_password and temporary_password_expired(user.temp_password_expires_at):
+            raise api_error(
+                "TEMP_PASSWORD_EXPIRED",
+                "La contraseña temporal venció. Pide que te la reinicien.",
+                status_code=401,
+            )
+
         if user.totp_enabled and user.totp_secret:
             partial = self._create_partial_token(str(user.id))
             return {"requires_totp": True, "partial_token": partial}
@@ -347,6 +363,7 @@ class AuthService(BaseService):
 
         user.hashed_password = self.hash_password(new_password)
         user.must_change_password = False
+        user.temp_password_expires_at = None
         # Cierra toda sesión abierta, incluida la que hizo el cambio; la que se
         # devuelve abajo nace con la versión nueva y es la única que queda viva.
         revoke_all_sessions(self.db, user)
@@ -389,6 +406,11 @@ class AuthService(BaseService):
         user.hashed_password = self.hash_password(new_password)
         user.reset_password_token = None
         user.reset_password_token_expires_at = None
+        # Restablecer prueba el control del correo, más que la contraseña
+        # temporal: la sustituye. Sin esto, quien dejó vencer la temporal y la
+        # restableció seguía sin poder entrar.
+        user.must_change_password = False
+        user.temp_password_expires_at = None
         # Quien restablece suele hacerlo porque perdió el control de la cuenta:
         # las sesiones abiertas se cierran todas.
         revoke_all_sessions(self.db, user)
@@ -402,6 +424,15 @@ class AuthService(BaseService):
         """Generate a new TOTP secret and store it (not enabled yet). Returns QR URI + secret."""
         from app.utils.crypto import encrypt_value
         from app.utils.totp import generate_totp_secret, get_totp_uri
+
+        if user.totp_enabled:
+            # Reemplazar un segundo factor activo exige desactivarlo antes, y eso
+            # exige un código válido: un token robado no basta para quedárselo.
+            raise api_error(
+                "TOTP_ALREADY_ENABLED",
+                "La verificación en dos pasos ya está activa. Desactívala antes de configurarla de nuevo.",
+                status_code=409,
+            )
 
         secret = generate_totp_secret()
         user.totp_secret = encrypt_value(secret)
