@@ -9,6 +9,7 @@ from app.models.intake import Intake
 from app.models.user import User
 from app.models.user_campaign import UserCampaign
 from app.repositories.base import BaseRepository
+from app.repositories.box_metrics import in_transit
 from app.repositories.demo_centers import real_centers_only
 
 
@@ -79,7 +80,10 @@ class CenterRepository(BaseRepository[Center]):
         sealed = dict(
             self.db.execute(
                 select(Box.center_id, func.count(Box.id))
-                .where(Box.status == "SEALED")
+                # Lo que va en camino no está en el anaquel de nadie (box_metrics.py).
+                # Sin `box_metric_conditions`: esta vista incluye los centros de
+                # demostración a propósito.
+                .where(Box.status == "SEALED", ~in_transit())
                 .group_by(Box.center_id)
             ).all()
         )

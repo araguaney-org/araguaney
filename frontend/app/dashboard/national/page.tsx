@@ -46,7 +46,7 @@ export default async function NationalDashboardPage() {
       </div>
 
       {/* Totals */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
         {[
           { label: t.stat_boxes_sealed, value: totals.total_boxes_sealed.toLocaleString() },
           { label: t.stat_units_sealed, value: totals.total_units_sealed.toLocaleString() },
@@ -54,6 +54,8 @@ export default async function NationalDashboardPage() {
           { label: t.stat_intakes, value: totals.total_intakes.toLocaleString() },
           { label: t.stat_shipments_sent, value: totals.total_shipments_sent.toLocaleString() },
           { label: t.stat_centers, value: totals.active_centers.toLocaleString() },
+          // Van en camino: no cuentan en ningún centro hasta que el destino las recibe.
+          { label: t.stat_boxes_in_transit, value: (totals.boxes_in_transit ?? 0).toLocaleString() },
         ].map(({ label, value }) => (
           <div key={label} className="rounded-xl border border-goldB bg-goldSoft p-4">
             <p className="text-xs text-sTx mb-1">{label}</p>

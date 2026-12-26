@@ -179,6 +179,13 @@ validó quién puede hacerlo: `all_centers` no autoriza nada. Mientras la aplica
 se conecte con un rol que se salta RLS, la capa existe pero no filtra; activarla
 es la Fase 36.
 
+**Dónde cuenta una caja.** En el centro donde está (`Box.center_id`), y la campaña
+se lee de la caja (`Box.campaign_id`), no de su captura. Una caja transferida
+cuenta en el destino al recibirla; mientras va en camino no cuenta en ningún
+centro y se muestra aparte (`boxes_in_transit`). Toda consulta nueva de métricas
+sobre cajas usa `box_metric_conditions` (`app/repositories/box_metrics.py`): si
+solo filtra por centro, vuelve a contar lo que va en camino.
+
 **Separación lectura pública / escritura autenticada (anti-EDoS):**
 - *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), prioridades de las campañas públicas.
 - *Escritura/operación autenticada*: intake, sellado, paletizado, manifiesto. Rate-limited.

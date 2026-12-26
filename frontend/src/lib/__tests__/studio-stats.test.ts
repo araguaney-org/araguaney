@@ -11,6 +11,7 @@ const labels = {
 
 const response: NationalDashboardOut = {
   totals: {
+    boxes_in_transit: 0,
     total_boxes_sealed: 12,
     total_units_sealed: 340,
     total_weight_kg: 80.5,

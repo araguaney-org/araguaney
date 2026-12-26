@@ -306,6 +306,7 @@
       "stat_weight_kg": "Total weight (kg)",
       "stat_intakes": "Intakes",
       "stat_shipments_sent": "Shipments dispatched",
+      "stat_boxes_in_transit": "In transit between centers",
       "stat_centers": "Active centers",
       "category_heading": "Stock by category (sealed)",
       "center_heading": "Stock by center",

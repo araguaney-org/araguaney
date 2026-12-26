@@ -30,6 +30,9 @@ class InnStockOut(StrictModel):
 
 
 class SummaryTotalsOut(StrictModel):
+    # Cajas que van en una transferencia despachada y todavía no recibida: no
+    # cuentan en ningún centro (Fase 36). Con default: el contrato es aditivo.
+    boxes_in_transit: int = 0
     total_boxes_sealed: int
     total_units_sealed: int
     total_weight_kg: float

@@ -14,7 +14,7 @@ from __future__ import annotations
 import uuid
 from typing import Optional
 
-from sqlalchemy import func, text
+from sqlalchemy import and_, func, text
 from sqlalchemy.orm import Session
 
 from app.models.box import Box
@@ -23,7 +23,9 @@ from app.models.center import Center
 from app.models.intake import Intake
 from app.models.product_type import ProductType
 from app.models.shipment import Shipment
-from app.repositories.demo_centers import center_scope_conditions, real_centers_only
+from app.models.transfer import Transfer, TransferItem
+from app.repositories.box_metrics import box_metric_conditions, in_transit
+from app.repositories.demo_centers import center_scope_conditions, exclude_demo_centers, real_centers_only
 
 
 class AggregateRepository:
@@ -45,10 +47,10 @@ class AggregateRepository:
                 func.count(Box.id).label("box_count"),
             )
             .join(ProductType, Box.product_type_id == ProductType.id)
-            .filter(Box.status == "SEALED", *center_scope_conditions(Box.center_id, center_id))
+            .filter(Box.status == "SEALED", *box_metric_conditions(center_id))
         )
         if campaign_id is not None:
-            q = q.join(Intake, Box.intake_id == Intake.id).filter(Intake.campaign_id == campaign_id)
+            q = q.filter(Box.campaign_id == campaign_id)
         rows = q.group_by(ProductType.category).order_by(ProductType.category).all()
         return [
             {"category": r.category, "total_units": int(r.total_units or 0), "box_count": int(r.box_count or 0)}
@@ -72,6 +74,8 @@ class AggregateRepository:
             .filter(
                 Box.status == "SEALED",
                 Center.id == center_id if center_id is not None else real_centers_only(),
+                # En camino no cuenta en ningún centro (box_metrics.py).
+                ~in_transit(),
             )
         )
         rows = q.group_by(Center.id, Center.name, Center.country_code, Center.state_name).all()
@@ -104,7 +108,7 @@ class AggregateRepository:
                 Box.status == "SEALED",
                 ProductType.category == "MEDICINE",
                 ProductType.inn_name.isnot(None),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
         )
         rows = (
@@ -132,7 +136,7 @@ class AggregateRepository:
             func.count(Box.id).label("total_boxes"),
             func.sum(Box.quantity).label("total_units"),
             func.sum(Box.weight_kg).label("total_weight_kg"),
-        ).filter(Box.status == "SEALED", *center_scope_conditions(Box.center_id, center_id))
+        ).filter(Box.status == "SEALED", *box_metric_conditions(center_id))
         box_row = box_q.one()
 
         intake_row = (
@@ -154,7 +158,27 @@ class AggregateRepository:
             .scalar()
         )
 
+        # Cajas que van en camino: no cuentan en ningún centro (box_metrics.py).
+        # Para un centro, las que salen de él y las que van hacia él.
+        transit_q = (
+            self.db.query(func.count(func.distinct(TransferItem.box_id)))
+            .join(Transfer, Transfer.id == TransferItem.transfer_id)
+            .filter(Transfer.status == "IN_TRANSIT")
+        )
+        if center_id is not None:
+            transit_q = transit_q.filter(
+                (Transfer.from_center_id == center_id) | (Transfer.to_center_id == center_id)
+            )
+        else:
+            # Como toda cifra nacional, sin centros de demostración en ningún lado.
+            transit_q = transit_q.filter(
+                exclude_demo_centers(Transfer.from_center_id),
+                exclude_demo_centers(Transfer.to_center_id),
+            )
+        boxes_in_transit = transit_q.scalar()
+
         return {
+            "boxes_in_transit": int(boxes_in_transit or 0),
             "total_boxes_sealed": int(box_row.total_boxes or 0),
             "total_units_sealed": int(box_row.total_units or 0),
             "total_weight_kg": float(box_row.total_weight_kg or 0),
@@ -178,21 +202,14 @@ class AggregateRepository:
                 Campaign.weight_goal_kg,
                 func.coalesce(func.sum(Box.weight_kg), 0).label("total_kg"),
             )
-            .outerjoin(Intake, Intake.campaign_id == Campaign.id)
         )
-        if center_id is not None:
-            q = q.outerjoin(Box, (Box.intake_id == Intake.id) & (Box.status == "SEALED")).filter(
-                (Box.center_id == center_id) | (Box.id.is_(None))
-            )
-        else:
-            # La exclusión va en el ON y no en el WHERE: una campaña con solo
-            # stock de demostración sigue listada, con cero kilos reales.
-            q = q.outerjoin(
-                Box,
-                (Box.intake_id == Intake.id)
-                & (Box.status == "SEALED")
-                & center_scope_conditions(Box.center_id, None)[0],
-            )
+        # Las condiciones van en el ON y no en el WHERE: una campaña sin cajas
+        # que cuenten (solo de demostración, de otro centro o en tránsito) sigue
+        # listada, con cero kilos. La campaña se lee de la caja (Fase 36).
+        q = q.outerjoin(
+            Box,
+            and_(Box.campaign_id == Campaign.id, Box.status == "SEALED", *box_metric_conditions(center_id)),
+        )
         if campaign_id is not None:
             q = q.filter(Campaign.id == campaign_id)
         q = q.group_by(Campaign.id, Campaign.name, Campaign.weight_goal_kg)
@@ -215,7 +232,7 @@ class AggregateRepository:
         """Total sealed kg for a single center."""
         val = (
             self.db.query(func.sum(Box.weight_kg))
-            .filter(Box.status == "SEALED", Box.center_id == center_id)
+            .filter(Box.status == "SEALED", *box_metric_conditions(center_id))
             .scalar()
         )
         return float(val or 0)

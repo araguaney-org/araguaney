@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import CheckConstraint, Column, String, DateTime, Date, Integer, Numeric, ForeignKey, Index
+from sqlalchemy import CheckConstraint, Column, event, select, String, DateTime, Date, Integer, Numeric, ForeignKey, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.database import Base
@@ -15,6 +15,10 @@ class Box(Base):
     center_id = Column(UUID(as_uuid=True), ForeignKey("centers.id", ondelete="CASCADE"), nullable=False, index=True)
     product_type_id = Column(UUID(as_uuid=True), ForeignKey("product_types.id", ondelete="RESTRICT"), nullable=False, index=True)
     intake_id = Column(UUID(as_uuid=True), ForeignKey("intakes.id", ondelete="SET NULL"), nullable=True, index=True)
+    # La campaña viaja con la caja (Fase 36). Se copia de la captura al crearla:
+    # así el centro que la recibe por transferencia la cuenta en sus reportes de
+    # campaña sin depender de la captura del origen, que con RLS no vería.
+    campaign_id = Column(UUID(as_uuid=True), ForeignKey("campaigns.id", ondelete="RESTRICT"), nullable=True, index=True)
     pallet_id = Column(UUID(as_uuid=True), ForeignKey("pallets.id", ondelete="SET NULL"), nullable=True, index=True)
     quantity = Column(Integer, nullable=False)
     unit = Column(String, nullable=False)
@@ -41,3 +45,15 @@ class Box(Base):
         CheckConstraint("quantity > 0", name="ck_boxes_quantity_positive"),
         CheckConstraint("weight_kg IS NULL OR weight_kg > 0", name="ck_boxes_weight_positive"),
     )
+
+
+@event.listens_for(Box, "before_insert")
+def _campaign_from_intake(mapper, connection, box) -> None:  # noqa: ANN001
+    """Si la caja no trae campaña, toma la de su captura. Un solo lugar para
+    todas las altas de caja, y para las que se arman a mano en las pruebas."""
+    if box.campaign_id is None and box.intake_id is not None:
+        from app.models.intake import Intake
+
+        box.campaign_id = connection.execute(
+            select(Intake.campaign_id).where(Intake.id == box.intake_id)
+        ).scalar()

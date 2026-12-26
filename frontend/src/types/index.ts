@@ -399,6 +399,8 @@ export interface InnStockOut {
 }
 
 export interface SummaryTotalsOut {
+  /** Cajas en una transferencia despachada y no recibida: no cuentan en ningún centro. */
+  boxes_in_transit: number
   total_boxes_sealed: number
   total_units_sealed: number
   total_weight_kg: number
