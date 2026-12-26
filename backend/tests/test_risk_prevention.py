@@ -124,7 +124,7 @@ def _correr_intake(data):
         MockCampaign.return_value.find_by_id.return_value = campaign
         MockMembership.return_value.is_member.return_value = True
         MockPt.return_value.find_by_id.return_value = MagicMock(
-            category="OTHER", min_shelf_life_days=None
+            category="OTHER", min_shelf_life_days=None, campaign_id=None
         )
         MockIntake.return_value.save_intake.side_effect = lambda i: i
         IntakeService(db).create(data, uuid4(), uuid4())
@@ -319,7 +319,7 @@ def _revisiones_creadas(data):
         MockCampaign.return_value.find_by_id.return_value = campaign
         MockMembership.return_value.is_member.return_value = True
         MockPt.return_value.find_by_id.return_value = MagicMock(
-            category="OTHER", min_shelf_life_days=None
+            category="OTHER", min_shelf_life_days=None, campaign_id=None
         )
         MockIntake.return_value.save_intake.side_effect = lambda i: i
         IntakeService(db).create(data, uuid4(), uuid4())

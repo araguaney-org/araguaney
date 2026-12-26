@@ -52,6 +52,7 @@ def _service_with(boxes):
 def _run_intake(boxes):
     svc, data, db = _service_with(boxes)
     pt = MagicMock()
+    pt.campaign_id = None  # producto global: entra en cualquier campaña
     pt.id = PT_ID
     pt.category = "FOOD"
     pt.min_shelf_life_days = None
