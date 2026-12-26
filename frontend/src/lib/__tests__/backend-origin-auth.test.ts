@@ -146,3 +146,19 @@ describe("signedVisitorIpHeaders", () => {
     expect(signedVisitorIpHeaders(new Headers(), "s")).toEqual({})
   })
 })
+
+describe("makeOriginAuthFetch: origin match", () => {
+  it("does not send secrets to a host that only starts like the backend", async () => {
+    const original = spyFetch()
+    const wrapped = makeOriginAuthFetch(original, BASE, SECRET, {
+      internalSecret: "interno",
+      clientIp: async () => "201.141.10.20",
+    })
+
+    await wrapped(`${BASE}.otro-dominio.com/v1/auth/login`, { method: "POST" })
+
+    const headers = new Headers((original.mock.calls[0][1] as RequestInit | undefined)?.headers)
+    expect(headers.get("X-Origin-Auth")).toBeNull()
+    expect(headers.get("X-Internal-Auth")).toBeNull()
+  })
+})

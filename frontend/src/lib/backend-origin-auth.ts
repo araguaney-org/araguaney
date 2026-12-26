@@ -42,6 +42,14 @@ function requestMethod(input: RequestInfo | URL, init?: RequestInit): string {
   return (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase()
 }
 
+function sameOrigin(url: string, base: string): boolean {
+  try {
+    return new URL(url).origin === new URL(base).origin
+  } catch {
+    return false
+  }
+}
+
 /** Envuelve un `fetch` para inyectar `X-Origin-Auth` (y, en escrituras, la IP
  * firmada del visitante) en las peticiones al origen `base`. Exportado aparte del
  * install para poder probarlo sin tocar el `fetch` global. */
@@ -54,7 +62,9 @@ export function makeOriginAuthFetch(
   return async (input, init) => {
     const url =
       typeof input === "string" ? input : input instanceof URL ? input.href : input.url
-    if (!url.startsWith(base)) {
+    // Mismo origen exacto, no un prefijo: con `startsWith`, un host como
+    // `api.ejemplo.org.otro.com` recibiría los secretos.
+    if (!sameOrigin(url, base)) {
       return original(input, init)
     }
     const headers = new Headers(

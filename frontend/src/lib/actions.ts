@@ -215,7 +215,14 @@ export async function changePasswordAction(_: unknown, formData: FormData) {
 
   const data = await res.json()
   try {
-    await signIn("credentials", { accessToken: data.access_token, redirectTo: "/dashboard" })
+    // El cambio de contraseña cierra todas las sesiones (Fase 35), incluida la
+    // de este navegador: sin el refresh token nuevo, la sesión moriría cuando
+    // venza el token de acceso.
+    await signIn("credentials", {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      redirectTo: "/dashboard",
+    })
   } catch (error) {
     if (error instanceof AuthError) return { error: t.errors.session_update_failed }
     throw error

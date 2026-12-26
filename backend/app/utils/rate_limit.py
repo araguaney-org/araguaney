@@ -63,6 +63,10 @@ def _rate_limit_address(ip: str) -> str:
     except ValueError:
         return ip
     if address.version == 6:
+        # `::ffff:1.2.3.4` es una IPv4 escrita como IPv6 (socket de doble pila):
+        # truncarla a /64 metería a todas las IPv4 en la misma cubeta.
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
         return str(ipaddress.ip_network(f"{address}/64", strict=False))
     return ip
 

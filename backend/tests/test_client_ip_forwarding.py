@@ -102,3 +102,12 @@ def test_ipv6_addresses_in_the_same_64_share_a_rate_limit_key():
 
 def test_ipv4_rate_limit_key_is_unchanged():
     assert rate_limit_key(_request({"CF-Connecting-IP": "189.203.1.1"})) == "ip:189.203.1.1"
+
+
+def test_ipv4_mapped_addresses_keep_their_own_key():
+    """Una IPv4 escrita como IPv6 (`::ffff:a.b.c.d`) no se trunca a /64: si se
+    truncara, todas las IPv4 compartirían una sola cubeta."""
+    first = rate_limit_key(_request({"CF-Connecting-IP": "::ffff:203.0.113.5"}))
+    second = rate_limit_key(_request({"CF-Connecting-IP": "::ffff:198.51.100.7"}))
+    assert first == "ip:203.0.113.5"
+    assert first != second
