@@ -10,6 +10,7 @@ from app.models.email_failure import EMAIL_FAILURE_EVENTS, EmailFailure
 from app.repositories.email_failure_repository import EmailFailureRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.session_revocation import revoke_all_sessions
 from app.services.email_sender_scope import is_ours
 from app.utils.errors import api_error
 
@@ -129,6 +130,7 @@ class EmailFailureService:
         raw_password = secrets.token_urlsafe(12)
         user.hashed_password = AuthService.hash_password(raw_password)
         user.must_change_password = True
+        revoke_all_sessions(self.db, user)
         user_repo.commit()
         enqueue(
             background_tasks,

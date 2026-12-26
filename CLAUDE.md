@@ -679,6 +679,15 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
 - Columnas sensibles en DB: `encrypt_value` / `decrypt_value` de `app.utils.crypto`.
 - URLs de usuario: validar con `validate_url()` de `app.utils.url_security` (SSRF).
 - Inputs: `app.utils.sanitize` helpers en validators de Pydantic.
+- Todo camino que cambie la contraseña de alguien o desactive su cuenta llama a
+  `revoke_all_sessions` (`app/services/session_revocation.py`): revoca los
+  refresh tokens y sube `token_version`, que mata los tokens de acceso vigentes.
+  Un camino nuevo que lo olvide deja viva la sesión que alguien robó (Fase 35).
+- Solo un token de acceso abre la API: quien lea un JWT usa
+  `is_access_token` (`app/utils/access_token.py`), porque el token parcial del
+  2FA está firmado con la misma llave.
+- JSON-LD en el frontend: siempre con `<JsonLd>` (que serializa con
+  `src/lib/json-ld.ts`), nunca con `JSON.stringify` dentro de un `<script>`.
 
 ### Frontend
 

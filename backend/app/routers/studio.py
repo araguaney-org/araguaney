@@ -34,6 +34,7 @@ from app.services.user_admin_scope import (
     scope_user_query,
 )
 from app.services.auth_service import AuthService
+from app.services.session_revocation import revoke_all_sessions
 from app.services.center_service import CenterService
 from app.utils.audit import fire_audit
 from app.utils.cloudflare import get_client_ip
@@ -146,7 +147,7 @@ def reinvite_user(
     admin: User = Depends(require_user_manager),
 ):
     repo = UserRepository(db)
-    user = repo.find_by_id(str(user_id))
+    user = repo.find_by_id(user_id)
     if not user:
         raise api_error("NOT_FOUND", "User not found", status_code=404)
     ensure_can_manage(admin, user)
@@ -156,6 +157,9 @@ def reinvite_user(
     raw_password = secrets.token_urlsafe(12)
     user.hashed_password = AuthService.hash_password(raw_password)
     user.must_change_password = True
+    # Reiniciar la contraseña cierra las sesiones: si se reinicia porque la
+    # cuenta se comprometió, la sesión robada no puede sobrevivir.
+    revoke_all_sessions(db, user)
 
     AuditRepository(db).log(
         "USER_REINVITED",
@@ -180,7 +184,7 @@ def patch_user(
     admin: User = Depends(require_user_manager),
 ):
     repo = UserRepository(db)
-    user = repo.find_by_id(str(user_id))
+    user = repo.find_by_id(user_id)
     if not user:
         raise api_error("NOT_FOUND", "User not found", status_code=404)
     ensure_can_manage(admin, user)
@@ -199,6 +203,10 @@ def patch_user(
         if data.is_active != user.is_active:
             # Quién desactivó: la coordinación no puede deshacerlo desde su centro.
             user.deactivated_by = None if data.is_active else admin.id
+        if not data.is_active and user.is_active:
+            # Desactivar cierra las sesiones para siempre: reactivar después no
+            # debe resucitar las de antes.
+            revoke_all_sessions(db, user)
         user.is_active = data.is_active
     if data.full_name is not None:
         user.full_name = data.full_name

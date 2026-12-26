@@ -9,7 +9,12 @@ Limitar solo por IP rompe en dos escenarios que este proyecto sí tiene:
 - **Los route handlers de Vercel.** Llaman al backend desde el servidor de
   Vercel, así que todas esas peticiones comparten la IP de egreso de Vercel;
   con clave por IP caerían en la misma cubeta. Como reenvían el `Authorization`
-  del usuario, la clave por `sub` las separa correctamente.
+  del usuario, la clave por `sub` las separa correctamente. Las anónimas (login,
+  formularios públicos) no traen sesión: para esas, el servidor de Next manda la
+  IP del visitante firmada con `INTERNAL_API_SECRET` (ver `get_client_ip`).
+
+IPv6 se limita por /64, no por dirección: una /64 es lo mínimo que recibe un
+cliente, y con una cubeta por dirección bastaría con rotar dentro de ella.
 
 Cuando la petición trae un token válido se limita por el usuario del token; las
 rutas anónimas (login, público) siguen por IP, que es donde tiene sentido. La
@@ -22,6 +27,8 @@ Redis está configurado pero inalcanzable, `in_memory_fallback_enabled` deja que
 el proceso siga limitando en memoria en vez de tumbar cada petición: falla
 abierto hacia el servicio, en línea con la política de observabilidad.
 """
+
+import ipaddress
 
 import jwt
 from slowapi import Limiter
@@ -45,7 +52,23 @@ def rate_limit_key(request) -> str:
         except jwt.PyJWTError:
             # Token vencido, mal firmado o basura: se limita por IP, sin fallar.
             pass
-    return f"ip:{get_client_ip(request)}"
+    return f"ip:{_rate_limit_address(get_client_ip(request))}"
+
+
+def _rate_limit_address(ip: str) -> str:
+    """IPv6 se limita por /64: es lo mínimo que recibe un solo cliente, y si cada
+    dirección tuviera su propio límite bastaría con rotar dentro de la /64."""
+    try:
+        address = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if address.version == 6:
+        # `::ffff:1.2.3.4` es una IPv4 escrita como IPv6 (socket de doble pila):
+        # truncarla a /64 metería a todas las IPv4 en la misma cubeta.
+        if address.ipv4_mapped is not None:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{address}/64", strict=False))
+    return ip
 
 
 limiter = Limiter(

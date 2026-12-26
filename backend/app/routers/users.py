@@ -14,7 +14,9 @@ from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.user_domain import CENTER_ROLES, UserInvite, UserOut
 from app.services.auth_service import AuthService
+from app.services.session_revocation import revoke_all_sessions
 from app.services.center_member_service import CenterMemberService
+from app.services.user_admin_scope import ensure_can_manage, manageable_center_roles
 from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
 from app.schemas.common import MessageOut
@@ -39,6 +41,13 @@ def invite_user(
 
     if data.center_role not in CENTER_ROLES or data.center_role == "national_admin":
         raise api_error("INVALID_ROLE", "El rol debe ser coordinator o volunteer", field="center_role")
+    if data.center_role not in manageable_center_roles(current_user):
+        raise api_error(
+            "ROLE_NOT_ALLOWED",
+            "La coordinación solo da de alta voluntariado",
+            field="center_role",
+            status_code=403,
+        )
 
     repo = UserRepository(db)
     if repo.email_exists(data.email):
@@ -91,8 +100,14 @@ def reinvite_center_user(
         raise api_error("FORBIDDEN", "You can only reinvite users from your own center", status_code=403)
 
     repo = UserRepository(db)
-    user = repo.find_by_id(str(user_id))
+    user = repo.find_by_id(user_id)
     if not user or str(user.center_id) != str(center_id):
+        raise api_error("NOT_FOUND", "User not found", status_code=404)
+    # Solo cuentas que este actor gestiona: la coordinación no reinicia a otra
+    # coordinación, y nadie reinicia desde aquí una cuenta de plataforma. Mismo
+    # 404 que una cuenta inexistente, para no confirmar quién es.
+    ensure_can_manage(current_user, user)
+    if user.center_role not in manageable_center_roles(current_user):
         raise api_error("NOT_FOUND", "User not found", status_code=404)
     if not user.is_active:
         raise api_error("ACCOUNT_DISABLED", "No se puede reinvitar a una cuenta deshabilitada", status_code=400)
@@ -100,6 +115,9 @@ def reinvite_center_user(
     raw_password = secrets.token_urlsafe(12)
     user.hashed_password = AuthService.hash_password(raw_password)
     user.must_change_password = True
+    # Reiniciar la contraseña cierra las sesiones: si se reinicia porque la
+    # cuenta se comprometió, la sesión robada no puede sobrevivir.
+    revoke_all_sessions(db, user)
 
     AuditRepository(db).log(
         "USER_REINVITED",

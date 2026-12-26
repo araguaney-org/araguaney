@@ -46,19 +46,40 @@ def test_engine_uses_psycopg3():
 
 
 @pytest.mark.parametrize("center_id", ["", "7b0f0a2e-5c1d-4c8e-9a51-2f3d0c6b9e11"])
-def test_get_db_sets_the_tenant_for_the_transaction_only(pg_session, center_id):
-    """`get_db` fija el centro para las políticas RLS dentro de la transacción y
-    se borra al terminarla, como `SET LOCAL`."""
+def test_get_db_sets_the_tenant_on_every_transaction(pg_session, center_id):
+    """`get_db` fija el centro para las políticas RLS en **cada** transacción de
+    la sesión, también después de un `commit`, y no lo deja en la conexión.
+
+    Antes se fijaba una sola vez: tras el primer `commit` volvía a vacío, que la
+    política lee como "ver todo", y un servicio que confirmaba y seguía leyendo
+    perdía RLS a la mitad de la petición.
+    """
     from app.database import get_db
 
     request = SimpleNamespace(state=SimpleNamespace(rls_center_id=center_id))
     gen = get_db(request)
     db = next(gen)
+    setting = text("SELECT current_setting('app.current_center_id', true)")
     try:
-        inside = db.execute(text("SELECT current_setting('app.current_center_id', true)")).scalar()
-        assert inside == center_id
+        assert db.execute(setting).scalar() == center_id
         db.commit()
-        after = db.execute(text("SELECT current_setting('app.current_center_id', true)")).scalar()
-        assert after in (None, ""), "el valor se filtró fuera de la transacción"
+        assert db.execute(setting).scalar() == center_id, "se perdió tras el commit"
+        connection = db.connection().connection.dbapi_connection
     finally:
         gen.close()
+
+    # La misma conexión física, ya devuelta al pool, no conserva el valor.
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('app.current_center_id', true)")
+        assert cursor.fetchone()[0] in (None, ""), "el valor se filtró fuera de la transacción"
+
+
+def test_rls_role_check_answers_against_postgres():
+    """La revisión del arranque sabe responder contra un Postgres real."""
+    from app.utils.rls_check import role_bypasses_rls
+
+    engine = create_engine(sqlalchemy_url(PG_URL))
+    try:
+        assert role_bypasses_rls(engine) in (True, False)
+    finally:
+        engine.dispose()

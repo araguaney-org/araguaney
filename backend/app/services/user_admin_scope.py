@@ -37,8 +37,25 @@ from app.utils.errors import api_error
 ROLES_QUE_ASIGNA_LA_OPERACION = ("volunteer", "coordinator")
 
 
+# Qué rol de centro gestiona cada quien: a quién puede dar de alta, reiniciar la
+# contraseña, activar o desactivar. La coordinación solo gestiona voluntariado.
+# Si pudiera crear otra coordinación, una sola persona aprobaría sus propias
+# revisiones de riesgo (Fase 20) desde una segunda cuenta.
+_CENTER_ROLES_MANAGED_BY = {
+    "coordinator": frozenset({"volunteer"}),
+    "national_admin": frozenset(ROLES_QUE_ASIGNA_LA_OPERACION),
+}
+
+
 def is_platform_admin(actor: User) -> bool:
     return actor.role == "superadmin"
+
+
+def manageable_center_roles(actor: User) -> frozenset[str]:
+    """Roles de centro que `actor` puede asignar y cuyas cuentas puede gestionar."""
+    if is_platform_admin(actor):
+        return frozenset(ROLES_QUE_ASIGNA_LA_OPERACION)
+    return _CENTER_ROLES_MANAGED_BY.get(actor.center_role or "", frozenset())
 
 
 def scope_user_query(stmt, actor: User):

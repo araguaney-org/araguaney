@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { signedVisitorIpHeaders } from "@/lib/backend-origin-auth"
 import { verifyTurnstile } from "@/lib/turnstile"
 
 const API_URL = process.env.API_URL ?? "http://localhost:8000"
@@ -19,7 +20,9 @@ export async function GET(
 
   const { code } = await params
   const res = await fetch(`${API_URL}/b/${encodeURIComponent(code)}`, {
-    headers: { "Cache-Control": "no-store" },
+    // La IP del visitante, firmada: sin ella todas las fichas consultadas desde
+    // la web compartirían el límite de peticiones de la IP de Vercel.
+    headers: { "Cache-Control": "no-store", ...signedVisitorIpHeaders(request.headers) },
   })
 
   if (res.status === 404) {

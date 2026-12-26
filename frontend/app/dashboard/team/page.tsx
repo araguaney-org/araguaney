@@ -46,6 +46,8 @@ export default function TeamPage() {
   const { data: session } = useSession()
   const token = session?.accessToken ?? ""
   const isNationalAdmin = session?.centerRole === "national_admin"
+  // La coordinación solo da de alta voluntariado; el backend rechaza lo demás.
+  const invitableRoles = isNationalAdmin || session?.platformRole === "superadmin" ? ROLES : ["volunteer"]
   const canManage = session?.centerRole === "coordinator" || isNationalAdmin
 
   // national_admin picks a center from a selector (server-filtered to their
@@ -280,7 +282,7 @@ export default function TeamPage() {
                   <label className="text-xs text-mut">{t.field_role}</label>
                   <select value={form.center_role} onChange={field("center_role")}
                     className="mt-1 w-full rounded-lg border border-cardB px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--gold)]">
-                    {ROLES.map((r) => <option key={r} value={r}>{t.roles[r as keyof typeof t.roles]}</option>)}
+                    {invitableRoles.map((r) => <option key={r} value={r}>{t.roles[r as keyof typeof t.roles]}</option>)}
                   </select>
                 </div>
               </div>
