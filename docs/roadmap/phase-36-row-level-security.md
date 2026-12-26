@@ -46,7 +46,7 @@
 | 3 | `CHECK` que impide una administración nacional con centro; Studio lo respeta | 🔴 Alta | ✅ |
 | 4 | Recibir, crear y ver una transferencia operan sobre los dos centros con `all_centers` | 🔴 Alta | ✅ |
 | 5 | Pruebas contra Postgres real con un rol sin privilegios: todo con `*`, un centro con su UUID, nada con vacío, y una inserción a otro centro rechazada | 🔴 Alta | ✅ |
-| 6 | Decidir cómo cuentan en los reportes de campaña las cajas recibidas por transferencia (hoy cuelgan de la captura del centro origen) | 🟡 Media | ⬜ |
+| 6 | Decidir cómo cuentan en los reportes de campaña las cajas recibidas por transferencia (hoy cuelgan de la captura del centro origen) | 🟡 Media | ✅ Decidido con la operación: cuentan en el destino al recibirlas; en tránsito no cuentan en ningún centro y se muestran aparte; el origen conserva el registro. La campaña viaja con la caja (`boxes.campaign_id`, migración 061) y toda métrica usa `box_metric_conditions` |
 | 7 | Rol de aplicación en producción sin superusuario, sin `BYPASSRLS` y sin ser dueño de las tablas, para el backend y el worker; las migraciones siguen con el rol dueño | 🔴 Alta | ⬜ |
 | 8 | Políticas para las tablas que cuelgan de las cuatro actuales: eventos, recepciones, incidentes, revisiones de riesgo, reservas de código y transferencias (origen o destino) | 🟡 Media | ⬜ |
 | 9 | Donantes y donaciones, con búsquedas por código mediante funciones acotadas: cualquier centro puede recibir una donación escaneando su código | 🟡 Media | ⬜ |

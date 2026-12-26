@@ -12,6 +12,7 @@ from app.models.product_type import ProductType
 from app.models.reception import ReceptionLine, ShipmentReception
 from app.models.shipment import Shipment
 from app.models.user_campaign import UserCampaign
+from app.repositories.box_metrics import box_metric_conditions
 from app.repositories.demo_centers import center_scope_conditions
 from app.utils.center_time import day_window_utc, local_date, zone_name
 
@@ -43,14 +44,14 @@ class ReportRepository:
     def _box_base(
         self, campaign_id: UUID, center_id: UUID | None, start: date, end: date, tz: tzinfo = timezone.utc
     ):
-        """Base statement joining Box → Intake filtered by campaign + date range + optional center."""
+        """Cajas de la campaña en la ventana, opcionalmente de un centro. La campaña
+        se lee de la caja (Fase 36): una caja transferida cuenta en el destino."""
         stmt = (
             select(Box)
-            .join(Intake, Box.intake_id == Intake.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
         )
         return stmt
@@ -118,11 +119,10 @@ class ReportRepository:
         # Box counts by status
         status_rows = self.db.execute(
             select(Box.status, func.count(Box.id).label("cnt"))
-            .join(Intake, Box.intake_id == Intake.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
             .group_by(Box.status)
         ).all()
@@ -133,11 +133,10 @@ class ReportRepository:
         # Total units
         unit_sum = self.db.execute(
             select(func.sum(Box.quantity))
-            .join(Intake, Box.intake_id == Intake.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
         ).scalar_one() or 0
 
@@ -161,11 +160,10 @@ class ReportRepository:
         # de demostración aunque el reporte sea de uno.
         centers_q = (
             select(func.count(func.distinct(Box.center_id)))
-            .join(Intake, Box.intake_id == Intake.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, None),
+                *box_metric_conditions(None),
             )
         )
         active_centers = self.db.execute(centers_q).scalar_one() or 0
@@ -206,11 +204,10 @@ class ReportRepository:
         """
         stmt = (
             select(Box.created_at, Box.status)
-            .join(Intake, Box.intake_id == Intake.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
             .order_by(Box.created_at)
         )
@@ -244,12 +241,11 @@ class ReportRepository:
                 func.count(Box.id).label("box_count"),
                 func.sum(Box.quantity).label("unit_count"),
             )
-            .join(Intake, Box.intake_id == Intake.id)
             .join(ProductType, Box.product_type_id == ProductType.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
                 *([Box.status == status] if status else []),
             )
             .group_by(ProductType.category)
@@ -277,12 +273,11 @@ class ReportRepository:
                 func.count(Box.id).label("box_count"),
                 func.sum(Box.quantity).label("unit_count"),
             )
-            .join(Intake, Box.intake_id == Intake.id)
             .join(Center, Box.center_id == Center.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
             .group_by(Center.id, Center.name, Center.country_code)
             .order_by(func.count(Box.id).desc())
@@ -314,13 +309,12 @@ class ReportRepository:
                 func.count(Box.id).label("box_count"),
                 func.sum(Box.quantity).label("unit_count"),
             )
-            .join(Intake, Box.intake_id == Intake.id)
             .join(Center, Box.center_id == Center.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
                 Center.country_code.isnot(None),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
             .group_by(Center.country_code)
             .order_by(func.count(Box.id).desc())
@@ -363,14 +357,13 @@ class ReportRepository:
                 Center.country_code,
                 Campaign.name.label("campaign_name"),
             )
-            .join(Intake, Box.intake_id == Intake.id)
             .join(ProductType, Box.product_type_id == ProductType.id)
             .join(Center, Box.center_id == Center.id)
-            .join(Campaign, Intake.campaign_id == Campaign.id)
+            .join(Campaign, Box.campaign_id == Campaign.id)
             .where(
-                Intake.campaign_id == campaign_id,
+                Box.campaign_id == campaign_id,
                 *_in_window(Box.created_at, start, end, tz),
-                *center_scope_conditions(Box.center_id, center_id),
+                *box_metric_conditions(center_id),
             )
             .order_by(Box.created_at)
         )

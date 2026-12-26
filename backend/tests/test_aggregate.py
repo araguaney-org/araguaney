@@ -199,7 +199,7 @@ class TestAggregateRepository:
             repo.needed_by_category(campaign_id=campaign_id)
         mock_stock.assert_called_once_with(center_id=None, campaign_id=campaign_id)
 
-    def test_stock_by_category_with_campaign_id_joins_intake(self):
+    def test_stock_by_category_with_campaign_id_filters_by_the_box_campaign(self):
         repo = _make_repo()
         campaign_id = uuid4()
         mock_row = MagicMock()
@@ -208,9 +208,9 @@ class TestAggregateRepository:
         mock_row.box_count = 4
 
         # Base chain: query().join(ProductType).filter(status). With campaign_id set,
-        # an extra join(Intake).filter(campaign_id) is inserted before group_by.
+        # an extra filter on the box's own campaign (Fase 36) is added before group_by.
         chain = repo.db.query.return_value.join.return_value.filter.return_value
-        chain.join.return_value.filter.return_value.group_by.return_value.order_by.return_value.all.return_value = [
+        chain.filter.return_value.group_by.return_value.order_by.return_value.all.return_value = [
             mock_row
         ]
 

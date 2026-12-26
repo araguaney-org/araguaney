@@ -306,6 +306,7 @@
       "stat_weight_kg": "Peso total (kg)",
       "stat_intakes": "Recebimentos",
       "stat_shipments_sent": "Remessas despachadas",
+      "stat_boxes_in_transit": "Em trânsito entre centros",
       "stat_centers": "Centros ativos",
       "category_heading": "Estoque por categoria (lacrado)",
       "center_heading": "Estoque por centro",
