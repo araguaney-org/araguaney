@@ -41,7 +41,7 @@ def _invite(client, world, actor, center_role: str, email: str):
 def test_a_coordinator_cannot_create_another_coordinator(world, client):
     response = _invite(client, world, world.coordinator_a, "coordinator", "otra@test.local")
     assert response.status_code == 403
-    assert response.json()["detail"]["code"] == "ROLE_NOT_ALLOWED"
+    assert response.json()["error"]["code"] == "ROLE_NOT_ALLOWED"
 
 
 def test_a_coordinator_can_still_create_volunteers(world, client):

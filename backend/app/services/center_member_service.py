@@ -26,14 +26,9 @@ from app.services.session_revocation import revoke_all_sessions
 from app.repositories.user_repository import UserRepository
 from app.services.base import BaseService
 from app.services.center_scope import ensure_can_undo, managed_center
+from app.services.user_admin_scope import manageable_center_roles
 from app.utils.errors import api_error
 
-# Qué roles de centro puede activar o desactivar cada quien.
-_MANAGEABLE = {
-    "coordinator": frozenset({"volunteer"}),
-    "national_admin": frozenset({"volunteer", "coordinator"}),
-}
-_PLATFORM_MANAGEABLE = frozenset({"volunteer", "coordinator"})
 
 
 class CenterMemberService(BaseService):
@@ -50,11 +45,7 @@ class CenterMemberService(BaseService):
                 "CANNOT_CHANGE_SELF", "You cannot change your own account status", status_code=409
             )
 
-        allowed = (
-            _PLATFORM_MANAGEABLE if actor.role == "superadmin"
-            else _MANAGEABLE.get(actor.center_role or "", frozenset())
-        )
-        if target.center_role not in allowed:
+        if target.center_role not in manageable_center_roles(actor):
             raise api_error(
                 "FORBIDDEN", "You cannot change the status of this account", status_code=403
             )
