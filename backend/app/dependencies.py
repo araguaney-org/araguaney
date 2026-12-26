@@ -1,6 +1,6 @@
 import uuid as _uuid
 
-from fastapi import Query, Depends, HTTPException, status
+from fastapi import Query, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 import jwt
@@ -15,7 +15,26 @@ from app.utils.access_token import is_access_token, token_version
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+# Lo único que atiende la API mientras una cuenta tenga contraseña temporal: ver
+# quién es, cambiarla, aceptar los documentos legales, registrar el teléfono para
+# avisos y cerrar sesión. La web y la app llevan a esa pantalla, pero un cliente no
+# está obligado a hacerlo; el servidor sí lo exige (app/services/temporary_password.py).
+_ALLOWED_WITH_TEMPORARY_PASSWORD = frozenset({
+    ("GET", "/v1/auth/me"),
+    ("GET", "/v1/auth/me/profile"),
+    ("PATCH", "/v1/auth/me/password"),
+    ("POST", "/v1/auth/me/accept-terms"),
+    ("POST", "/v1/auth/logout"),
+    ("POST", "/v1/devices"),
+    ("POST", "/v1/devices/unregister"),
+})
+
+
+def get_current_user(
+    request: Request,
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail={"code": "UNAUTHORIZED", "message": "Could not validate credentials", "field": None, "meta": None},
@@ -51,6 +70,16 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"code": "ACCOUNT_DISABLED", "message": "La cuenta está deshabilitada", "field": None, "meta": None},
+        )
+    if user.must_change_password and (request.method, request.url.path) not in _ALLOWED_WITH_TEMPORARY_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "PASSWORD_CHANGE_REQUIRED",
+                "message": "Cambia tu contraseña temporal antes de continuar",
+                "field": None,
+                "meta": None,
+            },
         )
 
     return user

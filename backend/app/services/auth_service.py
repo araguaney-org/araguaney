@@ -20,6 +20,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserCreate
 from app.services.base import BaseService
 from app.services.session_revocation import revoke_all_sessions
+from app.services.temporary_password import temporary_password_expired
 from app.utils.access_token import ACCESS_TOKEN_TYPE
 from app.utils.errors import api_error
 
@@ -268,6 +269,13 @@ class AuthService(BaseService):
         if not user.is_verified:
             raise api_error("EMAIL_NOT_VERIFIED", "El correo no está verificado", status_code=403)
 
+        if user.must_change_password and temporary_password_expired(user.temp_password_expires_at):
+            raise api_error(
+                "TEMP_PASSWORD_EXPIRED",
+                "La contraseña temporal venció. Pide que te la reinicien.",
+                status_code=401,
+            )
+
         if user.totp_enabled and user.totp_secret:
             partial = self._create_partial_token(str(user.id))
             return {"requires_totp": True, "partial_token": partial}
@@ -347,6 +355,7 @@ class AuthService(BaseService):
 
         user.hashed_password = self.hash_password(new_password)
         user.must_change_password = False
+        user.temp_password_expires_at = None
         # Cierra toda sesión abierta, incluida la que hizo el cambio; la que se
         # devuelve abajo nace con la versión nueva y es la única que queda viva.
         revoke_all_sessions(self.db, user)
@@ -402,6 +411,15 @@ class AuthService(BaseService):
         """Generate a new TOTP secret and store it (not enabled yet). Returns QR URI + secret."""
         from app.utils.crypto import encrypt_value
         from app.utils.totp import generate_totp_secret, get_totp_uri
+
+        if user.totp_enabled:
+            # Reemplazar un segundo factor activo exige desactivarlo antes, y eso
+            # exige un código válido: un token robado no basta para quedárselo.
+            raise api_error(
+                "TOTP_ALREADY_ENABLED",
+                "La verificación en dos pasos ya está activa. Desactívala antes de configurarla de nuevo.",
+                status_code=409,
+            )
 
         secret = generate_totp_secret()
         user.totp_secret = encrypt_value(secret)

@@ -32,6 +32,7 @@ from app.services.auth_service import AuthService
 from app.services.account_deletion_service import AccountDeletionService
 from app.services.profile_service import ProfileService
 from app.utils.cloudflare import get_client_ip
+from app.utils.errors import api_error
 from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -51,7 +52,16 @@ async def register(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ):
-    return AuthService(db).register(data, background_tasks)
+    # Cerrado: el registro abierto venía del boilerplate y ninguna pantalla lo
+    # usa. Las cuentas nacen de una invitación, una solicitud de centro aprobada o
+    # un enlace de centro. Abierto, servía para apartar el correo de alguien que
+    # después no podría darse de alta. La operación se queda en `/v1` por el
+    # contrato aditivo de la API.
+    raise api_error(
+        "REGISTRATION_CLOSED",
+        "El registro abierto no está disponible. Pide una invitación a tu centro.",
+        status_code=403,
+    )
 
 
 @router.post(

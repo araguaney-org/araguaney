@@ -12,6 +12,7 @@ from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.session_revocation import revoke_all_sessions
 from app.services.email_sender_scope import is_ours
+from app.services.temporary_password import temporary_password_deadline
 from app.utils.errors import api_error
 
 # email_type values whose bounce is worth re-sending (and how).
@@ -130,6 +131,7 @@ class EmailFailureService:
         raw_password = secrets.token_urlsafe(12)
         user.hashed_password = AuthService.hash_password(raw_password)
         user.must_change_password = True
+        user.temp_password_expires_at = temporary_password_deadline()
         revoke_all_sessions(self.db, user)
         user_repo.commit()
         enqueue(

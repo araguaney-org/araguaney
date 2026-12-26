@@ -19,6 +19,7 @@ from app.repositories.user_repository import UserRepository
 from app.schemas.center_application import CenterApplicationCreate
 from app.services.auth_service import AuthService
 from app.services.base import BaseService
+from app.services.temporary_password import temporary_password_deadline
 from app.utils.center_time import single_timezone_for_country
 from app.utils.errors import api_error
 
@@ -190,6 +191,7 @@ class CenterApplicationService(BaseService):
             hashed_password=AuthService.hash_password(raw_password),
             is_verified=True,
             must_change_password=True,
+        temp_password_expires_at=temporary_password_deadline(),
             center_id=center.id,
             center_role="coordinator",
             country_code=application.country_code,

@@ -252,7 +252,7 @@ def test_a_coordinator_reinviting_a_volunteer_closes_their_sessions(ctx):
         f"/v1/centers/{center_id}/users/{volunteer_id}/reinvite",
         headers=_bearer(coordinator["access_token"]),
     )
-    assert response.status_code == 200
+    assert response.status_code == 200, response.text
     _assert_session_dead(api, stolen)
 
 
@@ -283,3 +283,129 @@ def test_deactivating_from_studio_closes_the_sessions_for_good(ctx):
     assert api.patch(f"/v1/studio/users/{volunteer_id}", headers=admin,
                      json={"is_active": True}).status_code == 200
     _assert_session_dead(api, stolen)
+
+
+# ── 3. Endurecimiento de cuentas (Fase 35, tareas 11 a 13) ────────────────────
+
+
+def _full_session(api: TestClient, email: str = "op@test.local") -> dict[str, str]:
+    return _bearer(_login(api, email).json()["access_token"])
+
+
+def test_totp_setup_is_refused_while_a_second_factor_is_active(ctx):
+    """Reemplazar un segundo factor activo exige desactivarlo antes, y desactivarlo
+    exige un código válido: un token robado no basta para quedarse con el TOTP."""
+    api, make_session = ctx
+    user_id, _ = _seed(make_session)
+    headers = _full_session(api)
+    db = make_session()
+    user = db.get(User, user_id)
+    user.totp_enabled = True
+    user.totp_secret = "placeholder"
+    db.commit()
+    db.close()
+
+    response = api.post("/v1/auth/totp/setup", headers=headers)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "TOTP_ALREADY_ENABLED"
+
+
+def test_totp_setup_still_works_when_no_second_factor_is_active(ctx):
+    api, make_session = ctx
+    _seed(make_session)
+    response = api.post("/v1/auth/totp/setup", headers=_full_session(api))
+    assert response.status_code == 200
+    assert response.json()["secret"]
+
+
+def _seed_with_temporary_password(make_session, *, expires_in: timedelta) -> tuple[uuid.UUID, uuid.UUID]:
+    user_id, center_id = _seed(make_session)
+    db = make_session()
+    user = db.get(User, user_id)
+    user.must_change_password = True
+    user.temp_password_expires_at = datetime.now(timezone.utc) + expires_in
+    db.commit()
+    db.close()
+    return user_id, center_id
+
+
+def test_a_temporary_password_only_opens_the_password_change(ctx):
+    """Con la contraseña temporal se entra solo a cambiarla. La bandera la respetan
+    la web y la app, pero un cliente no está obligado: el servidor la aplica."""
+    api, make_session = ctx
+    _, center_id = _seed_with_temporary_password(make_session, expires_in=timedelta(days=1))
+    headers = _full_session(api)
+
+    blocked = api.get(f"/v1/centers/{center_id}/users", headers=headers)
+    assert blocked.status_code == 403
+    assert blocked.json()["error"]["code"] == "PASSWORD_CHANGE_REQUIRED"
+    assert api.get("/v1/auth/me", headers=headers).status_code == 200
+
+    changed = api.patch(
+        "/v1/auth/me/password",
+        headers=headers,
+        json={"current_password": PASSWORD, "new_password": NEW_PASSWORD},
+    )
+    assert changed.status_code == 200
+    fresh = _bearer(changed.json()["access_token"])
+    assert api.get(f"/v1/centers/{center_id}/users", headers=fresh).status_code == 200
+
+
+def test_an_expired_temporary_password_no_longer_signs_in(ctx):
+    api, make_session = ctx
+    _seed_with_temporary_password(make_session, expires_in=timedelta(minutes=-1))
+    response = _login(api)
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "TEMP_PASSWORD_EXPIRED"
+
+
+def test_reinviting_sets_a_deadline_on_the_temporary_password(ctx):
+    api, make_session = ctx
+    _, center_id = _seed(make_session, email="coord@test.local")
+    volunteer_id, _ = _seed(
+        make_session, email="vol@test.local", center_role="volunteer", center_id=center_id
+    )
+    response = api.post(
+        f"/v1/centers/{center_id}/users/{volunteer_id}/reinvite",
+        headers=_full_session(api, "coord@test.local"),
+    )
+    assert response.status_code == 200
+
+    db = make_session()
+    user = db.get(User, volunteer_id)
+    deadline = user.temp_password_expires_at
+    db.close()
+    assert user.must_change_password is True
+    assert deadline is not None
+    remaining = deadline.replace(tzinfo=timezone.utc) - datetime.now(timezone.utc)
+    assert timedelta(days=6) < remaining <= timedelta(days=7)
+
+
+def test_studio_rejects_a_weak_password_chosen_by_the_admin(ctx):
+    api, make_session = ctx
+    _seed(make_session, email="sa@test.local", role="superadmin", center_role="national_admin")
+    _, center_id = _seed(make_session, email="otro@test.local")
+    response = api.post(
+        "/v1/studio/users",
+        headers=_full_session(api, "sa@test.local"),
+        json={
+            "email": "nueva@test.local",
+            "username": "nueva",
+            "center_id": str(center_id),
+            "center_role": "volunteer",
+            "password": "corta",
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_public_self_registration_is_closed(ctx):
+    """El registro abierto venía del boilerplate y ninguna pantalla lo usa: solo
+    servía para apartar el correo de alguien que después no podría darse de alta."""
+    api, _ = ctx
+    response = api.post(
+        "/v1/auth/register",
+        json={"email": "alguien@test.local", "username": "alguien", "password": "abcdefgh1"},
+    )
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "REGISTRATION_CLOSED"

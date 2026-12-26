@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import field_validator
 
+from app.schemas.auth import check_password_strength
 from app.schemas._base import StrictModel, StrictORMModel, StrictUUID, validate_country_code
 
 
@@ -64,6 +65,13 @@ class StudioUserCreate(StrictModel):
     @classmethod
     def validate_country(cls, v: str | None) -> str | None:
         return validate_country_code(v)
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str | None) -> str | None:
+        # La misma política que cualquier otra contraseña: aunque sea temporal,
+        # vale hasta siete días y viaja por correo.
+        return None if v is None else check_password_strength(v)
 
 
 class StudioUserPatch(StrictModel):
