@@ -117,11 +117,18 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Avisos ignorados a propósito, cada uno con su razón. Se quitan en cuanto
+      # exista versión corregida y Dependabot la proponga.
+      # - GHSA-rr9w-vmjp-9cg9 (Pillow, ImageMath): sin versión corregida al
+      #   2026-12-26, y la aplicación no usa ImageMath (Pillow solo genera QR y
+      #   redimensiona imágenes de evals).
       - name: Audit for known CVEs
+        env:
+          IGNORED: --ignore-vuln GHSA-rr9w-vmjp-9cg9
         run: |
           if [ "${{ steps.deps.outputs.changed }}" = "true" ]; then
-            pip-audit -r requirements.txt
+            pip-audit -r requirements.txt $IGNORED
           else
-            pip-audit -r requirements.txt \
+            pip-audit -r requirements.txt $IGNORED \
               || echo "::warning::CVE no relacionada con este PR (no cambió requirements.txt). No bloquea el merge; se atiende vía Dependabot."
           fi
