@@ -118,7 +118,16 @@ class TransferService(BaseService):
         limit: int = 200,
         offset: int = 0,
     ) -> list[TransferOut]:
-        center_id = None if current_user.center_role == "national_admin" else current_user.center_id
+        # Misma regla que tenant_scope: una cuenta de centro sin centro no ve
+        # todas las transferencias, no ve ninguna.
+        if current_user.center_role == "national_admin":
+            center_id = None
+        elif current_user.center_role in ("volunteer", "coordinator") and current_user.center_id is None:
+            raise api_error(
+                "NO_CENTER_ASSIGNED", "Tu cuenta no tiene un centro asignado", status_code=403
+            )
+        else:
+            center_id = current_user.center_id
         transfers = TransferRepository(self.db).list_by_center(
             center_id=center_id,
             status=status,

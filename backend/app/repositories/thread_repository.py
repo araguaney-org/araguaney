@@ -111,6 +111,9 @@ class ThreadRepository(BaseRepository):
         self.db.refresh(reply)
         return reply
 
+    def find_reply(self, reply_id: UUID) -> ThreadReply | None:
+        return self.db.get(ThreadReply, reply_id)
+
     def save_attachment(self, attachment: ThreadAttachment) -> ThreadAttachment:
         self.db.add(attachment)
         self.db.flush()
