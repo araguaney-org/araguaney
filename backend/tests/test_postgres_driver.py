@@ -139,20 +139,43 @@ def test_the_policy_shows_nothing_without_a_center(rls_world):
 
 
 def test_a_center_cannot_insert_into_another(rls_world):
+    """La inserción al propio centro pasa y la de otro centro la rechaza la
+    política (42501), no cualquier otro error de la base."""
     import uuid
 
     from sqlalchemy.exc import DBAPIError
 
     connection, ids = rls_world
     connection.execute(text("SELECT set_config('app.current_center_id', :c, true)"), {"c": str(ids["a"])})
+    insert = text(
+        "INSERT INTO boxes (id, code, center_id, intake_id, product_type_id, status, quantity, unit) "
+        "VALUES (:id, :code, :center, :intake, :pt, 'SEALED', 1, 'u')"
+    )
+    connection.execute(insert, {"id": uuid.uuid4(), "code": f"BX-RLSOK{uuid.uuid4().hex[:6]}",
+                                "center": ids["a"], "intake": ids["intake_a"], "pt": ids["pt"]})
+
     savepoint = connection.begin_nested()
-    with pytest.raises(DBAPIError):
-        connection.execute(
-            text("INSERT INTO boxes (id, code, center_id, intake_id, product_type_id, status, quantity, unit) "
-                 "VALUES (:id, 'BX-RLSX0001', :b, :ib, :pt, 'SEALED', 1, 'u')"),
-            {"id": uuid.uuid4(), "b": ids["b"], "ib": ids["intake_b"], "pt": ids["pt"]},
-        )
+    with pytest.raises(DBAPIError) as raised:
+        connection.execute(insert, {"id": uuid.uuid4(), "code": f"BX-RLSNO{uuid.uuid4().hex[:6]}",
+                                    "center": ids["b"], "intake": ids["intake_b"], "pt": ids["pt"]})
     savepoint.rollback()
+    assert raised.value.orig.sqlstate == "42501"
+
+
+def test_every_tenant_table_carries_the_new_policy():
+    """Las cuatro tablas tienen la política de la migración 060, con el `*`."""
+    engine = create_engine(sqlalchemy_url(PG_URL))
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(text(
+                "SELECT tablename, qual FROM pg_policies WHERE policyname = 'tenant_isolation'"
+            )).all()
+    finally:
+        engine.dispose()
+    policies = {table: qual for table, qual in rows}
+    for table in ("boxes", "intakes", "pallets", "shipments"):
+        assert table in policies
+        assert "'*'" in policies[table]
 
 
 def test_national_admin_cannot_have_a_center():

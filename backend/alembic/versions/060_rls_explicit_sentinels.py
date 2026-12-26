@@ -56,6 +56,13 @@ def _replace_policy(expression: str) -> None:
 
 def upgrade() -> None:
     _replace_policy(_POLICY)
+    # Por si alguna cambió desde la revisión: sin esto, una sola fila tumbaría el
+    # arranque del contenedor, que corre las migraciones antes de levantar. Es
+    # seguro: `tenant_scope` ya trataba a estas cuentas como "ve todo".
+    op.execute(
+        "UPDATE users SET center_id = NULL "
+        "WHERE center_role = 'national_admin' AND center_id IS NOT NULL"
+    )
     op.create_check_constraint(
         "ck_users_national_admin_without_center",
         "users",

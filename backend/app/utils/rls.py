@@ -69,4 +69,12 @@ def all_centers(session: Session) -> Iterator[None]:
     try:
         yield
     finally:
-        set_rls_center(session, previous)
+        session.info[RLS_CENTER_KEY] = previous
+        # Si el bloque falló, la sesión puede estar esperando un rollback y tocar
+        # la conexión taparía el error original. La siguiente transacción toma
+        # el valor restaurado de `session.info` de todos modos.
+        try:
+            if session.in_transaction():
+                apply_rls_center(session, session.connection())
+        except Exception:  # noqa: BLE001
+            pass
