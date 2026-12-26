@@ -409,3 +409,41 @@ def test_public_self_registration_is_closed(ctx):
     )
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "REGISTRATION_CLOSED"
+
+
+def test_resetting_the_password_unblocks_an_expired_temporary_password(ctx):
+    """Quien dejó vencer la contraseña temporal y la restablece por correo vuelve
+    a entrar: restablecer prueba el control del correo."""
+    api, make_session = ctx
+    user_id, _ = _seed_with_temporary_password(make_session, expires_in=timedelta(minutes=-1))
+    assert _login(api).json()["error"]["code"] == "TEMP_PASSWORD_EXPIRED"
+
+    db = make_session()
+    user = db.get(User, user_id)
+    raw_token = "token-de-restablecimiento-de-prueba"
+    user.reset_password_token = AuthService.hash_reset_token(raw_token)
+    user.reset_password_token_expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
+    db.commit()
+    db.close()
+
+    reset = api.post("/v1/auth/reset-password", json={"token": raw_token, "new_password": NEW_PASSWORD})
+    assert reset.status_code == 200
+    response = _login(api, password=NEW_PASSWORD)
+    assert response.status_code == 200
+    headers = _bearer(response.json()["access_token"])
+    assert api.get("/v1/auth/me", headers=headers).status_code == 200
+
+
+def test_refresh_does_not_stretch_an_expired_temporary_password(ctx):
+    api, make_session = ctx
+    user_id, _ = _seed_with_temporary_password(make_session, expires_in=timedelta(days=1))
+    session = _login(api).json()
+
+    db = make_session()
+    db.get(User, user_id).temp_password_expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+    db.commit()
+    db.close()
+
+    refreshed = api.post("/v1/auth/refresh", json={"refresh_token": session["refresh_token"]})
+    assert refreshed.status_code == 401
+    assert refreshed.json()["error"]["code"] == "TEMP_PASSWORD_EXPIRED"

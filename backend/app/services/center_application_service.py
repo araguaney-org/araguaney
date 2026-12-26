@@ -210,7 +210,7 @@ class CenterApplicationService(BaseService):
             hashed_password=AuthService.hash_password(raw_password),
             is_verified=True,
             must_change_password=True,
-        temp_password_expires_at=temporary_password_deadline(),
+            temp_password_expires_at=temporary_password_deadline(),
             center_id=center.id,
             center_role="coordinator",
             country_code=application.country_code,

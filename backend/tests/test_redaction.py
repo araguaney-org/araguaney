@@ -58,3 +58,8 @@ def test_database_errors_do_not_carry_their_values():
     from app.database import engine
 
     assert engine.hide_parameters is True
+
+
+def test_long_column_names_survive():
+    text = 'null value in column "temp_password_expires_at" violates not-null constraint'
+    assert redact(text) == text

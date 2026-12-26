@@ -48,12 +48,12 @@ def test_a_normal_box_validates():
     "build",
     [
         lambda: PalletCreate(tare_weight_kg="-1"),
-        lambda: PalletCloseIn(gross_weight_kg="0"),
+        lambda: PalletCloseIn(gross_weight_kg="-0.5"),
         lambda: PalletCloseIn(height_cm=-10),
         lambda: ReceptionPalletWeightIn(pallet_id=str(uuid.uuid4()), gross_weight_kg="-3"),
     ],
 )
-def test_pallet_weights_must_be_positive(build):
+def test_pallet_weights_cannot_be_negative(build):
     with pytest.raises(ValidationError):
         build()
 
@@ -62,3 +62,10 @@ def test_the_database_also_refuses_non_positive_boxes():
     checks = {c.name: str(c.sqltext) for c in Box.__table__.constraints if c.name and c.name.startswith("ck_boxes_")}
     assert "ck_boxes_quantity_positive" in checks
     assert "ck_boxes_weight_positive" in checks
+
+
+def test_a_pallet_without_tare_can_still_say_zero():
+    """0 se aceptaba antes en tarimas y recepción, y un cliente lo puede mandar
+    como "sin tara": rechazarlo volvería definitiva una captura sin conexión."""
+    assert PalletCreate(tare_weight_kg="0").tare_weight_kg == Decimal("0")
+    assert PalletCloseIn(gross_weight_kg="0", height_cm=0).height_cm == 0

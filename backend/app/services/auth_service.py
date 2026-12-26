@@ -155,6 +155,14 @@ class AuthService(BaseService):
         user = UserRepository(self.db).find_by_id(row.user_id)
         if user is None or not user.is_active:
             raise api_error("INVALID_REFRESH_TOKEN", "Invalid refresh token", status_code=401)
+        if user.must_change_password and temporary_password_expired(user.temp_password_expires_at):
+            # Una sesión abierta con la contraseña temporal no la estira más allá
+            # de su plazo.
+            raise api_error(
+                "TEMP_PASSWORD_EXPIRED",
+                "La contraseña temporal venció. Pide que te la reinicien.",
+                status_code=401,
+            )
 
         # Rota dentro de la misma familia y encadena la sustitución.
         new_raw = self._create_refresh_token(user.id, family_id=row.family_id)
@@ -398,6 +406,11 @@ class AuthService(BaseService):
         user.hashed_password = self.hash_password(new_password)
         user.reset_password_token = None
         user.reset_password_token_expires_at = None
+        # Restablecer prueba el control del correo, más que la contraseña
+        # temporal: la sustituye. Sin esto, quien dejó vencer la temporal y la
+        # restableció seguía sin poder entrar.
+        user.must_change_password = False
+        user.temp_password_expires_at = None
         # Quien restablece suele hacerlo porque perdió el control de la cuenta:
         # las sesiones abiertas se cierran todas.
         revoke_all_sessions(self.db, user)

@@ -46,6 +46,9 @@ MAX_QUANTITY = 1_000_000
 MAX_WEIGHT_KG = Decimal("100000")
 PositiveQuantity = Annotated[int, Field(gt=0, le=MAX_QUANTITY)]
 PositiveWeightKg = Annotated[Decimal, Field(strict=False, gt=0, le=MAX_WEIGHT_KG)]
+# Tarimas y recepción: 0 se aceptaba antes y un cliente puede mandarlo como "sin
+# tara"; rechazarlo convertiría una captura sin conexión en rechazo definitivo.
+NonNegativeWeightKg = Annotated[Decimal, Field(strict=False, ge=0, le=MAX_WEIGHT_KG)]
 
 _COUNTRY_CODE_RE = re.compile(r"^[A-Z]{2}$")
 

@@ -5,14 +5,15 @@ la verificación de correo (`?token=`), y un error de base de datos puede traer
 el correo de quien dona. Esos textos terminaban en Slack, en el log y en Sentry.
 
 Se conservan los UUID y los códigos de caja: sirven para depurar y no abren
-nada. Un token es una cadena larga de caracteres de URL que no tiene forma de
-UUID.
+nada. Un token es una cadena de 32 o más caracteres de URL que no tiene forma
+de UUID: los tokens del proyecto tienen 43, y por debajo de 32 caerían nombres de
+columnas y funciones que sirven para depurar.
 """
 
 import re
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-_LONG_RUN = re.compile(r"[A-Za-z0-9_-]{24,}")
+_LONG_RUN = re.compile(r"[A-Za-z0-9_-]{32,}")
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
