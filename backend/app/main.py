@@ -23,6 +23,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from app.config import settings
 from app.utils.access_token import is_access_token
 from app.utils.cloudflare import get_client_ip
+from app.utils.production_guard import assert_production_safe
 from app.utils.redact import redact
 from app.utils.rate_limit import limiter
 from app.utils.sentry_setup import api_sentry_options
@@ -171,6 +172,8 @@ if settings.cloudflare_only and not settings.cloudflare_shared_secret:
         "otherwise every request is blocked (see .env.example for setup). "
         "Generate one with: python -c \"import secrets; print(secrets.token_hex(32))\""
     )
+
+assert_production_safe()
 
 if settings.debug:
     logger.warning(
