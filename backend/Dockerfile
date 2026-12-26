@@ -1,13 +1,13 @@
 # Imagen base fijada por digest: la etiqueta `3.12-slim` se mueve sola, el digest
 # no. Dependabot (ecosistema docker) propone el nuevo cuando sale un parche.
 # ---- builder: installs deps (may pull build tools) ----
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS builder
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---- final: clean slim image, no build artifacts ----
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 WORKDIR /app
 
 # System deps required by WeasyPrint (manifest PDF generation)
