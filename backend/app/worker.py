@@ -27,6 +27,10 @@ from datetime import datetime, timedelta, timezone
 from arq.connections import RedisSettings
 
 from app.config import settings
+from app.utils.production_guard import assert_production_safe
+
+# El worker descifra columnas igual que la API: misma revisión al arrancar.
+assert_production_safe()
 from arq.cron import cron
 from arq.worker import func
 

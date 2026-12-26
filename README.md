@@ -40,7 +40,7 @@ production.
 
 | | |
 |---|---|
-| **Roadmap** | 36 phases · 625 of 649 tasks done (96%) — [`docs/roadmap/`](docs/roadmap/) |
+| **Roadmap** | 36 phases · 627 of 649 tasks done (96%) — [`docs/roadmap/`](docs/roadmap/) |
 | **Tests** | 1,284 backend (`pytest`) · 355 frontend (`vitest`) |
 | **API contract** | `/v1` accepts additive changes only, enforced against an OpenAPI fingerprint so an old native client cannot be broken by a deploy |
 | **Offline capture** | Intake queues locally (IndexedDB) and syncs on reconnect, with an idempotency key minted before the first attempt |
@@ -323,10 +323,11 @@ See `.env.example` for all variables with descriptions.
 | `ENCRYPTION_KEY` | Fernet key for `app.utils.crypto` (optional, falls back to `SECRET_KEY`) |
 | `REDIS_URL` | Redis for ARQ jobs + cache (optional, degrades gracefully) |
 | `FRONTEND_URL` | Frontend URL(s) for CORS — comma-separated |
-| `INTERNAL_API_SECRET` | Shared secret for server-to-server endpoints |
-| `ADMIN_ALLOWED_IPS` | Comma-separated IPs for admin routes (empty = open) |
+| `INTERNAL_API_SECRET` | Shared with the Next.js server (same value on Vercel): signs the visitor IP and the public writes that send email |
 | `CLOUDFLARE_ONLY` | `true` to block requests not proxied through Cloudflare |
 | `CLOUDFLARE_SHARED_SECRET` | Header secret paired with a Cloudflare Transform Rule (required if `CLOUDFLARE_ONLY`) |
+| `REQUIRE_SIGNED_PUBLIC_WRITES` | `true` to require the Next.js server signature on public writes that send email |
+| `EMAIL_RESEND_COOLDOWN_MINUTES` | Minimum wait before another confirmation email to the same address (set only in the deployment environment) |
 | `GOOGLE_SAFE_BROWSING_API_KEY` | URL reputation checks in `url_security` (optional) |
 | `RESEND_API_KEY` | Resend API key for transactional email (optional) |
 | `RESEND_WEBHOOK_SECRET` | Svix signing secret for the Resend webhook (email deliverability view) |

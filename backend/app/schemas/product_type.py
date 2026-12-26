@@ -3,6 +3,8 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
+
 from app.schemas._base import StrictModel, StrictORMModel, StrictDecimal
 
 
@@ -73,7 +75,7 @@ class ProductTypeOut(StrictORMModel):
 
 
 class ProductAliasCreate(StrictModel):
-    alias: str
+    alias: str = Field(min_length=1, max_length=200)
 
 
 class ProductAliasOut(StrictORMModel):

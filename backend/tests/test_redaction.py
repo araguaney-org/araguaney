@@ -63,3 +63,10 @@ def test_database_errors_do_not_carry_their_values():
 def test_long_column_names_survive():
     text = 'null value in column "temp_password_expires_at" violates not-null constraint'
     assert redact(text) == text
+
+
+def test_strip_html_does_not_turn_escaped_tags_into_real_ones():
+    from app.utils.sanitize import strip_html
+
+    assert "<" not in strip_html("&lt;img src=x onerror=alert(1)&gt;Urgente")
+    assert strip_html("Agua &amp; víveres") == "Agua & víveres"

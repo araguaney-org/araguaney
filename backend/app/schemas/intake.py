@@ -19,16 +19,16 @@ from app.schemas.donor import DonorInput, DonorOut
 class BoxDraft(StrictModel):
     product_type_id: StrictUUID
     quantity: PositiveQuantity
-    unit: str
-    batch: str | None = None
+    unit: str = Field(max_length=50)
+    batch: str | None = Field(default=None, max_length=100)
     expiry_date: StrictDate | None = None
     weight_kg: PositiveWeightKg | None = None
     # Código de barras leído durante la captura. No se guarda en la caja: sirve
     # para que el catálogo aprenda qué GTIN corresponde a este tipo de producto.
-    gtin: str | None = None
+    gtin: str | None = Field(default=None, max_length=32)
     # Código pre-asignado que el cliente consumió sin conexión (Fase 25). Sin
     # él, el servidor genera uno como siempre.
-    code: str | None = None
+    code: str | None = Field(default=None, max_length=32)
 
 
 class IntakeCreate(StrictModel):
@@ -47,9 +47,12 @@ class IntakeCreate(StrictModel):
     anonymous_exception_reason: str | None = Field(default=None, max_length=500)
     # Legado: se conserva para no romper clientes viejos, pero la captura nueva
     # usa `donor`. El texto libre historico sigue visible en el detalle.
-    donante_libre: str | None = None
-    notes: str | None = None
-    boxes: list[BoxDraft]
+    # Topes holgados (Fase 35): frenan basura y abuso, no una captura real.
+    donante_libre: str | None = Field(default=None, max_length=500)
+    # Holgado: al recibir una donación pre-registrada, el panel prellena las
+    # notas con un renglón por producto (hasta 50 de 200 caracteres).
+    notes: str | None = Field(default=None, max_length=15000)
+    boxes: list[BoxDraft] = Field(max_length=1000)
     # Only honored for national_admin (no home center) — coordinator/volunteer
     # always use their own center_id, this field is ignored for them.
     center_id: StrictUUID | None = None

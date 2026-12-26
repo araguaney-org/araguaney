@@ -242,37 +242,17 @@ class AuthService(BaseService):
             bcrypt.checkpw(password.encode(), _DUMMY_HASH.encode())
             raise api_error("INVALID_CREDENTIALS", "Invalid credentials", status_code=401)
 
-        # Check account status before spending time on bcrypt
-        if not user.is_active:
-            raise api_error("ACCOUNT_DISABLED", "La cuenta está deshabilitada", status_code=403)
-
-        now = datetime.now(timezone.utc)
-        if user.lockout_until and user.lockout_until.replace(tzinfo=timezone.utc) > now:
-            remaining = max(1, int((user.lockout_until.replace(tzinfo=timezone.utc) - now).total_seconds() // 60) + 1)
-            raise api_error(
-                "ACCOUNT_LOCKED",
-                f"Too many failed attempts. Try again in {remaining} minute(s).",
-                status_code=429,
-            )
+        self._ensure_not_locked(user)
 
         if not self.verify_password(password, user.hashed_password):
-            user.login_attempts = (user.login_attempts or 0) + 1
-            if user.login_attempts >= _LOCKOUT_THRESHOLD:
-                user.lockout_until = (datetime.now(timezone.utc) + timedelta(minutes=_LOCKOUT_MINUTES)).replace(tzinfo=None)
-                user.login_attempts = 0
-                self.db.commit()
-                logger.warning("Account locked after %d failed attempts: user_id=%s", _LOCKOUT_THRESHOLD, user.id)
-                raise api_error(
-                    "ACCOUNT_LOCKED",
-                    f"Too many failed attempts. Account locked for {_LOCKOUT_MINUTES} minutes.",
-                    status_code=429,
-                )
-            self.db.commit()
+            self._record_failed_attempt(user)
             raise api_error("INVALID_CREDENTIALS", "Invalid credentials", status_code=401)
 
-        user.login_attempts = 0
-        user.lockout_until = None
-        self.db.commit()
+        # Solo quien tiene la contraseña se entera de que la cuenta está
+        # deshabilitada: con una contraseña equivocada, responde igual que una
+        # cuenta que no existe.
+        if not user.is_active:
+            raise api_error("ACCOUNT_DISABLED", "La cuenta está deshabilitada", status_code=403)
 
         if not user.is_verified:
             raise api_error("EMAIL_NOT_VERIFIED", "El correo no está verificado", status_code=403)
@@ -285,10 +265,41 @@ class AuthService(BaseService):
             )
 
         if user.totp_enabled and user.totp_secret:
+            # El contador de fallos no se reinicia aquí: falta el segundo factor,
+            # y sus fallos cuentan para el mismo bloqueo.
             partial = self._create_partial_token(str(user.id))
             return {"requires_totp": True, "partial_token": partial}
 
+        user.login_attempts = 0
+        user.lockout_until = None
+        self.db.commit()
         return self._issue_session(user)
+
+    @staticmethod
+    def _ensure_not_locked(user: User) -> None:
+        now = datetime.now(timezone.utc)
+        if user.lockout_until and user.lockout_until.replace(tzinfo=timezone.utc) > now:
+            remaining = max(1, int((user.lockout_until.replace(tzinfo=timezone.utc) - now).total_seconds() // 60) + 1)
+            raise api_error(
+                "ACCOUNT_LOCKED",
+                f"Too many failed attempts. Try again in {remaining} minute(s).",
+                status_code=429,
+            )
+
+    def _record_failed_attempt(self, user: User) -> None:
+        """Suma un fallo (contraseña o segundo factor) y bloquea al llegar al umbral."""
+        user.login_attempts = (user.login_attempts or 0) + 1
+        if user.login_attempts >= _LOCKOUT_THRESHOLD:
+            user.lockout_until = (datetime.now(timezone.utc) + timedelta(minutes=_LOCKOUT_MINUTES)).replace(tzinfo=None)
+            user.login_attempts = 0
+            self.db.commit()
+            logger.warning("Account locked after %d failed attempts: user_id=%s", _LOCKOUT_THRESHOLD, user.id)
+            raise api_error(
+                "ACCOUNT_LOCKED",
+                f"Too many failed attempts. Account locked for {_LOCKOUT_MINUTES} minutes.",
+                status_code=429,
+            )
+        self.db.commit()
 
     @staticmethod
     def _create_partial_token(user_id: str) -> str:
@@ -444,14 +455,16 @@ class AuthService(BaseService):
         """Verify TOTP code and enable 2FA. Returns one-time backup codes."""
         import json
         from app.utils.crypto import decrypt_value
-        from app.utils.totp import generate_backup_codes, verify_totp_code
+        from app.utils.totp import accepted_totp_step, generate_backup_codes
 
         if not user.totp_secret:
             raise api_error("TOTP_NOT_SETUP", "Run /totp/setup first", status_code=400)
 
         secret = decrypt_value(user.totp_secret)
-        if not verify_totp_code(secret, code):
+        step = accepted_totp_step(secret, code, user.totp_last_step)
+        if step is None:
             raise api_error("INVALID_TOTP_CODE", "Invalid or expired code", status_code=400)
+        user.totp_last_step = step
 
         plaintext_codes, hashed_codes = generate_backup_codes()
         user.totp_enabled = True
@@ -464,13 +477,13 @@ class AuthService(BaseService):
         """Verify TOTP code (or backup code) and disable 2FA."""
         import json
         from app.utils.crypto import decrypt_value
-        from app.utils.totp import verify_backup_code, verify_totp_code
+        from app.utils.totp import accepted_totp_step, verify_backup_code
 
         if not user.totp_enabled or not user.totp_secret:
             raise api_error("TOTP_NOT_ENABLED", "2FA is not enabled", status_code=400)
 
         secret = decrypt_value(user.totp_secret)
-        valid = verify_totp_code(secret, code)
+        valid = accepted_totp_step(secret, code, user.totp_last_step) is not None
 
         if not valid and user.totp_backup_codes:
             valid, remaining = verify_backup_code(code, user.totp_backup_codes)
@@ -491,7 +504,7 @@ class AuthService(BaseService):
         """Verify partial token + TOTP code during login. Returns full access token."""
         import json
         from app.utils.crypto import decrypt_value
-        from app.utils.totp import verify_backup_code, verify_totp_code
+        from app.utils.totp import accepted_totp_step, verify_backup_code
 
         try:
             payload = jwt.decode(partial_token, settings.secret_key, algorithms=[settings.algorithm])
@@ -516,18 +529,34 @@ class AuthService(BaseService):
         user = UserRepository(self.db).find_by_id(UUID(user_id))
         if not user or not user.totp_enabled or not user.totp_secret:
             raise api_error("INVALID_TOKEN", "Invalid token", status_code=401)
+        # El bloqueo y la desactivación valen también en el segundo paso: el
+        # token parcial dura minutos y, sin esto, se podía seguir probando
+        # códigos después del bloqueo.
+        self._ensure_not_locked(user)
+        if not user.is_active:
+            raise api_error("ACCOUNT_DISABLED", "La cuenta está deshabilitada", status_code=403)
 
         secret = decrypt_value(user.totp_secret)
-        valid = verify_totp_code(secret, code)
+        step = accepted_totp_step(secret, code, user.totp_last_step)
+        valid = step is not None
+        if valid:
+            user.totp_last_step = step
 
         if not valid and user.totp_backup_codes:
             valid, remaining = verify_backup_code(code, user.totp_backup_codes)
             if valid:
                 user.totp_backup_codes = json.dumps(remaining)
-                self.db.commit()
 
         if not valid:
+            # Los fallos del segundo factor cuentan para el mismo bloqueo que los
+            # de la contraseña: si no, con la contraseña y muchas IP el código de
+            # seis dígitos se podía probar sin límite por cuenta.
+            self._record_failed_attempt(user)
             raise api_error("INVALID_TOTP_CODE", "Invalid or expired code", status_code=400)
+
+        user.login_attempts = 0
+        user.lockout_until = None
+        self.db.commit()
 
         # Consume the partial token so it cannot be replayed
         if exp:

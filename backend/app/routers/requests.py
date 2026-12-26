@@ -59,10 +59,9 @@ def list_requests(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    # Falla cerrado: una cuenta de centro sin centro no ve todo, no ve nada.
+    center_id: UUID | None = Depends(tenant_scope),
 ):
-    # national_admin sees all; others see only their center
-    center_id = None if current_user.center_role == "national_admin" else current_user.center_id
     return RequestRepository(db).list(center_id=center_id, status=status, limit=limit, offset=offset)
 
 

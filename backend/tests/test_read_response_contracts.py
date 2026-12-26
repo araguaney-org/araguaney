@@ -138,3 +138,14 @@ def test_the_public_qr_record_does_not_carry_the_dashboard_tag():
     ]
     assert "/v1/dashboard/national" in dashboard
     assert "/v1/public/qr/{code}" not in dashboard
+
+
+def test_the_public_qr_card_never_carries_free_text_notes():
+    """La nota de un evento es texto libre del panel (puede llevar UUID internos o
+    nombres), y la ficha por QR la ve cualquiera con el código (Fase 35)."""
+    import inspect
+
+    from app.routers import dashboard
+
+    source = inspect.getsource(dashboard)
+    assert "note=e.note" not in source

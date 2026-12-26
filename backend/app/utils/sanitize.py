@@ -42,9 +42,13 @@ _DANGEROUS_SCHEMES = {"javascript", "data", "vbscript", "file"}
 
 
 def strip_html(value: str) -> str:
-    """Remove all HTML/XML tags and decode HTML entities, then strip whitespace."""
-    cleaned = _TAG_RE.sub("", value)
-    return html.unescape(cleaned).strip()
+    """Decode HTML entities, then remove all HTML/XML tags and strip whitespace.
+
+    En ese orden: desescapar después de quitar etiquetas convertía
+    `&lt;img onerror=…&gt;` en una etiqueta real ya guardada.
+    """
+    decoded = html.unescape(value)
+    return _TAG_RE.sub("", decoded).strip()
 
 
 def validate_username(value: str) -> str:

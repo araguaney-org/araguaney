@@ -94,8 +94,6 @@ class Settings(BaseSettings):
     trusted_proxy_ips: str = "127.0.0.1"
 
     # ── Security ──────────────────────────────────────────────────────────────
-    # Comma-separated IPs allowed to hit admin/internal routes (empty = open)
-    admin_allowed_ips: str = ""
     # Set to true in production to require Cloudflare proxy (blocks direct origin hits).
     # On platforms where a proxy sits between Cloudflare and the app (e.g. Railway),
     # the raw TCP peer is never actually Cloudflare's edge IP — it's the platform's own

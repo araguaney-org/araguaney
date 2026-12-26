@@ -56,6 +56,26 @@ class ThreadService:
             if not self.repo.is_campaign_member(thread.campaign_id, user.id):
                 raise api_error("NOT_CAMPAIGN_MEMBER", "No eres miembro de esta campaña", status_code=403)
 
+    def _attachment_thread(self, req: ConfirmAttachmentRequest) -> Thread:
+        """El hilo al que va un adjunto, directo o a través de una respuesta."""
+        if req.reply_id is not None:
+            reply = self.repo.find_reply(req.reply_id)
+            if reply is None or (req.thread_id is not None and req.thread_id != reply.thread_id):
+                raise api_error("THREAD_NOT_FOUND", "Hilo no encontrado", status_code=404)
+            thread_id = reply.thread_id
+        elif req.thread_id is not None:
+            thread_id = req.thread_id
+        else:
+            raise api_error(
+                "ATTACHMENT_TARGET_REQUIRED",
+                "Indica el hilo o la respuesta a la que va el archivo",
+                status_code=422,
+            )
+        thread = self.repo.find_by_id(thread_id)
+        if thread is None:
+            raise api_error("THREAD_NOT_FOUND", "Hilo no encontrado", status_code=404)
+        return thread
+
     # ── Upload presigned URL ───────────────────────────────────────────────────
 
     def get_upload_url(self, req: UploadUrlRequest, user: User) -> UploadUrlOut:
@@ -70,6 +90,9 @@ class ThreadService:
         self._require_r2()
         if not req.r2_key.startswith(f"attachments/{user.id}/"):
             raise api_error("FORBIDDEN", "No puedes confirmar este archivo", status_code=403)
+        # Solo en un hilo al que se tiene acceso: si no, quien conociera el id de
+        # un hilo privado podía colarle un archivo.
+        self._access_guard(self._attachment_thread(req), user)
         if not object_exists(req.r2_key):
             raise api_error("ATTACHMENT_NOT_FOUND", "El archivo no existe en el storage. Sube primero.")
         expires_at = datetime.now(timezone.utc) + timedelta(days=_RETENTION_DAYS)
