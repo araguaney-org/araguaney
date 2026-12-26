@@ -11,6 +11,7 @@ from app.schemas.transfer import TransferCreate, TransferDetailOut, TransferEven
 from app.schemas.box import BoxOut
 from app.services.base import BaseService
 from app.utils.errors import api_error
+from app.utils.rls import all_centers
 
 
 def _names_for(db, *transfers: Transfer) -> dict[UUID, str]:
@@ -51,8 +52,11 @@ class TransferService(BaseService):
         box_repo = BoxRepository(self.db)
         repo = TransferRepository(self.db)
 
-        # Validate every box — batch-fetch first, then check in Python (avoids N+1 queries)
-        boxes_by_id = box_repo.find_by_ids(data.box_ids, center_id=None)  # no tenant filter — admin may create cross-center
+        # Validate every box — batch-fetch first, then check in Python (avoids N+1 queries).
+        # Las cajas son del centro origen y puede pedirlas el destino: RLS no
+        # debe esconderlas. La regla de quién puede crear ya se aplicó arriba.
+        with all_centers(self.db):
+            boxes_by_id = box_repo.find_by_ids(data.box_ids, center_id=None)
         active_transfer_box_ids = repo.boxes_in_active_transfer(data.box_ids)
         for box_id in data.box_ids:
             box = boxes_by_id.get(box_id)
@@ -91,7 +95,10 @@ class TransferService(BaseService):
             raise api_error("NOT_FOUND", "Transfer not found", status_code=404)
         self._assert_can_view(transfer, current_user)
 
-        boxes = repo.find_boxes(transfer_id)
+        # Origen y destino ven las cajas de la transferencia, aunque sean del otro
+        # centro: `_assert_can_view` ya validó que es uno de los dos.
+        with all_centers(self.db):
+            boxes = repo.find_boxes(transfer_id)
         events = repo.find_events(transfer_id)
         names = _names_for(self.db, transfer)
         return TransferDetailOut(
@@ -160,23 +167,27 @@ class TransferService(BaseService):
                 and current_user.center_id != transfer.to_center_id):
             raise api_error("FORBIDDEN", "Only the destination coordinator can receive", status_code=403)
 
-        boxes = repo.find_boxes(transfer_id)
         from_center_id = transfer.from_center_id
         to_center_id = transfer.to_center_id
 
-        for box in boxes:
-            box.center_id = to_center_id
-            self.db.add(BoxEvent(
-                box_id=box.id,
-                user_id=current_user.id,
-                from_status=box.status,
-                to_status=box.status,
-                note=f"Transferida desde centro {from_center_id} — transfer {transfer_id}",
-            ))
+        # El destino mueve a su centro cajas que todavía son del origen. Con RLS
+        # aplicado y sin esto, no las vería: la transferencia quedaría RECIBIDA
+        # sin mover ninguna caja. La regla de quién recibe ya se aplicó arriba.
+        with all_centers(self.db):
+            boxes = repo.find_boxes(transfer_id)
+            for box in boxes:
+                box.center_id = to_center_id
+                self.db.add(BoxEvent(
+                    box_id=box.id,
+                    user_id=current_user.id,
+                    from_status=box.status,
+                    to_status=box.status,
+                    note=f"Transferida desde centro {from_center_id} — transfer {transfer_id}",
+                ))
 
-        transfer.status = "RECEIVED"
-        repo.add_event(transfer_id, "IN_TRANSIT", "RECEIVED", current_user.id)
-        repo.commit()
+            transfer.status = "RECEIVED"
+            repo.add_event(transfer_id, "IN_TRANSIT", "RECEIVED", current_user.id)
+            repo.commit()
         self.db.refresh(transfer)
         return _transfer_out(transfer, _names_for(self.db, transfer))
 

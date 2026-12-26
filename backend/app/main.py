@@ -5,7 +5,6 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 
-import jwt
 import sentry_sdk
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -21,7 +20,6 @@ from starlette.middleware.gzip import GZipMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.config import settings
-from app.utils.access_token import is_access_token
 from app.utils.cloudflare import get_client_ip
 from app.utils.production_guard import assert_production_safe
 from app.utils.redact import redact
@@ -66,32 +64,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
         return response
-
-
-class RLSContextMiddleware(BaseHTTPMiddleware):
-    """Decode JWT from Authorization header and store center_id in request.state.
-
-    This allows get_db() to call SET LOCAL app.current_center_id per transaction,
-    activating Row-Level Security for tenant isolation in Postgres.
-    national_admin (center_id NULL in token) → stores '' → RLS USING sees all rows.
-    """
-
-    async def dispatch(self, request: Request, call_next) -> Response:
-        center_id = ""
-        auth = request.headers.get("Authorization", "")
-        if auth.startswith("Bearer "):
-            token = auth[7:]
-            try:
-                payload = jwt.decode(
-                    token, settings.secret_key, algorithms=[settings.algorithm]
-                )
-                # El token parcial del 2FA no es una sesión: no fija centro.
-                if is_access_token(payload):
-                    center_id = payload.get("center_id") or ""
-            except Exception:
-                pass
-        request.state.rls_center_id = center_id
-        return await call_next(request)
 
 
 _CF_AUTH_HEADER = "X-Origin-Auth"
@@ -282,7 +254,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(SecurityHeadersMiddleware)
-app.add_middleware(RLSContextMiddleware)
 # ProxyHeaders added before CloudflareOnly so that in LIFO order CloudflareOnly
 # executes first (on raw TCP IP), then ProxyHeaders rewrites request.client.host.
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.trusted_proxy_ips)

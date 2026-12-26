@@ -12,6 +12,7 @@ from app.repositories.token_denylist_repository import TokenDenylistRepository
 from app.repositories.user_repository import UserRepository
 from app.utils.access_token import is_access_token, token_version
 from app.utils.cloudflare import internal_signature_state
+from app.utils.rls import rls_center_for, set_rls_center
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
@@ -83,6 +84,9 @@ def get_current_user(
             },
         )
 
+    # Desde aquí la sesión ve lo que la cuenta puede ver según la base, no según
+    # el token: un claim viejo no amplía ni recorta nada (app/utils/rls.py).
+    set_rls_center(db, rls_center_for(user))
     return user
 
 

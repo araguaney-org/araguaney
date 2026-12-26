@@ -59,8 +59,8 @@
 | 3 | La coordinación da de alta y reinicia solo voluntariado; el formulario del equipo ya no ofrece otro rol | 🔴 Alta | ✅ |
 | 4 | JSON-LD escapado dentro de `<script>`; topes de longitud para nombre y descripción de campaña | 🔴 Alta | ✅ |
 | 5 | El centro de RLS se aplica en cada transacción; aviso al arrancar si el rol de la base se salta RLS | 🔴 Alta | ✅ |
-| 6 | Rol de aplicación propio en producción, sin superusuario ni `BYPASSRLS` y sin ser dueño de las tablas; las migraciones siguen con el rol dueño. Probar antes contra un Postgres con RLS activo: hay lecturas legítimas entre centros (transferencias, donaciones dirigidas a otro centro) | 🔴 Alta | ⬜ |
-| 7 | Políticas de RLS para las tablas con centro creadas después de la migración 016, empezando por las que guardan datos de donantes | 🔴 Alta | ⬜ |
+| 6 | Rol de aplicación propio en producción, sin superusuario ni `BYPASSRLS` y sin ser dueño de las tablas; las migraciones siguen con el rol dueño. Probar antes contra un Postgres con RLS activo: hay lecturas legítimas entre centros (transferencias, donaciones dirigidas a otro centro) | 🔴 Alta | ➡️ Movida a la [Fase 36](phase-36-row-level-security.md) |
+| 7 | Políticas de RLS para las tablas con centro creadas después de la migración 016, empezando por las que guardan datos de donantes | 🔴 Alta | ➡️ Movida a la [Fase 36](phase-36-row-level-security.md) |
 | 8 | IP del visitante firmada en las llamadas del servidor de Next; límite de IPv6 por /64 | 🔴 Alta | ✅ |
 | 9 | Definir `INTERNAL_API_SECRET` en Vercel con el mismo valor que en Railway (activa la tarea 8) | 🔴 Alta | ✅ 2026-12-26: copiado de Railway sin exponerlo y frontend de producción redesplegado |
 | 10 | Los tokens de restablecimiento de contraseña se guardan con hash, como los demás | 🟢 Baja | ✅ |
