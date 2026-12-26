@@ -11,6 +11,8 @@ from typing import Any
 from sentry_sdk.integrations.fastapi import FastApiIntegration
 from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
 
+from app.utils.redact import redact
+
 TRACES_SAMPLE_RATE = 0.1
 
 # Qué datos recolecta el SDK por su cuenta (sentry-sdk 3 reemplazó
@@ -53,6 +55,25 @@ DATA_COLLECTION: dict[str, Any] = {
 }
 
 
+def scrub_event(event: dict[str, Any], hint: dict[str, Any]) -> dict[str, Any]:
+    """Quita correos y tokens de lo que el SDK sí manda: la URL de la petición
+    (el token de gestión va en la ruta), el texto de la excepción (un error de
+    base de datos puede traer el correo) y el mensaje."""
+    request = event.get("request") or {}
+    for key in ("url", "query_string"):
+        if isinstance(request.get(key), str):
+            request[key] = redact(request[key])
+    for value in (event.get("exception") or {}).get("values") or []:
+        if isinstance(value.get("value"), str):
+            value["value"] = redact(value["value"])
+    logentry = event.get("logentry") or {}
+    if isinstance(logentry.get("message"), str):
+        logentry["message"] = redact(logentry["message"])
+    if isinstance(event.get("transaction"), str):
+        event["transaction"] = redact(event["transaction"])
+    return event
+
+
 def api_sentry_options(dsn: str, environment: str) -> dict[str, Any]:
     """Opciones de la API: errores y trazas de FastAPI y SQLAlchemy."""
     return {
@@ -61,6 +82,7 @@ def api_sentry_options(dsn: str, environment: str) -> dict[str, Any]:
         "integrations": [FastApiIntegration(), SqlalchemyIntegration()],
         "traces_sample_rate": TRACES_SAMPLE_RATE,
         "data_collection": DATA_COLLECTION,
+        "before_send": scrub_event,
     }
 
 
@@ -71,4 +93,5 @@ def worker_sentry_options(dsn: str, environment: str) -> dict[str, Any]:
         "environment": environment,
         "traces_sample_rate": TRACES_SAMPLE_RATE,
         "data_collection": DATA_COLLECTION,
+        "before_send": scrub_event,
     }
