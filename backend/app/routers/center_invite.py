@@ -34,6 +34,7 @@ from app.schemas.center_invite import (
 )
 from app.services.center_invite_service import CenterInviteService, invite_status, join_url
 from app.utils.rate_limit import limiter
+from app.dependencies import require_signed_frontend
 
 router = APIRouter(tags=["center-invites"])
 
@@ -61,7 +62,10 @@ def lookup_invite(request: Request, data: InviteTokenIn, db: Session = Depends(g
     return CenterInviteService(db).lookup(data.token)
 
 
-@router.post("/public/center-invites/accept", response_model=JoinRequestSubmitOut, status_code=201)
+@router.post("/public/center-invites/accept", response_model=JoinRequestSubmitOut, status_code=201,
+    # Solo desde el sitio, que verifica Turnstile antes de llamar.
+    dependencies=[Depends(require_signed_frontend)],
+)
 @limiter.limit("5/hour")
 def accept_invite(
     request: Request,

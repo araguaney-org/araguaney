@@ -24,6 +24,7 @@ from app.services.base import BaseService
 from app.utils.errors import api_error
 from app.utils.r2 import delete_object
 from app.utils.volume import exceeds_volume_threshold
+from app.utils.email_cooldown import sent_too_recently
 
 logger = logging.getLogger(__name__)
 
@@ -136,6 +137,9 @@ class DonationService(BaseService):
         """
         if open_donation.status != "PENDING_EMAIL":
             return
+        if sent_too_recently(open_donation.confirmation_sent_at):
+            # Misma respuesta, sin correo: la espera frena las ráfagas a un buzón.
+            return
 
         raw_token = secrets.token_urlsafe(32)
         open_donation.donor.email_verify_token_hash = _hash_token(raw_token)
@@ -195,6 +199,10 @@ class DonationService(BaseService):
         repo = DonationRepository(self.db)
         donation = repo.find_pending_by_email(email)
         if donation is None:
+            return
+        if sent_too_recently(donation.confirmation_sent_at):
+            # Misma respuesta, sin correo ni token nuevo: un enlace recién
+            # enviado sigue sirviendo, y la espera frena las ráfagas a un buzón.
             return
 
         raw_token = secrets.token_urlsafe(32)

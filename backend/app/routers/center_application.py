@@ -18,6 +18,7 @@ from app.schemas.center_application import (
 )
 from app.services.center_application_service import CenterApplicationService
 from app.utils.rate_limit import limiter
+from app.dependencies import require_signed_frontend
 
 router = APIRouter(tags=["center-applications"])
 
@@ -26,7 +27,10 @@ router = APIRouter(tags=["center-applications"])
 # Turnstile is verified at the Next.js proxy (same pattern as /b/{code}); the
 # backend adds a strict rate limit. Never cached (public WRITE).
 
-@router.post("/public/center-applications", response_model=CenterApplicationSubmitOut, status_code=201)
+@router.post("/public/center-applications", response_model=CenterApplicationSubmitOut, status_code=201,
+    # Solo desde el sitio, que verifica Turnstile antes de llamar.
+    dependencies=[Depends(require_signed_frontend)],
+)
 @limiter.limit("5/hour")
 def submit_application(
     request: Request,

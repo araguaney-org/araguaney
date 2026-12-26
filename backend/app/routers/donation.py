@@ -38,6 +38,7 @@ from app.services.ai import label_ocr, text_mapping
 from app.services.donation_service import DonationService
 from app.schemas.common import OkOut, SignedUrlOut
 from app.utils.openapi import png_response
+from app.dependencies import require_signed_frontend
 from app.utils.rate_limit import limiter
 
 router = APIRouter(tags=["donations"])
@@ -69,7 +70,10 @@ class ItemsIn(StrictModel):
 
 # ── Alta y confirmación ──────────────────────────────────────────────────────
 
-@router.post("/public/donations", status_code=202, response_model=OkOut)
+@router.post("/public/donations", status_code=202, response_model=OkOut,
+    # Solo desde el sitio, que verifica Turnstile antes de llamar.
+    dependencies=[Depends(require_signed_frontend)],
+)
 @limiter.limit("5/hour")
 def submit_donation(
     request: Request,
@@ -99,7 +103,10 @@ def confirm_donation(
     return DonationService(db).confirm_email(data.token, background_tasks)
 
 
-@router.post("/public/donations/resend", status_code=202, response_model=OkOut)
+@router.post("/public/donations/resend", status_code=202, response_model=OkOut,
+    # Solo desde el sitio, que verifica Turnstile antes de llamar.
+    dependencies=[Depends(require_signed_frontend)],
+)
 @limiter.limit("3/hour")
 def resend_donation_confirmation(
     request: Request,

@@ -11,6 +11,7 @@ from app.models.user import User
 from app.repositories.token_denylist_repository import TokenDenylistRepository
 from app.repositories.user_repository import UserRepository
 from app.utils.access_token import is_access_token, token_version
+from app.utils.cloudflare import internal_signature_state
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
@@ -229,3 +230,29 @@ def resolve_write_center_id(current_user: User, requested_center_id: _uuid.UUID 
     if not current_user.center_id:
         raise api_error("NO_CENTER", "User has no center assigned", status_code=400)
     return current_user.center_id
+
+
+def require_signed_frontend(request: Request) -> None:
+    """Las escrituras públicas que mandan correo vienen solo del sitio.
+
+    El servidor de Next verifica Turnstile y luego llama a la API firmando con
+    `INTERNAL_API_SECRET` (`X-Internal-Auth`). Sin esta exigencia, cualquiera
+    llamaba a la API directo, se saltaba Turnstile y usaba el dominio del
+    proyecto para mandar correos a terceros. La app nativa no usa estas rutas.
+
+    Se enciende con `REQUIRE_SIGNED_PUBLIC_WRITES`. Encendido pero sin secreto no
+    hay firma posible: se ignora, para no cerrar los formularios por un error de
+    configuración (y `internal_signature_state` ya lo deja en el log).
+    """
+    if not settings.require_signed_public_writes or not settings.internal_api_secret:
+        return
+    if internal_signature_state(request) != "valid":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "SIGNED_REQUEST_REQUIRED",
+                "message": "Usa el formulario del sitio",
+                "field": None,
+                "meta": None,
+            },
+        )

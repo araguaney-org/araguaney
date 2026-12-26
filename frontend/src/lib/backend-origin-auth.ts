@@ -71,12 +71,12 @@ export function makeOriginAuthFetch(
       init?.headers ?? (input instanceof Request ? input.headers : undefined),
     )
     if (secret) headers.set("X-Origin-Auth", secret)
-    if (visitor.internalSecret && visitor.clientIp && !READ_METHODS.has(requestMethod(input, init))) {
-      const ip = await visitor.clientIp()
-      if (ip) {
-        headers.set("X-Client-IP", ip)
-        headers.set("X-Internal-Auth", visitor.internalSecret)
-      }
+    if (visitor.internalSecret && !READ_METHODS.has(requestMethod(input, init))) {
+      // La firma va en toda escritura: el backend exige que las públicas que
+      // mandan correo vengan del sitio, que verificó Turnstile antes de llamar.
+      headers.set("X-Internal-Auth", visitor.internalSecret)
+      const ip = visitor.clientIp ? await visitor.clientIp() : null
+      if (ip) headers.set("X-Client-IP", ip)
     }
     return original(input, { ...init, headers })
   }
