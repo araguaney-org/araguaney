@@ -447,3 +447,73 @@ def test_refresh_does_not_stretch_an_expired_temporary_password(ctx):
     refreshed = api.post("/v1/auth/refresh", json={"refresh_token": session["refresh_token"]})
     assert refreshed.status_code == 401
     assert refreshed.json()["error"]["code"] == "TEMP_PASSWORD_EXPIRED"
+
+
+# ── 4. Higiene de autenticación (Fase 35, tarea 20) ──────────────────────────
+
+
+def _enable_real_totp(make_session, user_id) -> str:
+    import pyotp
+
+    from app.utils.crypto import encrypt_value
+
+    secret = pyotp.random_base32()
+    db = make_session()
+    user = db.get(User, user_id)
+    user.totp_enabled = True
+    user.totp_secret = encrypt_value(secret)
+    db.commit()
+    db.close()
+    return secret
+
+
+def test_a_disabled_account_is_only_revealed_to_whoever_has_its_password(ctx):
+    """Con contraseña equivocada, deshabilitada o inexistente responden igual."""
+    api, make_session = ctx
+    user_id, _ = _seed(make_session)
+    db = make_session()
+    db.get(User, user_id).is_active = False
+    db.commit()
+    db.close()
+
+    wrong = _login(api, password="no-es-la-contraseña-9")
+    assert wrong.status_code == 401
+    assert wrong.json()["error"]["code"] == "INVALID_CREDENTIALS"
+    assert _login(api).status_code == 403
+
+
+def test_a_totp_code_cannot_be_used_twice(ctx):
+    import pyotp
+
+    api, make_session = ctx
+    user_id, _ = _seed(make_session)
+    secret = _enable_real_totp(make_session, user_id)
+    code = pyotp.TOTP(secret).now()
+
+    first = api.post("/v1/auth/totp/challenge",
+                     json={"partial_token": _login(api).json()["partial_token"], "code": code})
+    assert first.status_code == 200
+    replay = api.post("/v1/auth/totp/challenge",
+                      json={"partial_token": _login(api).json()["partial_token"], "code": code})
+    assert replay.status_code == 400
+    assert replay.json()["error"]["code"] == "INVALID_TOTP_CODE"
+
+
+def test_wrong_totp_codes_count_towards_the_account_lockout(ctx):
+    """Con la contraseña y muchas IP, el código de seis dígitos se podía probar
+    sin límite por cuenta. Los fallos cuentan ahora para el mismo bloqueo."""
+    from app.services import auth_service
+
+    api, make_session = ctx
+    user_id, _ = _seed(make_session)
+    _enable_real_totp(make_session, user_id)
+
+    for _ in range(auth_service._LOCKOUT_THRESHOLD):
+        partial = _login(api).json()["partial_token"]
+        api.post("/v1/auth/totp/challenge", json={"partial_token": partial, "code": "000000"})
+
+    db = make_session()
+    locked_until = db.get(User, user_id).lockout_until
+    db.close()
+    assert locked_until is not None
+    assert _login(api).status_code == 429

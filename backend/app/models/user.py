@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, DateTime
+from sqlalchemy import BigInteger, Boolean, Column, ForeignKey, Integer, String, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.database import Base
@@ -76,6 +76,8 @@ class User(Base):
     totp_secret = Column(String, nullable=True)        # Fernet-encrypted base32 secret
     totp_enabled = Column(Boolean, nullable=False, default=False, server_default="false")
     totp_backup_codes = Column(String, nullable=True)  # JSON array of bcrypt-hashed codes
+    # Último paso de tiempo TOTP aceptado: un código ya usado no vale otra vez.
+    totp_last_step = Column(BigInteger, nullable=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
