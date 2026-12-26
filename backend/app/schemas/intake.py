@@ -4,17 +4,25 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas._base import StrictModel, StrictORMModel, StrictUUID, StrictDate, StrictDecimal
+from app.schemas._base import (
+    PositiveQuantity,
+    PositiveWeightKg,
+    StrictDate,
+    StrictDecimal,
+    StrictModel,
+    StrictORMModel,
+    StrictUUID,
+)
 from app.schemas.donor import DonorInput, DonorOut
 
 
 class BoxDraft(StrictModel):
     product_type_id: StrictUUID
-    quantity: int
+    quantity: PositiveQuantity
     unit: str
     batch: str | None = None
     expiry_date: StrictDate | None = None
-    weight_kg: StrictDecimal | None = None
+    weight_kg: PositiveWeightKg | None = None
     # Código de barras leído durante la captura. No se guarda en la caja: sirve
     # para que el catálogo aprenda qué GTIN corresponde a este tipo de producto.
     gtin: str | None = None

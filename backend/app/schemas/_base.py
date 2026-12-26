@@ -39,6 +39,14 @@ StrictDate = Annotated[date, Field(strict=False)]
 StrictDatetime = Annotated[datetime, Field(strict=False)]
 StrictDecimal = Annotated[Decimal, Field(strict=False)]
 
+# Cantidades y pesos físicos: siempre positivos y con un tope holgado. Una
+# cantidad negativa restaba de los totales nacionales y de los manifiestos; una
+# enorme reventaba en la base con un 500. La base lo repite con un CHECK.
+MAX_QUANTITY = 1_000_000
+MAX_WEIGHT_KG = Decimal("100000")
+PositiveQuantity = Annotated[int, Field(gt=0, le=MAX_QUANTITY)]
+PositiveWeightKg = Annotated[Decimal, Field(strict=False, gt=0, le=MAX_WEIGHT_KG)]
+
 _COUNTRY_CODE_RE = re.compile(r"^[A-Z]{2}$")
 
 

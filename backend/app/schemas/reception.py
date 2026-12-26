@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import Field
 
-from app.schemas._base import StrictDecimal, StrictModel, StrictORMModel, StrictUUID
+from app.schemas._base import PositiveWeightKg, StrictDecimal, StrictModel, StrictORMModel, StrictUUID
 
 RECEPTION_OUTCOMES = ("RECEIVED", "MISSING", "DAMAGED", "RETAINED_CUSTOMS")
 
@@ -24,7 +24,7 @@ class ReceptionExceptionIn(StrictModel):
 
 class ReceptionPalletWeightIn(StrictModel):
     pallet_id: StrictUUID
-    gross_weight_kg: StrictDecimal
+    gross_weight_kg: PositiveWeightKg
 
 
 class ReceptionCreate(StrictModel):
