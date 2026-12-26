@@ -2,6 +2,7 @@ import asyncio
 import logging
 import secrets
 import sys
+import threading
 from contextlib import asynccontextmanager
 
 import jwt
@@ -20,6 +21,7 @@ from starlette.middleware.gzip import GZipMiddleware
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.config import settings
+from app.utils.access_token import is_access_token
 from app.utils.cloudflare import get_client_ip
 from app.utils.rate_limit import limiter
 from app.utils.sentry_setup import api_sentry_options
@@ -103,7 +105,9 @@ class RLSContextMiddleware(BaseHTTPMiddleware):
                 payload = jwt.decode(
                     token, settings.secret_key, algorithms=[settings.algorithm]
                 )
-                center_id = payload.get("center_id") or ""
+                # El token parcial del 2FA no es una sesión: no fija centro.
+                if is_access_token(payload):
+                    center_id = payload.get("center_id") or ""
             except Exception:
                 pass
         request.state.rls_center_id = center_id
@@ -182,7 +186,14 @@ if not getattr(settings, "encryption_key", None):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from app import arq_pool
+    from app.database import engine
+    from app.utils.rls_check import warn_if_role_bypasses_rls
 
+    # En un hilo aparte y sin esperarlo: una revisión informativa no debe
+    # retrasar el arranque ni depender de que la base conteste a tiempo.
+    threading.Thread(
+        target=warn_if_role_bypasses_rls, args=(engine,), name="rls-role-check", daemon=True
+    ).start()
     await arq_pool.startup()
     try:
         yield

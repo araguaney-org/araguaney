@@ -22,7 +22,7 @@ from uuid import UUID
 
 from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
-from app.repositories.refresh_token_repository import RefreshTokenRepository
+from app.services.session_revocation import revoke_all_sessions
 from app.repositories.user_repository import UserRepository
 from app.services.base import BaseService
 from app.services.center_scope import ensure_can_undo, managed_center
@@ -73,7 +73,7 @@ class CenterMemberService(BaseService):
         target.deactivated_by = None if active else actor.id
         revoked = 0
         if not active:
-            revoked = RefreshTokenRepository(self.db).revoke_all_for_user(target.id)
+            revoked = revoke_all_sessions(self.db, target)
         AuditRepository(self.db).log(
             "USER_ACTIVATED" if active else "USER_DEACTIVATED",
             "user",

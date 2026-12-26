@@ -19,6 +19,8 @@ from app.repositories.token_denylist_repository import TokenDenylistRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import UserCreate
 from app.services.base import BaseService
+from app.services.session_revocation import revoke_all_sessions
+from app.utils.access_token import ACCESS_TOKEN_TYPE
 from app.utils.errors import api_error
 
 logger = logging.getLogger(__name__)
@@ -38,10 +40,19 @@ class AuthService(BaseService):
         user_id: str,
         center_id: str | None = None,
         center_role: str | None = None,
+        token_version: int = 0,
     ) -> str:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.access_token_expire_minutes)
         jti = str(uuid.uuid4())
-        payload: dict = {"sub": user_id, "exp": expire, "jti": jti}
+        # `typ` lo distingue del token parcial del 2FA y `tv` lo ata a la versión
+        # de sesión del usuario (app/utils/access_token.py).
+        payload: dict = {
+            "sub": user_id,
+            "exp": expire,
+            "jti": jti,
+            "typ": ACCESS_TOKEN_TYPE,
+            "tv": token_version,
+        }
         if center_id:
             payload["center_id"] = center_id
         if center_role:
@@ -49,6 +60,11 @@ class AuthService(BaseService):
         return jwt.encode(payload, settings.secret_key, algorithm=settings.algorithm)
 
     # ── Refresh tokens ──────────────────────────────────────────────────────────
+
+    @staticmethod
+    def hash_reset_token(raw: str) -> str:
+        """SHA-256 del token de restablecimiento. La base solo guarda el hash."""
+        return hashlib.sha256(raw.encode()).hexdigest()
 
     @staticmethod
     def _hash_refresh_token(raw: str) -> str:
@@ -81,6 +97,7 @@ class AuthService(BaseService):
             str(user.id),
             center_id=str(user.center_id) if user.center_id else None,
             center_role=user.center_role,
+            token_version=user.token_version or 0,
         )
         refresh = self._create_refresh_token(user.id)
         return {
@@ -149,6 +166,7 @@ class AuthService(BaseService):
             str(user.id),
             center_id=str(user.center_id) if user.center_id else None,
             center_role=user.center_role,
+            token_version=user.token_version or 0,
         )
         return {
             "access_token": access,
@@ -311,7 +329,7 @@ class AuthService(BaseService):
         user = repo.find_by_email(email)
         if user and user.hashed_password is not None:
             token = secrets.token_urlsafe(32)
-            user.reset_password_token = token
+            user.reset_password_token = self.hash_reset_token(token)
             user.reset_password_token_expires_at = (
                 datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=1)
             )
@@ -329,6 +347,9 @@ class AuthService(BaseService):
 
         user.hashed_password = self.hash_password(new_password)
         user.must_change_password = False
+        # Cierra toda sesión abierta, incluida la que hizo el cambio; la que se
+        # devuelve abajo nace con la versión nueva y es la única que queda viva.
+        revoke_all_sessions(self.db, user)
         self.db.commit()
 
         return self._issue_session(user)
@@ -359,7 +380,7 @@ class AuthService(BaseService):
             raise api_error("PASSWORD_TOO_LONG", "Password must be at most 128 characters.", field="new_password")
 
         repo = UserRepository(self.db)
-        user = repo.find_by_reset_token(token)
+        user = repo.find_by_reset_token(self.hash_reset_token(token))
         if not user or not user.reset_password_token_expires_at:
             raise api_error("INVALID_RESET_TOKEN", "Invalid or expired reset link.")
         if datetime.now(timezone.utc).replace(tzinfo=None) > user.reset_password_token_expires_at.replace(tzinfo=None):
@@ -368,6 +389,9 @@ class AuthService(BaseService):
         user.hashed_password = self.hash_password(new_password)
         user.reset_password_token = None
         user.reset_password_token_expires_at = None
+        # Quien restablece suele hacerlo porque perdió el control de la cuenta:
+        # las sesiones abiertas se cierran todas.
+        revoke_all_sessions(self.db, user)
         repo.commit()
         enqueue(background_tasks, "send_password_changed_email_task", user.email)
         return {"message": "Password updated successfully."}

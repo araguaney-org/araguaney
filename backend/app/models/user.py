@@ -35,9 +35,16 @@ class User(Base):
     # OAuth
     registered_provider = Column(String, nullable=True)  # google | github | etc.
 
-    # Password reset
+    # Password reset. Guarda el SHA-256 del token, nunca el token en claro: un
+    # respaldo de la base no debe entregar enlaces de restablecimiento usables.
     reset_password_token = Column(String, nullable=True)
     reset_password_token_expires_at = Column(DateTime, nullable=True)
+
+    # Versión de las sesiones. Viaja en cada token de acceso (`tv`) y sube cuando
+    # la contraseña cambia o la cuenta se desactiva: un token con otra versión
+    # deja de valer en ese momento, sin esperar a que caduque. Ver
+    # app/services/session_revocation.py.
+    token_version = Column(Integer, nullable=False, server_default="0")
 
     # Login lockout — resets to 0 on successful login
     login_attempts = Column(Integer, nullable=False, server_default="0")

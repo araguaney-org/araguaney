@@ -14,6 +14,7 @@ from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.user_domain import CENTER_ROLES, UserInvite, UserOut
 from app.services.auth_service import AuthService
+from app.services.session_revocation import revoke_all_sessions
 from app.services.center_member_service import CenterMemberService
 from app.utils.cloudflare import get_client_ip
 from app.utils.errors import api_error
@@ -91,7 +92,7 @@ def reinvite_center_user(
         raise api_error("FORBIDDEN", "You can only reinvite users from your own center", status_code=403)
 
     repo = UserRepository(db)
-    user = repo.find_by_id(str(user_id))
+    user = repo.find_by_id(user_id)
     if not user or str(user.center_id) != str(center_id):
         raise api_error("NOT_FOUND", "User not found", status_code=404)
     if not user.is_active:
@@ -100,6 +101,9 @@ def reinvite_center_user(
     raw_password = secrets.token_urlsafe(12)
     user.hashed_password = AuthService.hash_password(raw_password)
     user.must_change_password = True
+    # Reiniciar la contraseña cierra las sesiones: si se reinicia porque la
+    # cuenta se comprometió, la sesión robada no puede sobrevivir.
+    revoke_all_sessions(db, user)
 
     AuditRepository(db).log(
         "USER_REINVITED",

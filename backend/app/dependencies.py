@@ -10,6 +10,7 @@ from app.config import settings
 from app.models.user import User
 from app.repositories.token_denylist_repository import TokenDenylistRepository
 from app.repositories.user_repository import UserRepository
+from app.utils.access_token import is_access_token, token_version
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
@@ -26,6 +27,10 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         jti: str | None = payload.get("jti")
         if raw_user_id is None or jti is None:
             raise credentials_exception
+        # El token parcial del 2FA está firmado con la misma llave: sin esto,
+        # tener la contraseña bastaría para saltarse el segundo factor.
+        if not is_access_token(payload):
+            raise credentials_exception
         # Parse here so a malformed sub is a 401, not a DB error deeper down
         # (Postgres coerces str→uuid implicitly; other dialects don't).
         user_id = _uuid.UUID(raw_user_id)
@@ -37,6 +42,10 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
 
     user = UserRepository(db).find_by_id(user_id)
     if not user:
+        raise credentials_exception
+    # La contraseña cambió o la cuenta se desactivó después de emitir este
+    # token (app/services/session_revocation.py): ya no vale.
+    if token_version(payload) != (user.token_version or 0):
         raise credentials_exception
     if not user.is_active:
         raise HTTPException(

@@ -1,7 +1,7 @@
 from typing import Generator
 
 from fastapi import Request
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.orm import Session, sessionmaker, DeclarativeBase
 from sqlalchemy.pool import NullPool
 from app.config import settings
@@ -59,22 +59,40 @@ class Base(DeclarativeBase):
     pass
 
 
+_RLS_CENTER_KEY = "rls_center_id"
+
+
+@event.listens_for(Session, "after_begin")
+def _apply_rls_center(session: Session, transaction, connection) -> None:  # noqa: ANN001
+    """Fija el centro de RLS al empezar **cada** transacción de la sesión.
+
+    `set_config(..., true)` vale solo dentro de la transacción. Fijarlo una vez
+    por petición no basta: tras el primer `commit`, SQLAlchemy abre otra
+    transacción y el valor vuelve a vacío, que la política lee como "ver todo".
+    Un servicio que confirma y luego sigue leyendo perdía RLS a la mitad.
+
+    `set_config(..., true)` y no `SET LOCAL ... = :cid`: psycopg 3 manda los
+    parámetros aparte al servidor, y Postgres no los acepta en `SET`.
+    tests/test_postgres_driver.py lo vigila contra un Postgres real.
+    """
+    center_id = session.info.get(_RLS_CENTER_KEY)
+    if center_id is None:
+        return
+    connection.execute(
+        text("SELECT set_config('app.current_center_id', :cid, true)"), {"cid": center_id}
+    )
+
+
 def get_db(request: Request) -> Generator[Session, None, None]:
     """Yield a DB session with Row-Level Security context set per transaction.
 
-    RLSContextMiddleware stores center_id (from JWT) in request.state.rls_center_id.
-    We pass it via SET LOCAL so Postgres tenant policies are activated automatically.
-    national_admin → '' → policy sees all rows.
+    RLSContextMiddleware stores center_id (from JWT) in request.state.rls_center_id;
+    `_apply_rls_center` re-applies it at the start of every transaction.
+    national_admin and anonymous public reads → '' → policy sees all rows.
     """
     db = SessionLocal()
-    center_id = getattr(request.state, "rls_center_id", "")
+    db.info[_RLS_CENTER_KEY] = getattr(request.state, "rls_center_id", "")
     try:
-        # `set_config(..., true)` y no `SET LOCAL ... = :cid`: psycopg 3 manda
-        # los parámetros aparte al servidor, y Postgres no los acepta en `SET`.
-        # El tercer argumento hace lo mismo que LOCAL: el valor muere con la
-        # transacción. tests/test_postgres_driver.py lo vigila contra un Postgres
-        # real, porque sobre SQLite no se puede ver.
-        db.execute(text("SELECT set_config('app.current_center_id', :cid, true)"), {"cid": center_id})
         yield db
     finally:
         db.close()
