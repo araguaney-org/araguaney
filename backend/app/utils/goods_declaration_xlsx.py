@@ -12,6 +12,7 @@ import io
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from app.utils.spreadsheet_safety import neutralize_formulas
 
 _COLS = (
     ("Descripción", 42),
@@ -97,5 +98,7 @@ def build_declaration_xlsx(doc: dict) -> bytes:
         row += 1
 
     buf = io.BytesIO()
+    # Lotes, unidades y referencias los escriben personas: nunca como fórmula.
+    neutralize_formulas(wb)
     wb.save(buf)
     return buf.getvalue()

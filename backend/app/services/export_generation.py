@@ -24,6 +24,7 @@ from app.utils.manifest import (
 from app.utils.manifest_xlsx import generate_manifest_xlsx
 from app.utils.pdf_labels import LabelData, generate_labels_pdf
 from app.utils.pdf_pallet_label import PalletLabelData, generate_pallet_label_pdf as _generate_pallet_label_pdf
+from app.utils.spreadsheet_safety import safe_csv_row
 
 
 def _build_shipment_manifest_data(db: Session, shipment_id: UUID) -> ManifestData:
@@ -235,7 +236,9 @@ def generate_report_export_csv(
     if rows:
         writer = csv.DictWriter(output, fieldnames=list(rows[0].keys()))
         writer.writeheader()
-        writer.writerows(rows)
+        # Lotes, productos y nombres los escriben personas: que Excel no los
+        # ejecute como fórmula al abrir el archivo.
+        writer.writerows(safe_csv_row(row) for row in rows)
     else:
         output.write("No data for the selected period.\n")
 
