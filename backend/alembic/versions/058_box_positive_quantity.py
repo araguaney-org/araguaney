@@ -1,9 +1,10 @@
-"""Cantidad y peso de caja positivos
+"""Peso de caja positivo
 
-Una caja con cantidad negativa se sellaba y restaba de los totales nacionales y
-de los manifiestos. El esquema ya lo rechaza con un 422; este CHECK lo repite
-en la base para que ningún camino futuro lo salte. Antes de aplicarlo se
-comprobó que ninguna caja existente lo viola.
+La cantidad de una caja ya tenía `CHECK (quantity > 0)` desde la migración 002,
+pero el esquema de entrada no lo validaba: una cantidad negativa llegaba a la
+base y respondía con un 500. El esquema ahora responde un 422 claro, y este
+CHECK agrega la regla que faltaba en la base, la del peso. Antes de aplicarlo se
+comprobó que ninguna caja existente la viola.
 
 Revision ID: 058
 Revises: 057
@@ -18,7 +19,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.create_check_constraint("ck_boxes_quantity_positive", "boxes", "quantity > 0")
     op.create_check_constraint(
         "ck_boxes_weight_positive", "boxes", "weight_kg IS NULL OR weight_kg > 0"
     )
@@ -26,4 +26,3 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_constraint("ck_boxes_weight_positive", "boxes", type_="check")
-    op.drop_constraint("ck_boxes_quantity_positive", "boxes", type_="check")

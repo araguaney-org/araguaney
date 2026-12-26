@@ -39,15 +39,15 @@ StrictDate = Annotated[date, Field(strict=False)]
 StrictDatetime = Annotated[datetime, Field(strict=False)]
 StrictDecimal = Annotated[Decimal, Field(strict=False)]
 
-# Cantidades y pesos físicos: siempre positivos y con un tope holgado. Una
-# cantidad negativa restaba de los totales nacionales y de los manifiestos; una
-# enorme reventaba en la base con un 500. La base lo repite con un CHECK.
+# Cantidades y pesos físicos: siempre positivos y con un tope holgado. Sin esto,
+# un valor fuera de rango llegaba a la base y respondía con un 500 (por el CHECK
+# o por desbordar la columna) en vez de un 422 claro.
 MAX_QUANTITY = 1_000_000
 MAX_WEIGHT_KG = Decimal("100000")
 PositiveQuantity = Annotated[int, Field(gt=0, le=MAX_QUANTITY)]
 PositiveWeightKg = Annotated[Decimal, Field(strict=False, gt=0, le=MAX_WEIGHT_KG)]
-# Tarimas y recepción: 0 se aceptaba antes y un cliente puede mandarlo como "sin
-# tara"; rechazarlo convertiría una captura sin conexión en rechazo definitivo.
+# Tarimas: 0 se aceptaba antes y un cliente puede mandarlo como "sin tara";
+# rechazarlo convertiría una captura sin conexión en rechazo definitivo.
 NonNegativeWeightKg = Annotated[Decimal, Field(strict=False, ge=0, le=MAX_WEIGHT_KG)]
 
 _COUNTRY_CODE_RE = re.compile(r"^[A-Z]{2}$")

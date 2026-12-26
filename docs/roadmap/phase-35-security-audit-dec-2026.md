@@ -67,7 +67,7 @@
 | 11 | Dar de alta un segundo factor cuando ya hay uno activo exige el factor actual | 🟡 Media | ✅ `/totp/setup` responde 409 con uno activo; reemplazarlo exige desactivarlo, y eso pide un código válido |
 | 12 | `must_change_password` se aplica en el servidor y la contraseña temporal caduca; la contraseña que elige Studio pasa la misma política | 🟡 Media | ✅ Vale 7 días (`app/services/temporary_password.py`); mientras esté pendiente, la API solo atiende lo necesario para cambiarla |
 | 13 | Cerrar el registro público heredado del boilerplate sin romper el contrato de `/v1`, y purgar las cuentas que nunca se verificaron | 🟡 Media | ✅ Responde 403 `REGISTRATION_CLOSED`; no había cuentas sin verificar que purgar |
-| 14 | Cantidades y pesos de caja positivos y con tope, en el esquema y con `CHECK` en la base | 🟡 Media | ✅ Migración 058; también los pesos de tarima y recepción |
+| 14 | Cantidades y pesos de caja positivos y con tope, en el esquema y con `CHECK` en la base | 🟡 Media | ✅ La cantidad ya tenía `CHECK` desde la migración 002 y un valor fuera de rango respondía 500; ahora el esquema responde 422, y la 058 agrega el `CHECK` del peso |
 | 15 | Escape de fórmulas en todos los XLSX y CSV exportados | 🟡 Media | ✅ `app/utils/spreadsheet_safety.py` |
 | 16 | Verificación de Turnstile también en el backend para las escrituras públicas, y una espera por destinatario antes de reenviar un correo | 🟡 Media | ✅ Las escrituras públicas que mandan correo pueden exigir la firma del servidor de Next, que verificó Turnstile; la espera se configura en el entorno. Ambas se encienden en la tarea 21 |
 | 17 | Ni datos personales ni tokens en alertas, Sentry y logs de acceso | 🟡 Media | ✅ `app/utils/redact.py`, `hide_parameters` y uvicorn sin log de acceso |

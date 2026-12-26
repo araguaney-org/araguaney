@@ -1,9 +1,9 @@
 """Cantidades y pesos de una caja: positivos y con tope.
 
-Una caja con cantidad negativa se sellaba y restaba de los totales nacionales y
-de los manifiestos; una cantidad enorme reventaba en Postgres con un 500. La
-regla vive en dos lugares a propósito: en el esquema, para responder un 422
-claro, y como CHECK en la base, para que ningún camino futuro la salte.
+La base ya rechazaba una cantidad no positiva (CHECK desde la migración 002),
+pero el esquema no: la petición llegaba a Postgres y respondía con un 500, igual
+que una cantidad enorme. Ahora el esquema responde un 422 claro, y el peso de la
+caja tiene también su CHECK en la base (migración 058).
 """
 
 import uuid
@@ -51,6 +51,8 @@ def test_a_normal_box_validates():
         lambda: PalletCloseIn(gross_weight_kg="-0.5"),
         lambda: PalletCloseIn(height_cm=-10),
         lambda: ReceptionPalletWeightIn(pallet_id=str(uuid.uuid4()), gross_weight_kg="-3"),
+        # La recepción exige peso mayor que 0 en la base desde la migración 041.
+        lambda: ReceptionPalletWeightIn(pallet_id=str(uuid.uuid4()), gross_weight_kg="0"),
     ],
 )
 def test_pallet_weights_cannot_be_negative(build):

@@ -36,8 +36,8 @@ class Box(Base):
         Index("ix_boxes_pt_status", "product_type_id", "status"),
         Index("ix_boxes_sealed_center_covering", "center_id", postgresql_include=["quantity", "weight_kg"], postgresql_where=(status == "SEALED"), sqlite_where=(status == "SEALED")),
         Index("ix_boxes_status", "status"),
-        # Una caja tiene algo dentro y, si se pesó, pesa algo. Una cantidad
-        # negativa restaba de los totales nacionales y de los manifiestos.
+        # Una caja tiene algo dentro y, si se pesó, pesa algo. La de cantidad
+        # viene de la migración 002; la de peso, de la 058.
         CheckConstraint("quantity > 0", name="ck_boxes_quantity_positive"),
         CheckConstraint("weight_kg IS NULL OR weight_kg > 0", name="ck_boxes_weight_positive"),
     )
