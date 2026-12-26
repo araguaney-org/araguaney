@@ -79,3 +79,16 @@ def test_a_box_in_transit_counts_nowhere_and_shows_apart(world):
     assert repo.summary_totals()["boxes_in_transit"] == 1
     assert repo.summary_totals(center_id=world.center_a.id)["boxes_in_transit"] == 1
     assert repo.summary_totals(center_id=world.center_b.id)["boxes_in_transit"] == 1
+
+
+def test_the_studio_center_view_does_not_count_a_box_in_transit(world):
+    from app.repositories.center_repository import CenterRepository
+
+    def sealed_at_a() -> int:
+        overview = CenterRepository(world.db).studio_overview()
+        row = next(r for r in overview if r["id"] == world.center_a.id)
+        return row["sealed_boxes"]
+
+    before = sealed_at_a()
+    _move(world, "IN_TRANSIT")
+    assert sealed_at_a() == before - 1

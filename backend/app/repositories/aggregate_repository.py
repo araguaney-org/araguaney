@@ -25,7 +25,7 @@ from app.models.product_type import ProductType
 from app.models.shipment import Shipment
 from app.models.transfer import Transfer, TransferItem
 from app.repositories.box_metrics import box_metric_conditions, in_transit
-from app.repositories.demo_centers import center_scope_conditions, real_centers_only
+from app.repositories.demo_centers import center_scope_conditions, exclude_demo_centers, real_centers_only
 
 
 class AggregateRepository:
@@ -168,6 +168,12 @@ class AggregateRepository:
         if center_id is not None:
             transit_q = transit_q.filter(
                 (Transfer.from_center_id == center_id) | (Transfer.to_center_id == center_id)
+            )
+        else:
+            # Como toda cifra nacional, sin centros de demostración en ningún lado.
+            transit_q = transit_q.filter(
+                exclude_demo_centers(Transfer.from_center_id),
+                exclude_demo_centers(Transfer.to_center_id),
             )
         boxes_in_transit = transit_q.scalar()
 
