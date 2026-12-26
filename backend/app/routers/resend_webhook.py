@@ -1,10 +1,9 @@
 import logging
 
-from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Request, Response
 
 from app.config import settings
-from app.database import get_db
+from app.database import SessionLocal
 from app.services.email_failure_service import EmailFailureService
 from app.utils.rate_limit import limiter
 
@@ -22,7 +21,7 @@ router = APIRouter(tags=["webhooks"])
 # de direcciones y comparten cubeta.
 @router.post("/webhooks/resend")
 @limiter.limit("600/minute")
-async def resend_webhook(request: Request, db: Session = Depends(get_db)) -> Response:
+async def resend_webhook(request: Request) -> Response:
     if not settings.resend_webhook_secret:
         logger.warning("Resend webhook hit but RESEND_WEBHOOK_SECRET is unset")
         return Response(status_code=503)
@@ -44,8 +43,11 @@ async def resend_webhook(request: Request, db: Session = Depends(get_db)) -> Res
 
     event_type = str(payload.get("type", ""))
     data = payload.get("data") or {}
+    # La sesión se abre solo con la firma ya verificada: abrirla antes le daba una
+    # conexión a la base a cualquiera que encontrara la URL.
     try:
-        EmailFailureService(db).record_event(event_type, headers["svix-id"], data)
+        with SessionLocal() as db:
+            EmailFailureService(db).record_event(event_type, headers["svix-id"], data)
     except Exception:  # noqa: BLE001 — never 500 on a bad payload (avoids retry storms)
         logger.exception("Resend webhook processing failed for %s", event_type)
 

@@ -37,8 +37,18 @@ from app.config import settings
 from app.utils.cloudflare import get_client_ip
 
 
+# Rutas de terceros exentas del modo Cloudflare-only (se autentican con su propia
+# firma). Su límite es un techo de gasto de la ruta, no uno por cliente: sin
+# pasar por Cloudflare, la IP que dicen traer se puede inventar, y con una cubeta
+# por IP bastaría con cambiarla en cada petición.
+_SHARED_BUCKET_PREFIXES = ("/webhooks/",)
+
+
 def rate_limit_key(request) -> str:
     """Clave de rate limiting: `user:<sub>` con token válido, `ip:<ip>` si no."""
+    path = request.url.path
+    if path.startswith(_SHARED_BUCKET_PREFIXES):
+        return f"route:{path}"
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):
         token = auth[len("Bearer "):].strip()
