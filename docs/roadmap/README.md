@@ -3,10 +3,10 @@
 ## Progreso general
 
 ```mermaid
-pie title Tareas completadas (649 tareas)
-    "Listas" : 627
-    "Pendientes" : 9
-    "Canceladas" : 13
+pie title Tareas completadas (658 tareas)
+    "Listas" : 632
+    "Pendientes" : 11
+    "Canceladas" : 15
 ```
 
 | Fase | Nombre | Listas | Pendientes | Canceladas | Progreso |
@@ -46,8 +46,9 @@ pie title Tareas completadas (649 tareas)
 | 32 | [Portugués (pt-BR) donde lo necesita la app](phase-32-portuguese.md) | 10 | 0 | 0 | ✅ 100% |
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 14 | 1 | 0 | 🟡 93% |
-| 35 | [Auditoría de seguridad de diciembre de 2026](phase-35-security-audit-dec-2026.md) | 19 | 2 | 0 | 🟡 90% |
-| **Total** | | **627** | **9** | **13** | **🟡 96%** |
+| 35 | [Auditoría de seguridad de diciembre de 2026](phase-35-security-audit-dec-2026.md) | 19 | 0 | 2 | ✅ 100% |
+| 36 | [Row-Level Security que de verdad filtra](phase-36-row-level-security.md) | 5 | 4 | 0 | 🟡 56% |
+| **Total** | | **632** | **11** | **15** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -56,6 +57,8 @@ pie title Tareas completadas (649 tareas)
 > en [`phase-13-compliance-legal.md`](phase-13-compliance-legal.md) por si se retoma algún día,
 > pero deja de contar como progreso pendiente. El Grupo A de esa misma fase (privacidad, lo que
 > aplica hoy) está completo.
+>
+> **Movidas (2), contadas como canceladas en la Fase 35:** las tareas 6 y 7 de esa fase (rol de base sin `BYPASSRLS` y políticas para las tablas nuevas) se volvieron la [Fase 36](phase-36-row-level-security.md), donde cuentan como pendientes.
 
 > **Pendientes (8), agrupadas por quién las destraba.** Solo una se cierra con código en
 > este repositorio.

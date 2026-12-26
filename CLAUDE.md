@@ -168,6 +168,17 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
     return stmt if center_id is None else stmt.where(self.model.center_id == center_id)
 ```
 
+**Segunda capa: Row-Level Security en Postgres** (Fases 10 y 36). Las políticas
+leen `app.current_center_id`: `*` ve todos los centros, un UUID solo ese, y vacío
+o sin valor no ve nada (falla cerrado). El valor sale de la **base**, no del token:
+`get_current_user` lo fija con `rls_center_for(user)`, y lo que no pasa por ahí
+(rutas públicas, el worker, scripts) ve todos los centros de forma explícita.
+Todo vive en `app/utils/rls.py`. Lo que cruza centros por diseño (recibir una
+transferencia) va dentro de `all_centers(db)`, **después** de que la aplicación
+validó quién puede hacerlo: `all_centers` no autoriza nada. Mientras la aplicación
+se conecte con un rol que se salta RLS, la capa existe pero no filtra; activarla
+es la Fase 36.
+
 **Separación lectura pública / escritura autenticada (anti-EDoS):**
 - *Lectura pública cacheable en el edge*: ficha de QR (caja/tarima), prioridades de las campañas públicas.
 - *Escritura/operación autenticada*: intake, sellado, paletizado, manifiesto. Rate-limited.

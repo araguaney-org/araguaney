@@ -1,0 +1,62 @@
+# Fase 36 — Row-Level Security que de verdad filtra
+
+> La Fase 10 agregó políticas de Row-Level Security como segunda capa del
+> aislamiento entre centros. La auditoría de diciembre de 2026 (Fase 35) encontró
+> que no filtraban nada: la aplicación se conecta a Postgres con un rol que se
+> las salta. El aislamiento lo sostiene la capa de aplicación, que aguantó en toda
+> la auditoría.
+>
+> Cambiar el rol sin preparación habría roto la operación: recibir una
+> transferencia la habría marcado recibida sin mover ninguna caja, todos los
+> exportes del worker habrían fallado, los escaneos de cajas de otros centros
+> desde la app habrían dado 404, y la caché pública de campañas se habría podido
+> envenenar. Esta fase hace la preparación y después el cambio, en ese orden.
+
+---
+
+## Decisiones
+
+1. **El centro de RLS sale de la base, no del token.** `get_current_user` lo fija
+   con `rls_center_for(user)` (`app/utils/rls.py`). Un claim viejo, de alguien a
+   quien movieron de centro, ya no amplía ni recorta lo que ve.
+2. **Valores explícitos.** `*` ve todos los centros, un UUID solo ese, y vacío o
+   sin valor no ve nada. Antes el vacío significaba "ver todo", y una conexión que
+   nadie configuró podía ver todo. Migración 060.
+3. **Lo que no es una persona de un centro ve todo de forma explícita:** las rutas
+   públicas (que nunca toman el centro del token, aunque lo traigan), el worker y
+   los scripts.
+4. **Lo que cruza centros por diseño se declara.** Recibir, crear y ver el detalle
+   de una transferencia corren dentro de `all_centers(db)`, después de que la
+   aplicación validó quién puede hacerlo.
+5. **Una administración nacional nunca tiene centro.** Con uno, `tenant_scope` la
+   dejaba ver todo pero RLS la habría limitado a uno. Lo exige un `CHECK` en la
+   base, y Studio lo respeta.
+6. **Nunca en `users` ni en `ai_usage`.** Los participantes de hilos y solicitudes
+   cruzan centros, y el tope de gasto de IA suma todos los centros: con RLS se
+   volvería un tope por centro.
+
+---
+
+## Tareas
+
+| # | Tarea | Prioridad | Estado |
+|---|-------|-----------|--------|
+| 1 | El centro de RLS sale de la base en `get_current_user`; rutas públicas, worker y scripts ven todo de forma explícita; se retira el middleware que lo leía del JWT | 🔴 Alta | ✅ |
+| 2 | Política con valores explícitos (`*`, UUID, vacío = nada) y comparación por `uuid` que puede usar el índice (migración 060) | 🔴 Alta | ✅ |
+| 3 | `CHECK` que impide una administración nacional con centro; Studio lo respeta | 🔴 Alta | ✅ |
+| 4 | Recibir, crear y ver una transferencia operan sobre los dos centros con `all_centers` | 🔴 Alta | ✅ |
+| 5 | Pruebas contra Postgres real con un rol sin privilegios: todo con `*`, un centro con su UUID, nada con vacío, y una inserción a otro centro rechazada | 🔴 Alta | ✅ |
+| 6 | Decidir cómo cuentan en los reportes de campaña las cajas recibidas por transferencia (hoy cuelgan de la captura del centro origen) | 🟡 Media | ⬜ |
+| 7 | Rol de aplicación en producción sin superusuario, sin `BYPASSRLS` y sin ser dueño de las tablas, para el backend y el worker; las migraciones siguen con el rol dueño | 🔴 Alta | ⬜ |
+| 8 | Políticas para las tablas que cuelgan de las cuatro actuales: eventos, recepciones, incidentes, revisiones de riesgo, reservas de código y transferencias (origen o destino) | 🟡 Media | ⬜ |
+| 9 | Donantes y donaciones, con búsquedas por código mediante funciones acotadas: cualquier centro puede recibir una donación escaneando su código | 🟡 Media | ⬜ |
+
+---
+
+## Verificación
+
+- `tests/test_postgres_driver.py`: la política contra un Postgres real con un rol
+  `NOSUPERUSER NOBYPASSRLS`, y la restricción de la administración nacional. El
+  CI se conecta como superusuario, así que las pruebas cambian de rol dentro de
+  una transacción que se revierte.
+- `tests/test_rls_center.py`: qué centro le toca a cada tipo de cuenta.

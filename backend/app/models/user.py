@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import BigInteger, Boolean, Column, ForeignKey, Integer, String, DateTime
+from sqlalchemy import BigInteger, Boolean, CheckConstraint, Column, ForeignKey, Integer, String, DateTime
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.database import Base
@@ -7,6 +7,14 @@ from app.database import Base
 
 class User(Base):
     __tablename__ = "users"
+    # Una administración nacional ve todos los centros: con un centro asignado,
+    # `tenant_scope` la dejaba ver todo y RLS la habría limitado a uno (Fase 36).
+    __table_args__ = (
+        CheckConstraint(
+            "center_role IS DISTINCT FROM 'national_admin' OR center_id IS NULL",
+            name="ck_users_national_admin_without_center",
+        ),
+    )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email = Column(String, unique=True, nullable=False, index=True)

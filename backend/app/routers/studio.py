@@ -99,7 +99,11 @@ def create_user(
     if data.center_role not in CENTER_ROLES:
         raise api_error("INVALID_ROLE", "Rol de centro inválido", field="center_role")
     ensure_can_assign_role(admin, data.center_role)
-    center_id = resolve_center_id(admin, data.center_id)
+    # Una administración nacional ve todos los centros: nunca lleva uno (Fase 36,
+    # y la base lo exige con un CHECK).
+    center_id = (
+        None if data.center_role == "national_admin" else resolve_center_id(admin, data.center_id)
+    )
 
     repo = UserRepository(db)
     if repo.email_exists(data.email):
@@ -202,6 +206,14 @@ def patch_user(
         user.center_id = data.center_id
     if data.center_role is not None:
         user.center_role = data.center_role
+    if user.center_role == "national_admin" and user.center_id is not None:
+        if data.center_id is not None:
+            raise api_error(
+                "NATIONAL_ADMIN_WITHOUT_CENTER",
+                "Una administración nacional no tiene centro",
+                field="center_id",
+            )
+        user.center_id = None
     if data.is_active is not None:
         if data.is_active != user.is_active:
             # Quién desactivó: la coordinación no puede deshacerlo desde su centro.
