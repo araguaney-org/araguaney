@@ -42,10 +42,16 @@ updates:
       day: "monday"
     open-pull-requests-limit: 1
 
-  # Imagen base del backend, fijada por digest en backend/Dockerfile
+  # Imagen base del backend, fijada por digest en backend/Dockerfile. Solo el
+  # digest nuevo de la misma versión (parches de seguridad de la imagen):
+  # cambiar de versión de Python es un trabajo aparte, con las pruebas y el CI
+  # corriendo en la versión nueva.
   - package-ecosystem: "docker"
     directory: "/backend"
     schedule:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
