@@ -86,7 +86,9 @@ async def read_label(
     vida útil. Diccionario vacío si la capacidad está apagada, sin presupuesto o
     el proveedor no responde: se teclea como siempre.
     """
-    contents = await file.read()
+    # Se lee con tope: un archivo enorme no llega entero a memoria. Un byte de
+    # más basta para que `extract_from_bytes` lo rechace por tamaño.
+    contents = await file.read(label_ocr.MAX_IMAGE_BYTES + 1)
     campos = label_ocr.extract_from_bytes(
         db,
         contents,

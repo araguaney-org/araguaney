@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from app.schemas.auth import check_password_strength
 from app.schemas._base import StrictModel, StrictORMModel, StrictUUID, validate_country_code
@@ -122,12 +122,13 @@ class RequestMatchOut(StrictModel):
 
 
 class RequestCreate(StrictModel):
-    title: str
-    description: str
+    # Con tope: la descripción entera va al modelo de IA en cada emparejamiento.
+    title: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1, max_length=5000)
 
 
 class RequestMessageCreate(StrictModel):
-    body: str
+    body: str = Field(min_length=1, max_length=5000)
 
 
 class RequestStatusPatch(StrictModel):

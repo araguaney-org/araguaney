@@ -115,6 +115,15 @@ class IntakeService(BaseService):
                         f"No existe el tipo de producto {bd.product_type_id}",
                         status_code=400,
                     )
+                if pt.campaign_id is not None and pt.campaign_id != campaign_id:
+                    # La misma regla que el catálogo que ve el cliente, también
+                    # el offline (CLAUDE.md, captura sin conexión, invariante 2):
+                    # un producto de otra campaña no se captura en esta.
+                    raise api_error(
+                        "PRODUCT_TYPE_NOT_IN_CAMPAIGN",
+                        f"El tipo de producto {bd.product_type_id} no pertenece a esta campaña",
+                        status_code=400,
+                    )
                 product_types[bd.product_type_id] = pt
 
         # Pre-registro que originó esta captura, si viene de un QR de donación.

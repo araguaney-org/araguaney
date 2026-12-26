@@ -163,16 +163,22 @@ def test_the_migration_adds_the_column_false_by_default():
 # ── Lo público ───────────────────────────────────────────────────────────────
 
 def test_public_needs_ignores_demo_stock(world):
+    # La ruta pública ya no publica inventario (Fase 35); la regla de dejar fuera
+    # la demo vive en el repositorio y se verifica ahí.
     response = world["client"].get("/v1/public/needs")
     assert response.status_code == 200
-    rows = response.json()["by_category"]
-    assert _units(rows) == 2 * _REAL_UNITS
+    assert response.json()["by_category"] == []
+    repo = AggregateRepository(world["sessions"]())
+    assert _units(repo.needed_by_category()) == 2 * _REAL_UNITS
 
 
 def test_public_campaign_needs_ignore_demo_stock(world):
     response = world["client"].get("/v1/public/campaigns/terremoto")
     assert response.status_code == 200
-    assert _units(response.json()["by_category"]) == 2 * _REAL_UNITS
+    assert response.json()["by_category"] == []
+    repo = AggregateRepository(world["sessions"]())
+    campaign_id = world["ids"]["campaign"]
+    assert _units(repo.needed_by_category(campaign_id=campaign_id)) == 2 * _REAL_UNITS
 
 
 def test_public_center_list_does_not_offer_demo_centers(world):
@@ -327,7 +333,7 @@ def test_unmarking_brings_the_center_back(world):
     demo = world["ids"]["demo"]
     response = world["client"].patch(f"/v1/studio/centers/{demo}", json={"is_demo": False})
     assert response.status_code == 200
-    rows = world["client"].get("/v1/public/needs").json()["by_category"]
+    rows = AggregateRepository(world["sessions"]()).needed_by_category()
     assert _units(rows) == 2 * (_REAL_UNITS + _DEMO_UNITS)
 
 

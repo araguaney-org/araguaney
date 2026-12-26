@@ -210,8 +210,10 @@ def qr_ficha(
             campaign_name=campaign.name if campaign else None,
             sealed_at=box.sealed_at,
             created_at=box.created_at,
+            # Sin la nota: es texto libre del panel (puede llevar UUID internos o
+            # nombres) y la ficha la ve cualquiera con el código.
             events=[QrEventOut(from_status=e.from_status, to_status=e.to_status,
-                               milestone=e.milestone, note=e.note, ts=e.ts) for e in events],
+                               milestone=e.milestone, note=None, ts=e.ts) for e in events],
             delivered=entrega.delivered,
             delivered_at=entrega.delivered_at,
         )
@@ -270,8 +272,10 @@ def qr_ficha(
                 )
                 for b, pt in box_rows
             ],
+            # Sin la nota: es texto libre del panel (puede llevar UUID internos o
+            # nombres) y la ficha la ve cualquiera con el código.
             events=[QrEventOut(from_status=e.from_status, to_status=e.to_status,
-                               milestone=e.milestone, note=e.note, ts=e.ts) for e in events],
+                               milestone=e.milestone, note=None, ts=e.ts) for e in events],
             delivered=entrega.delivered,
             delivered_at=entrega.delivered_at,
         )
@@ -312,8 +316,9 @@ def public_needs(
             headers={"Cache-Control": f"public, max-age={_PUBLIC_TTL}, s-maxage={_PUBLIC_TTL}, stale-while-revalidate=60"},
         )
 
-    repo = AggregateRepository(db)
-    payload = PublicNeedsOut(by_category=repo.needed_by_category())
+    # Vacío a propósito: las páginas públicas enseñan prioridades, nunca
+    # inventario (CLAUDE.md §7). La forma se conserva por el contrato de `/v1`.
+    payload = PublicNeedsOut(by_category=[])
     serialized = payload.model_dump_json()
     cache.set(cache_key, serialized, ttl=_PUBLIC_TTL)
     return JSONResponse(
@@ -414,7 +419,6 @@ def public_campaign_detail(
     if not campaign or not campaign.is_active or not campaign.is_public or campaign.is_general:
         raise api_error("NOT_FOUND", "Campaign not found", status_code=404)
 
-    repo = AggregateRepository(db)
     payload = PublicCampaignOut(
         slug=campaign.slug,
         name=campaign.name,
@@ -422,7 +426,8 @@ def public_campaign_detail(
         destination_country=campaign.destination_country,
         start_date=campaign.start_date,
         end_date=campaign.end_date,
-        by_category=repo.needed_by_category(campaign_id=campaign.id),
+        # Vacío a propósito: prioridades, nunca inventario (CLAUDE.md §7).
+        by_category=[],
         centers=[
             PublicCampaignCenterOut(name=c.name, state_name=c.state_name, country_code=c.country_code)
             for c in CenterRepository(db).find_public_for_campaign(campaign.id)
