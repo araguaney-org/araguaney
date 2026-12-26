@@ -13,6 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Solo lectura: ningún job escribe en el repositorio, y un token con menos
+# permisos limita lo que haría una dependencia o una acción comprometida.
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -50,7 +55,7 @@ jobs:
           # httpx2: el TestClient de Starlette lo pide; con `httpx` solo da un
           # aviso de obsolescencia. `httpx` sigue en requirements.txt porque lo
           # usan los clientes salientes de la aplicación.
-          pip install pytest pytest-asyncio httpx2 pypdf
+          pip install pytest==9.1.1 pytest-asyncio==1.4.0 httpx2==2.18.2 pypdf==6.15.0
       # Las migraciones corren completas contra Postgres, y los modelos tienen que
       # coincidir con el esquema que dejan: si no, `alembic revision
       # --autogenerate` propone cambios que nadie pidió (borrar índices de

@@ -13,6 +13,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Solo lectura: ningún job escribe en el repositorio, y un token con menos
+# permisos limita lo que haría una dependencia o una acción comprometida.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest

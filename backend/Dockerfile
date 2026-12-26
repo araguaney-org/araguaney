@@ -1,11 +1,13 @@
+# Imagen base fijada por digest: la etiqueta `3.12-slim` se mueve sola, el digest
+# no. Dependabot (ecosistema docker) propone el nuevo cuando sale un parche.
 # ---- builder: installs deps (may pull build tools) ----
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS builder
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 # ---- final: clean slim image, no build artifacts ----
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 WORKDIR /app
 
 # System deps required by WeasyPrint (manifest PDF generation)
@@ -15,6 +17,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /install /usr/local
 COPY . .
+
+# La aplicación no corre como root: una falla en WeasyPrint o en cualquier
+# dependencia queda dentro de un usuario sin privilegios. Los archivos siguen
+# siendo de root y solo legibles para él; lo único que escribe es /tmp y su
+# propio HOME (la caché de fuentes de fontconfig).
+RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin app
+USER app
 
 # Run Alembic migrations before starting the server.
 # The retry loop handles the rare case where the DB isn't ready yet at container start.
