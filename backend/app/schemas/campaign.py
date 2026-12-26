@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from app.schemas._base import (
     StrictModel,
@@ -14,11 +14,17 @@ from app.schemas._base import (
 )
 
 
+# Topes para los textos que la página pública enseña y que viajan en el JSON-LD.
+# Holgados a propósito: frenan basura y abuso, no un nombre largo legítimo.
+CAMPAIGN_NAME_MAX = 150
+CAMPAIGN_DESCRIPTION_MAX = 2000
+
+
 class CampaignCreate(StrictModel):
-    name: str
+    name: str = Field(min_length=1, max_length=CAMPAIGN_NAME_MAX)
     origin_country: str | None = None
     destination_country: str | None = None
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=CAMPAIGN_DESCRIPTION_MAX)
     start_date: StrictDate | None = None
     end_date: StrictDate | None = None
     # Optional: every active user of these centers is added as a campaign
@@ -35,10 +41,10 @@ class CampaignCreate(StrictModel):
 
 
 class CampaignUpdate(StrictModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=CAMPAIGN_NAME_MAX)
     origin_country: str | None = None
     destination_country: str | None = None
-    description: str | None = None
+    description: str | None = Field(default=None, max_length=CAMPAIGN_DESCRIPTION_MAX)
     start_date: StrictDate | None = None
     end_date: StrictDate | None = None
     is_active: bool | None = None
