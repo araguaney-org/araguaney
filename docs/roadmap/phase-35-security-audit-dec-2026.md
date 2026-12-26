@@ -64,16 +64,17 @@
 | 8 | IP del visitante firmada en las llamadas del servidor de Next; límite de IPv6 por /64 | 🔴 Alta | ✅ |
 | 9 | Definir `INTERNAL_API_SECRET` en Vercel con el mismo valor que en Railway (activa la tarea 8) | 🔴 Alta | ✅ 2026-12-26: copiado de Railway sin exponerlo y frontend de producción redesplegado |
 | 10 | Los tokens de restablecimiento de contraseña se guardan con hash, como los demás | 🟢 Baja | ✅ |
-| 11 | Dar de alta un segundo factor cuando ya hay uno activo exige el factor actual | 🟡 Media | ⬜ |
-| 12 | `must_change_password` se aplica en el servidor y la contraseña temporal caduca; la contraseña que elige Studio pasa la misma política | 🟡 Media | ⬜ |
-| 13 | Cerrar el registro público heredado del boilerplate sin romper el contrato de `/v1`, y purgar las cuentas que nunca se verificaron | 🟡 Media | ⬜ |
-| 14 | Cantidades y pesos de caja positivos y con tope, en el esquema y con `CHECK` en la base | 🟡 Media | ⬜ |
-| 15 | Escape de fórmulas en todos los XLSX y CSV exportados | 🟡 Media | ⬜ |
-| 16 | Verificación de Turnstile también en el backend para las escrituras públicas, y una espera por destinatario antes de reenviar un correo | 🟡 Media | ⬜ |
-| 17 | Ni datos personales ni tokens en alertas, Sentry y logs de acceso | 🟡 Media | ⬜ |
-| 18 | Plazo de conservación, purga y fila en el aviso de privacidad para las solicitudes de centro | 🟡 Media | ⬜ |
-| 19 | El webhook de correo verifica la firma antes de abrir una sesión de base | 🟡 Media | ⬜ |
+| 11 | Dar de alta un segundo factor cuando ya hay uno activo exige el factor actual | 🟡 Media | ✅ `/totp/setup` responde 409 con uno activo; reemplazarlo exige desactivarlo, y eso pide un código válido |
+| 12 | `must_change_password` se aplica en el servidor y la contraseña temporal caduca; la contraseña que elige Studio pasa la misma política | 🟡 Media | ✅ Vale 7 días (`app/services/temporary_password.py`); mientras esté pendiente, la API solo atiende lo necesario para cambiarla |
+| 13 | Cerrar el registro público heredado del boilerplate sin romper el contrato de `/v1`, y purgar las cuentas que nunca se verificaron | 🟡 Media | ✅ Responde 403 `REGISTRATION_CLOSED`; no había cuentas sin verificar que purgar |
+| 14 | Cantidades y pesos de caja positivos y con tope, en el esquema y con `CHECK` en la base | 🟡 Media | ✅ Migración 058; también los pesos de tarima y recepción |
+| 15 | Escape de fórmulas en todos los XLSX y CSV exportados | 🟡 Media | ✅ `app/utils/spreadsheet_safety.py` |
+| 16 | Verificación de Turnstile también en el backend para las escrituras públicas, y una espera por destinatario antes de reenviar un correo | 🟡 Media | ✅ Las escrituras públicas que mandan correo pueden exigir la firma del servidor de Next, que verificó Turnstile; la espera se configura en el entorno. Ambas se encienden en la tarea 21 |
+| 17 | Ni datos personales ni tokens en alertas, Sentry y logs de acceso | 🟡 Media | ✅ `app/utils/redact.py`, `hide_parameters` y uvicorn sin log de acceso |
+| 18 | Plazo de conservación, purga y fila en el aviso de privacidad para las solicitudes de centro | 🟡 Media | ✅ Sin confirmar, 7 días; rechazadas, 90 días tras la decisión |
+| 19 | El webhook de correo verifica la firma antes de abrir una sesión de base | 🟡 Media | ✅ Y una sola cubeta del límite por ruta de webhook |
 | 20 | Lote de higiene: respuestas de login uniformes, endurecimiento de TOTP, arranque que falle sin `ENCRYPTION_KEY`, listados que usan `tenant_scope`, adjuntos solo en hilos con acceso, ficha pública por QR más corta, contenedor sin root y CI con permisos mínimos | 🟢 Baja | ⬜ |
+| 21 | Encender en Railway `REQUIRE_SIGNED_PUBLIC_WRITES` cuando el log confirme que la firma de producción se valida, y definir `EMAIL_RESEND_COOLDOWN_MINUTES` (el valor vive solo en el entorno) | 🟡 Media | ⬜ |
 
 **Decisión pendiente:** si la administración nacional gestiona solo los centros
 de su país. Las invitaciones y solicitudes ya lo limitan por país; Studio y el

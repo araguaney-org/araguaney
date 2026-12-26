@@ -688,6 +688,16 @@ miró.** Ninguna capacidad decide, rechaza, asigna ni despacha.
   2FA está firmado con la misma llave.
 - JSON-LD en el frontend: siempre con `<JsonLd>` (que serializa con
   `src/lib/json-ld.ts`), nunca con `JSON.stringify` dentro de un `<script>`.
+- Toda contraseña temporal se emite con `temporary_password_deadline()`
+  (`app/services/temporary_password.py`): caduca, y mientras esté pendiente la API
+  solo atiende lo necesario para cambiarla.
+- Una escritura pública nueva que mande correo lleva
+  `dependencies=[Depends(require_signed_frontend)]`: solo el servidor de Next, que
+  ya verificó Turnstile, puede llamarla.
+- Lo que va a Slack, a un log o a Sentry pasa por `redact` (`app/utils/redact.py`):
+  la ruta puede llevar un token y un error puede llevar un correo.
+- Toda hoja que se exporte pasa por `neutralize_formulas` o `safe_csv_row`
+  (`app/utils/spreadsheet_safety.py`): lo que escribe una persona nunca es fórmula.
 
 ### Frontend
 
