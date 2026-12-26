@@ -62,7 +62,7 @@
 | 6 | Rol de aplicación propio en producción, sin superusuario ni `BYPASSRLS` y sin ser dueño de las tablas; las migraciones siguen con el rol dueño. Probar antes contra un Postgres con RLS activo: hay lecturas legítimas entre centros (transferencias, donaciones dirigidas a otro centro) | 🔴 Alta | ⬜ |
 | 7 | Políticas de RLS para las tablas con centro creadas después de la migración 016, empezando por las que guardan datos de donantes | 🔴 Alta | ⬜ |
 | 8 | IP del visitante firmada en las llamadas del servidor de Next; límite de IPv6 por /64 | 🔴 Alta | ✅ |
-| 9 | Definir `INTERNAL_API_SECRET` en Vercel con el mismo valor que en Railway (activa la tarea 8) | 🔴 Alta | ⬜ |
+| 9 | Definir `INTERNAL_API_SECRET` en Vercel con el mismo valor que en Railway (activa la tarea 8) | 🔴 Alta | ✅ 2026-12-26: copiado de Railway sin exponerlo y frontend de producción redesplegado |
 | 10 | Los tokens de restablecimiento de contraseña se guardan con hash, como los demás | 🟢 Baja | ✅ |
 | 11 | Dar de alta un segundo factor cuando ya hay uno activo exige el factor actual | 🟡 Media | ⬜ |
 | 12 | `must_change_password` se aplica en el servidor y la contraseña temporal caduca; la contraseña que elige Studio pasa la misma política | 🟡 Media | ⬜ |
