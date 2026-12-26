@@ -18,6 +18,9 @@ def _request(headers: dict | None = None, ip: str = "203.0.113.7"):
     return SimpleNamespace(
         headers=SimpleNamespace(get=(headers or {}).get),
         client=SimpleNamespace(host=ip),
+        # La clave mira la ruta: los webhooks comparten una cubeta por ruta.
+        url=SimpleNamespace(path="/v1/auth/login"),
+        method="POST",
     )
 
 
