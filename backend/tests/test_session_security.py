@@ -517,3 +517,22 @@ def test_wrong_totp_codes_count_towards_the_account_lockout(ctx):
     db.close()
     assert locked_until is not None
     assert _login(api).status_code == 429
+
+
+def test_a_locked_account_cannot_keep_guessing_with_its_partial_token(ctx):
+    """El token parcial dura minutos: el bloqueo tiene que valer también ahí."""
+    import pyotp
+
+    from app.services import auth_service
+
+    api, make_session = ctx
+    user_id, _ = _seed(make_session)
+    secret = _enable_real_totp(make_session, user_id)
+    partial = _login(api).json()["partial_token"]
+
+    for _ in range(auth_service._LOCKOUT_THRESHOLD):
+        api.post("/v1/auth/totp/challenge", json={"partial_token": partial, "code": "000000"})
+
+    after_lock = api.post("/v1/auth/totp/challenge",
+                          json={"partial_token": partial, "code": pyotp.TOTP(secret).now()})
+    assert after_lock.status_code == 429

@@ -68,14 +68,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-        client_ip = get_client_ip(request)
-        if client_ip not in self._allowed:
-            logger.warning("Admin access denied for IP %s on %s", client_ip, redact(request.url.path))
-            return Response(content="Forbidden", status_code=403)
-
-        return await call_next(request)
-
-
 class RLSContextMiddleware(BaseHTTPMiddleware):
     """Decode JWT from Authorization header and store center_id in request.state.
 

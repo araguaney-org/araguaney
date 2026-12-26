@@ -49,7 +49,9 @@ class IntakeCreate(StrictModel):
     # usa `donor`. El texto libre historico sigue visible en el detalle.
     # Topes holgados (Fase 35): frenan basura y abuso, no una captura real.
     donante_libre: str | None = Field(default=None, max_length=500)
-    notes: str | None = Field(default=None, max_length=2000)
+    # Holgado: al recibir una donación pre-registrada, el panel prellena las
+    # notas con un renglón por producto (hasta 50 de 200 caracteres).
+    notes: str | None = Field(default=None, max_length=15000)
     boxes: list[BoxDraft] = Field(max_length=1000)
     # Only honored for national_admin (no home center) — coordinator/volunteer
     # always use their own center_id, this field is ignored for them.

@@ -23,7 +23,7 @@ def _box() -> dict:
 @pytest.mark.parametrize(
     "build",
     [
-        lambda: IntakeCreate(boxes=[_box()], notes="x" * 2001),
+        lambda: IntakeCreate(boxes=[_box()], notes="x" * 15001),
         lambda: IntakeCreate(boxes=[_box()], donante_libre="x" * 501),
         lambda: IntakeCreate(boxes=[_box()] * 1001),
         lambda: IntakeCreate(boxes=[{**_box(), "batch": "x" * 101}]),
