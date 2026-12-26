@@ -34,7 +34,7 @@ with tests is far more likely to be merged quickly than a large one.
 cd backend
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-pip install pytest pytest-asyncio httpx
+pip install pytest pytest-asyncio httpx2 pypdf
 python -m pytest -q          # 1000+ tests, no external services
 ```
 
