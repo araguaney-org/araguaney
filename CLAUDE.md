@@ -170,8 +170,10 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
 
 **Segunda capa: Row-Level Security en Postgres** (Fases 10 y 36). Cubre las
 tablas con centro (`boxes`, `intakes`, `pallets`, `shipments`, revisiones de
-riesgo, reservas de código), las transferencias (origen o destino) y lo que
-cuelga de ellas: una fila hija se ve si se ve su padre. Las políticas
+riesgo, reservas de código), las transferencias (origen o destino), las
+donaciones (centro elegido o el que la recibió) y sus donantes, y lo que
+cuelga de ellas: una fila hija se ve si se ve su padre. Abrir o recibir una
+donación por su código cruza centros a propósito (`DonationService.find_for_center`). Las políticas
 leen `app.current_center_id`: `*` ve todos los centros, un UUID solo ese, y vacío
 o sin valor no ve nada (falla cerrado). El valor sale de la **base**, no del token:
 `get_current_user` lo fija con `rls_center_for(user)`, y lo que no pasa por ahí

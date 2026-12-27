@@ -151,10 +151,8 @@ class DonationPhotoService(BaseService):
 
     def center_url(self, code: str, photo_id: UUID) -> str:
         """Enlace firmado para el centro que abre el detalle de la donación."""
-        donation = DonationRepository(self.db).find_by_code(code)
-        if donation is None or donation.status in ("PENDING_EMAIL", "EXPIRED"):
-            raise api_error("NOT_FOUND", "Donación no encontrada", status_code=404)
-        return self._url_for(donation, photo_id)
+        # Cualquier centro puede abrir el código: la búsqueda cruza centros.
+        return self._url_for(DonationService(self.db).find_for_center(code), photo_id)
 
     def _url_for(self, donation, photo_id: UUID) -> str:
         self._require_r2()

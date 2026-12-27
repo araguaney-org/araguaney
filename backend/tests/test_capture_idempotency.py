@@ -212,3 +212,25 @@ def test_a_key_from_another_center_does_not_leak_its_capture(db, mundo):
 
     assert db.query(Intake).count() == 1
     assert db.get(Intake, ajena.id).center_id == OTHER_CENTER
+
+
+def test_retrying_a_capture_with_an_identified_donor_returns_the_donor(db, mundo):
+    """El reintento de una captura con donante responde con el mismo donante.
+
+    La segunda llamada no trae el donante resuelto: lo lee de la base a partir
+    del intake que ya existía.
+    """
+    from app.schemas.donor import DonorInput
+
+    llave = uuid4()
+    captura = _captura(mundo, llave).model_copy(
+        update={"donor": DonorInput(first_name="Ana", last_name="Pérez")}
+    )
+    servicio = IntakeService(db)
+
+    primera = servicio.create(captura, CENTER, USER)
+    db.expunge_all()
+    segunda = servicio.create(captura, CENTER, USER)
+
+    assert segunda.donor is not None
+    assert segunda.donor.id == primera.donor.id

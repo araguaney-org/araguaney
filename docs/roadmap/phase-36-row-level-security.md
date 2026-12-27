@@ -34,7 +34,11 @@
 6. **Una fila hija se ve si se ve su padre.** Eventos, recepción, incidentes y
    partidas no repiten la regla del centro: su política consulta al padre, y esa
    consulta pasa por la política del padre. Con `*` no se consulta.
-7. **Nunca en `users` ni en `ai_usage`.** Los participantes de hilos y solicitudes
+7. **El código de una donación es lo que la abre.** Cualquier centro puede
+   recibirla, no solo el que la persona eligió: elegir es intención, no destino
+   (Fase 18). La búsqueda por código exacto cruza centros de forma declarada y
+   no lista nada; una vez recibida, la donación es del centro que la recibió.
+8. **Nunca en `users` ni en `ai_usage`.** Los participantes de hilos y solicitudes
    cruzan centros, y el tope de gasto de IA suma todos los centros: con RLS se
    volvería un tope por centro.
 
@@ -52,7 +56,7 @@
 | 6 | Decidir cómo cuentan en los reportes de campaña las cajas recibidas por transferencia (hoy cuelgan de la captura del centro origen) | 🟡 Media | ✅ Decidido con la operación: cuentan en el destino al recibirlas; en tránsito no cuentan en ningún centro y se muestran aparte; el origen conserva el registro. La campaña viaja con la caja (`boxes.campaign_id`, migración 061) y toda métrica usa `box_metric_conditions` |
 | 7 | Rol de aplicación en producción sin superusuario, sin `BYPASSRLS` y sin ser dueño de las tablas, para el backend y el worker; las migraciones siguen con el rol dueño | 🔴 Alta | ✅ 2026-12-27. Entra por PgBouncer (verificador SCRAM, sin contraseña en claro en la configuración del pooler); solo `SELECT/INSERT/UPDATE/DELETE`, con privilegios por defecto para las tablas futuras. Ensayado antes del cambio: `*` ve todo, un UUID solo su centro, vacío nada, y mover una caja a otro centro, escribir en `alembic_version` o hacer DDL dan 42501 |
 | 8 | Políticas para las tablas que cuelgan de las cuatro actuales: eventos, recepciones, incidentes, revisiones de riesgo, reservas de código y transferencias (origen o destino) | 🟡 Media | ✅ Migración 062, en 12 tablas. Las que tienen centro propio usan la misma regla; las transferencias las ven origen y destino; las hijas se ven si se ve su padre (`EXISTS` que pasa por la política del padre), así que una caja transferida se lleva su historial. Ensayada en producción dentro de una transacción revertida antes del merge |
-| 9 | Donantes y donaciones, con búsquedas por código mediante funciones acotadas: cualquier centro puede recibir una donación escaneando su código | 🟡 Media | ⬜ |
+| 9 | Donantes y donaciones, con búsquedas por código mediante funciones acotadas: cualquier centro puede recibir una donación escaneando su código | 🟡 Media | ✅ Migración 063, en 5 tablas. Una donación la ven el centro que la recibió y el que la persona eligió (este, solo una vez confirmada); renglones, fotos y eventos, si se ve la donación; un donante, el centro que lo capturó y el de cualquier donación suya que ese centro vea. Abrir y recibir por código cruzan centros dentro de `all_centers`, acotados al código exacto (`DonationService.find_for_center`), igual que el aviso por correo de un envío que lleva cajas transferidas. Ensayada en producción con datos sintéticos dentro de una transacción revertida |
 
 ---
 
@@ -71,7 +75,9 @@
 
 - `tests/test_postgres_driver.py`: la política contra un Postgres real con un rol
   `NOSUPERUSER NOBYPASSRLS` (las cuatro tablas con centro y las 12 de la migración
-  062: dueño, destino de una transferencia, centro ajeno y vacío), y la restricción
+  062: dueño, destino de una transferencia, centro ajeno y vacío; las 5 de donantes
+  y donaciones de la 063, y un tercer centro que abre y recibe una donación por su
+  código con el servicio real), y la restricción
   de la administración nacional. El
   CI se conecta como superusuario, así que las pruebas cambian de rol dentro de
   una transacción que se revierte.

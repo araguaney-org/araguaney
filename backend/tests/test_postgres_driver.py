@@ -407,3 +407,254 @@ def test_the_destination_cannot_put_a_box_in_a_second_active_transfer(child_worl
         assert raised.value.detail["code"] == "BOX_IN_TRANSFER"
     finally:
         db.close()
+
+
+# ── Donantes y donaciones (migración 063) ────────────────────────────────────
+
+_DONATION_TABLES = ("donations", "donation_items", "donation_photos", "donation_events", "donors")
+
+
+@pytest.fixture
+def donation_world():
+    """Una donación de autoservicio que eligió el centro A, otra que eligió A pero
+    nadie confirmó, un donante capturado por A y otro capturado por B. C no tiene
+    relación con nada."""
+    import uuid
+
+    engine = create_engine(sqlalchemy_url(PG_URL))
+    connection = engine.connect()
+    transaction = connection.begin()
+    ids = {k: uuid.uuid4() for k in ("a", "b", "c", "self_donor", "a_donor", "b_donor",
+                                     "pending_donor", "donation", "pending")}
+    ids["code"] = f"DN-RLS{uuid.uuid4().hex[:6].upper()}"
+    rows: dict[str, uuid.UUID] = {}
+
+    def run(sql, **params):
+        connection.execute(text(sql), params)
+
+    def add(table, sql, **params):
+        rows[table] = uuid.uuid4()
+        run(sql, id=rows[table], **params)
+
+    run(f"CREATE ROLE {_PROBE_ROLE} NOSUPERUSER NOBYPASSRLS")
+    run(f"GRANT USAGE ON SCHEMA public TO {_PROBE_ROLE}")
+    # Todas las tablas: la política es lo que se prueba, no los permisos.
+    run(f"GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {_PROBE_ROLE}")
+    run("INSERT INTO centers (id, name) VALUES (:a, 'A'), (:b, 'B'), (:c, 'C')",
+        a=ids["a"], b=ids["b"], c=ids["c"])
+    run("INSERT INTO donors (id, source, center_id, first_name, last_name, email) "
+        "VALUES (:s, 'self', NULL, 'Ana', 'Auto', 'ana@rls.test'), "
+        "(:da, 'center', :a, 'Beto', 'Mostrador', NULL), "
+        "(:db, 'center', :b, 'Carla', 'Mostrador', NULL), "
+        "(:dp, 'self', NULL, 'Dora', 'Pendiente', 'dora@rls.test')",
+        s=ids["self_donor"], da=ids["a_donor"], db=ids["b_donor"], dp=ids["pending_donor"],
+        a=ids["a"], b=ids["b"])
+    run("INSERT INTO donations (id, code, donor_id, intended_center_id, status) "
+        "VALUES (:id, :code, :d, :a, 'PENDING_EMAIL')",
+        id=ids["pending"], code=f"DN-RLP{uuid.uuid4().hex[:6].upper()}", d=ids["pending_donor"], a=ids["a"])
+    run("INSERT INTO donations (id, code, donor_id, intended_center_id, status) "
+        "VALUES (:id, :code, :s, :a, 'REGISTERED')",
+        id=ids["donation"], code=ids["code"], s=ids["self_donor"], a=ids["a"])
+    rows["donations"] = ids["donation"]
+    add("donation_items", "INSERT INTO donation_items (id, donation_id, free_text, quantity, unit) "
+        "VALUES (:id, :d, 'Agua', 3, 'garrafón')", d=ids["donation"])
+    add("donation_photos", "INSERT INTO donation_photos (id, donation_id, storage_key, content_type, size_bytes) "
+        "VALUES (:id, :d, 'k', 'image/jpeg', 1)", d=ids["donation"])
+    add("donation_events", "INSERT INTO donation_events (id, donation_id, to_status) VALUES (:id, :d, 'REGISTERED')",
+        d=ids["donation"])
+    rows["donors"] = ids["self_donor"]
+    run(f"SET LOCAL ROLE {_PROBE_ROLE}")
+    try:
+        yield connection, ids, rows
+    finally:
+        transaction.rollback()
+        connection.close()
+        engine.dispose()
+
+
+def _visible_donors(connection, ids, setting) -> set[str]:
+    connection.execute(text("SELECT set_config('app.current_center_id', :c, true)"), {"c": setting})
+    names = {ids["self_donor"]: "self", ids["a_donor"]: "a", ids["b_donor"]: "b",
+             ids["pending_donor"]: "pending"}
+    found = connection.execute(text("SELECT id FROM donors WHERE id = ANY(:ids)"), {"ids": list(names)})
+    return {names[r[0]] for r in found}
+
+
+def test_donation_tables_show_everything_with_the_sentinel(donation_world):
+    connection, ids, rows = donation_world
+    assert _visible_tables(connection, rows, "*") == set(_DONATION_TABLES)
+    assert _visible_donors(connection, ids, "*") == {"self", "a", "b", "pending"}
+
+
+def test_the_chosen_center_sees_the_donation_and_who_announced_it(donation_world):
+    """El centro elegido ve la donación, lo que cuelga de ella y a quien la
+    anunció, que no tiene centro. De los capturados, solo los suyos. Una donación
+    que nadie confirmó no la ve, ni a quien la anunció."""
+    connection, ids, rows = donation_world
+    assert _visible_tables(connection, rows, str(ids["a"])) == set(_DONATION_TABLES)
+    assert _visible_donors(connection, ids, str(ids["a"])) == {"self", "a"}
+    pending = connection.execute(text("SELECT count(*) FROM donations WHERE id = :p"), {"p": ids["pending"]})
+    assert pending.scalar() == 0
+
+
+def test_another_center_sees_only_the_donors_it_captured(donation_world):
+    connection, ids, rows = donation_world
+    assert _visible_tables(connection, rows, str(ids["b"])) == set()
+    assert _visible_donors(connection, ids, str(ids["b"])) == {"b"}
+
+
+def test_an_unrelated_center_and_an_empty_value_see_no_donation_or_donor(donation_world):
+    connection, ids, rows = donation_world
+    for setting in (str(ids["c"]), ""):
+        assert _visible_tables(connection, rows, setting) == set()
+        assert _visible_donors(connection, ids, setting) == set()
+
+
+def test_a_center_cannot_write_into_another_centers_donations_or_donors(donation_world):
+    import uuid
+
+    from sqlalchemy.exc import DBAPIError
+
+    connection, ids, _ = donation_world
+    connection.execute(text("SELECT set_config('app.current_center_id', :c, true)"), {"c": str(ids["c"])})
+    attempts = (
+        ("INSERT INTO donation_items (id, donation_id, free_text, quantity, unit) "
+         "VALUES (:id, :x, 'x', 1, 'u')", ids["donation"]),
+        ("INSERT INTO donors (id, source, center_id, first_name, last_name) "
+         "VALUES (:id, 'center', :x, 'X', 'Y')", ids["a"]),
+    )
+    for sql, target in attempts:
+        savepoint = connection.begin_nested()
+        with pytest.raises(DBAPIError) as raised:
+            connection.execute(text(sql), {"id": uuid.uuid4(), "x": target})
+        savepoint.rollback()
+        assert raised.value.orig.sqlstate == "42501"
+
+
+def test_a_center_writes_its_own_donors(donation_world):
+    """Lo que la captura en ventanilla hace: alta de un donante propio y su
+    actualización."""
+    import uuid
+
+    connection, ids, _ = donation_world
+    connection.execute(text("SELECT set_config('app.current_center_id', :c, true)"), {"c": str(ids["a"])})
+    new = uuid.uuid4()
+    connection.execute(text(
+        "INSERT INTO donors (id, source, center_id, first_name, last_name) VALUES (:id, 'center', :a, 'E', 'F')"
+    ), {"id": new, "a": ids["a"]})
+    updated = connection.execute(text("UPDATE donors SET phone = '1' WHERE id IN (:n, :o)"),
+                                 {"n": new, "o": ids["b_donor"]})
+    assert updated.rowcount == 1  # el propio sí; el de B ni lo encuentra
+
+
+def test_every_donation_table_carries_the_policy():
+    engine = create_engine(sqlalchemy_url(PG_URL))
+    try:
+        with engine.connect() as connection:
+            rows = connection.execute(text(
+                "SELECT c.relname, c.relrowsecurity, c.relforcerowsecurity, p.qual "
+                "FROM pg_class c JOIN pg_policies p ON p.tablename = c.relname "
+                "AND p.policyname = 'tenant_isolation' WHERE c.relname = ANY(:t)"
+            ), {"t": list(_DONATION_TABLES)}).all()
+    finally:
+        engine.dispose()
+    found = {name: (enabled, forced, qual) for name, enabled, forced, qual in rows}
+    assert set(found) == set(_DONATION_TABLES)
+    for enabled, forced, qual in found.values():
+        assert enabled and forced and "'*'" in qual
+
+
+def test_any_center_can_open_and_receive_a_donation_by_its_code(donation_world):
+    """El código es lo que abre la donación, no el centro que la persona eligió.
+
+    C no tiene relación con la donación y RLS se la esconde. Abrirla y recibirla
+    por su código cruzan centros de forma declarada; al recibirla queda como
+    suya, así que después la ve sin ayuda, con todo y a quien la anunció. Un
+    código inexistente responde 404 igual.
+    """
+    from unittest.mock import patch
+
+    from fastapi import HTTPException
+    from sqlalchemy.orm import Session
+
+    from app.models.donation import Donation
+    from app.models.donor import Donor
+    from app.services.donation_service import DonationService
+    from app.utils.rls import set_rls_center
+
+    connection, ids, _ = donation_world
+    db = Session(bind=connection, join_transaction_mode="create_savepoint")
+    try:
+        set_rls_center(db, str(ids["c"]))
+        assert db.get(Donation, ids["donation"]) is None
+
+        opened = DonationService(db).find_for_center(ids["code"])
+        assert opened.id == ids["donation"]
+        assert [i.free_text for i in opened.items] == ["Agua"]
+        with pytest.raises(HTTPException):
+            DonationService(db).find_for_center("DN-NOEXISTE")
+
+        sent = []
+        with patch("app.services.donation_service.enqueue", lambda _bt, task, *args: sent.append(task)):
+            returned = DonationService(db).receive(
+                ids["code"], {}, [], center_id=ids["c"], user_id=None, background_tasks=object()
+            )
+        # Lo que la ruta serializa, ya fuera de `all_centers`.
+        assert returned.status == "RECEIVED" and returned.donor_name == "Ana Auto"
+        assert [i.reception_status for i in returned.items] == ["RECEIVED"]
+        assert sent == ["send_donation_received_email_task"]
+
+        db.expunge_all()
+        set_rls_center(db, str(ids["c"]))
+        setting = db.execute(text("SELECT current_setting('app.current_center_id', true)")).scalar()
+        assert setting == str(ids["c"])
+        received = db.get(Donation, ids["donation"])
+        assert received is not None and received.status == "RECEIVED"
+        assert received.received_center_id == ids["c"]
+        assert db.get(Donor, ids["self_donor"]) is not None
+    finally:
+        db.close()
+
+
+def test_the_shipping_center_tells_donors_whose_boxes_arrived_by_transfer(donation_world):
+    """B despacha una caja que A recibió como donación y le transfirió. RLS le
+    esconde a B la donación; el aviso la lee dentro de `all_centers`, así que el
+    donante se entera. Sin ese bloque la búsqueda no encuentra nada."""
+    import uuid
+    from unittest.mock import patch
+
+    from sqlalchemy.orm import Session
+
+    from app.repositories.donation_repository import DonationRepository
+    from app.services.shipment_service import ShipmentService
+    from app.utils.rls import set_rls_center
+
+    connection, ids, _ = donation_world
+    run = lambda sql, **params: connection.execute(text(sql), params)  # noqa: E731
+    run("RESET ROLE")
+    campaign, pt, intake, box, pallet, shipment = (uuid.uuid4() for _ in range(6))
+    run("INSERT INTO campaigns (id, name) VALUES (:c, 'Campaña RLS donaciones')", c=campaign)
+    run("INSERT INTO product_types (id, category, display_name) VALUES (:p, 'WATER', 'Agua')", p=pt)
+    run("INSERT INTO intakes (id, center_id, campaign_id) VALUES (:i, :a, :c)", i=intake, a=ids["a"], c=campaign)
+    run("UPDATE donations SET status = 'RECEIVED', received_center_id = :a, intake_id = :i WHERE id = :d",
+        a=ids["a"], i=intake, d=ids["donation"])
+    run("INSERT INTO shipments (id, center_id) VALUES (:s, :b)", s=shipment, b=ids["b"])
+    run("INSERT INTO pallets (id, code, center_id, shipment_id) VALUES (:p, :code, :b, :s)",
+        p=pallet, code=f"PL-RLSD{uuid.uuid4().hex[:6]}", b=ids["b"], s=shipment)
+    run("INSERT INTO boxes (id, code, center_id, intake_id, pallet_id, product_type_id, status, quantity, unit) "
+        "VALUES (:id, :code, :b, :i, :p, :pt, 'SHIPPED', 1, 'u')",
+        id=box, code=f"BX-RLSD{uuid.uuid4().hex[:6]}", b=ids["b"], i=intake, p=pallet, pt=pt)
+    run(f"SET LOCAL ROLE {_PROBE_ROLE}")
+
+    db = Session(bind=connection, join_transaction_mode="create_savepoint")
+    try:
+        set_rls_center(db, str(ids["b"]))
+        assert DonationRepository(db).find_donations_for_shipment(shipment) == []
+
+        sent = []
+        with patch("app.services.shipment_service.enqueue",
+                   lambda _bt, task, email, *args: sent.append((task, email))):
+            ShipmentService(db)._notify_donors(shipment, "ENV-1", background_tasks=object())
+        assert sent == [("send_donation_shipped_email_task", "ana@rls.test")]
+    finally:
+        db.close()

@@ -320,7 +320,9 @@ class IntakeService(BaseService):
         if boxes is None:
             boxes = IntakeRepository(self.db).boxes_for_intake(intake.id)
         if donor is None and intake.donor_id is not None:
-            donor = DonorRepository(self.db).find_by_id(intake.donor_id)
+            # El intake ya es de este centro. Su donante puede ser de
+            # autoservicio (sin centro), así que no se filtra por centro.
+            donor = DonorRepository(self.db).find_by_id(intake.donor_id, None)
 
         return IntakeOut(
             id=intake.id,
