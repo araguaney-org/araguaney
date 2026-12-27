@@ -156,3 +156,25 @@ class TestDestinationCycle:
         despues = client.get(f"/v1/shipments/{envio}", headers=admin).json()["status"]
 
         assert antes == despues == "DELIVERED"
+
+
+@pytest.mark.parametrize("kind", ["box", "pallet"])
+def test_the_public_ficha_lists_the_history_of_a_box_or_pallet(client, world, kind):
+    """La ficha de una caja o tarima con historial responde y lo enseña.
+
+    Solo los eventos de envío tienen hito; leerlo de un evento de caja o de
+    tarima tumbaba la ficha con un 500 en cuanto había un evento.
+    """
+    from app.models.events import BoxEvent, PalletEvent
+
+    target = world.a[kind]
+    if kind == "box":
+        world.db.add(BoxEvent(box_id=target.id, from_status="DRAFT", to_status="SEALED"))
+    else:
+        world.db.add(PalletEvent(pallet_id=target.id, from_status="OPEN", to_status="CLOSED"))
+    world.db.commit()
+
+    ficha = client.get(f"/v1/public/qr/{target.code}")
+    assert ficha.status_code == 200
+    events = ficha.json()["events"]
+    assert events and all(e["milestone"] is None and e["note"] is None for e in events)
