@@ -55,9 +55,12 @@ class TransferService(BaseService):
         # Validate every box — batch-fetch first, then check in Python (avoids N+1 queries).
         # Las cajas son del centro origen y puede pedirlas el destino: RLS no
         # debe esconderlas. La regla de quién puede crear ya se aplicó arriba.
+        # La revisión de transferencias activas también va dentro: si la pide el
+        # destino, RLS le escondería una transferencia del origen a un tercer
+        # centro y la caja quedaría en dos transferencias a la vez.
         with all_centers(self.db):
             boxes_by_id = box_repo.find_by_ids(data.box_ids, center_id=None)
-        active_transfer_box_ids = repo.boxes_in_active_transfer(data.box_ids)
+            active_transfer_box_ids = repo.boxes_in_active_transfer(data.box_ids)
         for box_id in data.box_ids:
             box = boxes_by_id.get(box_id)
             if not box:
