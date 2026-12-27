@@ -318,12 +318,7 @@ def get_donation(
     """Detalle para el doble check. Cualquier centro puede abrir un código:
     el QR no está atado al centro que el donante eligió."""
     response.headers["Cache-Control"] = _NO_CACHE
-    from app.repositories.donation_repository import DonationRepository
-    from app.utils.errors import api_error as _err
-
-    donation = DonationRepository(db).find_by_code(code)
-    if donation is None or donation.status in ("PENDING_EMAIL", "EXPIRED"):
-        raise _err("NOT_FOUND", "Donación no encontrada", status_code=404)
+    donation = DonationService(db).find_for_center(code)
     out = DonationCenterOut.model_validate(donation)
     # Cualquier centro puede abrir el código, pero el nombre de quien dona es de
     # control interno del centro que elige o que recibe: el aviso de privacidad

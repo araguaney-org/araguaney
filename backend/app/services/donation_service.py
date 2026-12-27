@@ -23,6 +23,7 @@ from app.schemas.donation import DonationCreate
 from app.services.base import BaseService
 from app.utils.errors import api_error
 from app.utils.r2 import delete_object
+from app.utils.rls import all_centers
 from app.utils.volume import exceeds_volume_threshold
 from app.utils.email_cooldown import sent_too_recently
 
@@ -312,6 +313,22 @@ class DonationService(BaseService):
 
     # ── Recepción en el centro ───────────────────────────────────────────────
 
+    def find_for_center(self, code: str) -> Donation:
+        """La donación que un centro abre al escanear su código.
+
+        Cualquier centro puede abrirla, no solo el que la persona eligió: el QR
+        no está atado a ese centro. La búsqueda cruza centros por diseño, así que
+        va dentro de `all_centers`, y está acotada al código exacto: no lista ni
+        enumera nada. Las relaciones (renglones, fotos, donante) se cargan en la
+        misma consulta, dentro del bloque. Quién ve el nombre del donante lo
+        sigue decidiendo el router.
+        """
+        with all_centers(self.db):
+            donation = DonationRepository(self.db).find_by_code(code)
+        if donation is None or donation.status in ("PENDING_EMAIL", "EXPIRED"):
+            raise api_error("NOT_FOUND", "Donación no encontrada", status_code=404)
+        return donation
+
     def receive(
         self,
         code: str,
@@ -330,6 +347,20 @@ class DonationService(BaseService):
         El centro que recibe puede no ser el que eligió el donante — aquel era
         intención, este es el hecho.
         """
+        # Cualquier centro puede recibir, no solo el que la persona eligió:
+        # cruza centros por diseño. Ver `find_for_center`.
+        with all_centers(self.db):
+            return self._receive(code, results, extras, center_id, user_id, background_tasks)
+
+    def _receive(
+        self,
+        code: str,
+        results: dict,
+        extras: list,
+        center_id,
+        user_id,
+        background_tasks: BackgroundTasks | None,
+    ) -> Donation:
         repo = DonationRepository(self.db)
         donation = repo.find_by_code(code)
 

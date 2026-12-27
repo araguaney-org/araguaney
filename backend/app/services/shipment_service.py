@@ -10,6 +10,7 @@ from app.services.push import events as push_events
 if TYPE_CHECKING:  # pragma: no cover - solo para la anotación
     from fastapi import BackgroundTasks
 from app.repositories.donation_repository import DonationRepository
+from app.utils.rls import all_centers
 from app.repositories.pallet_repository import PalletRepository
 from app.repositories.shipment_repository import ShipmentRepository
 from app.schemas.box import BoxOut
@@ -143,14 +144,20 @@ class ShipmentService(BaseService):
         """
         if background_tasks is None:
             return
-        for donation in DonationRepository(self.db).find_donations_for_shipment(shipment_id):
+        # Un envío puede llevar cajas que llegaron por transferencia: su
+        # donación la recibió otro centro, y RLS se la escondería a este. El
+        # envío ya es de este centro; solo se leen los correos para avisar.
+        with all_centers(self.db):
+            donations = DonationRepository(self.db).find_donations_for_shipment(shipment_id)
+            recipients = [(d.donor.email, d.code, d.locale) for d in donations]
+        for email, code, locale in recipients:
             enqueue(
                 background_tasks,
                 "send_donation_shipped_email_task",
-                donation.donor.email,
-                donation.code,
+                email,
+                code,
                 reference,
-                donation.locale,
+                locale,
             )
 
     def get_detail(self, shipment_id: UUID, center_id: UUID | None) -> ShipmentDetailOut:

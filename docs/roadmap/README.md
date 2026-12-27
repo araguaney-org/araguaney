@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (658 tareas)
-    "Listas" : 635
-    "Pendientes" : 8
+    "Listas" : 636
+    "Pendientes" : 7
     "Canceladas" : 15
 ```
 
@@ -47,8 +47,8 @@ pie title Tareas completadas (658 tareas)
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 14 | 1 | 0 | 🟡 93% |
 | 35 | [Auditoría de seguridad de diciembre de 2026](phase-35-security-audit-dec-2026.md) | 19 | 0 | 2 | ✅ 100% |
-| 36 | [Row-Level Security que de verdad filtra](phase-36-row-level-security.md) | 8 | 1 | 0 | 🟡 89% |
-| **Total** | | **635** | **8** | **15** | **🟡 97%** |
+| 36 | [Row-Level Security que de verdad filtra](phase-36-row-level-security.md) | 9 | 0 | 0 | ✅ 100% |
+| **Total** | | **636** | **7** | **15** | **🟡 97%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
@@ -60,7 +60,7 @@ pie title Tareas completadas (658 tareas)
 >
 > **Movidas (2), contadas como canceladas en la Fase 35:** las tareas 6 y 7 de esa fase (rol de base sin `BYPASSRLS` y políticas para las tablas nuevas) se volvieron la [Fase 36](phase-36-row-level-security.md), donde cuentan como pendientes.
 
-> **Pendientes (8), agrupadas por quién las destraba.** Solo una se cierra con código en
+> **Pendientes (7), agrupadas por quién las destraba.** Ninguna se cierra con código en
 > este repositorio.
 >
 > - **Persona con las cuentas del proyecto (3):**
@@ -74,9 +74,6 @@ pie title Tareas completadas (658 tareas)
 >     Search Console es alrededor del 2026-12-23.
 >   - F33 #23: medir las impresiones de las guías nuevas alrededor del 2027-01-15.
 >   - F34 #12: medir las impresiones de las páginas en portugués alrededor del 2027-01-15.
-> - **Código en este repositorio (1):**
->   - F12 #28: cambiar el cliente de pruebas de `httpx` a `httpx2` antes de que Starlette
->     retire el soporte; hoy es solo un aviso.
 > - **Adopción (1):**
 >   - F17 #31: reporte en ReliefWeb a través del primer centro con registro legal que use
 >     Araguaney. ReliefWeb no publica a proyectos sin entidad legal (respuesta del 2026-12-03).
