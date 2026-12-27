@@ -211,9 +211,10 @@ def qr_ficha(
             sealed_at=box.sealed_at,
             created_at=box.created_at,
             # Sin la nota: es texto libre del panel (puede llevar UUID internos o
-            # nombres) y la ficha la ve cualquiera con el código.
+            # nombres) y la ficha la ve cualquiera con el código. Sin hito: solo
+            # los eventos de envío los tienen.
             events=[QrEventOut(from_status=e.from_status, to_status=e.to_status,
-                               milestone=e.milestone, note=None, ts=e.ts) for e in events],
+                               milestone=None, note=None, ts=e.ts) for e in events],
             delivered=entrega.delivered,
             delivered_at=entrega.delivered_at,
         )
@@ -275,7 +276,7 @@ def qr_ficha(
             # Sin la nota: es texto libre del panel (puede llevar UUID internos o
             # nombres) y la ficha la ve cualquiera con el código.
             events=[QrEventOut(from_status=e.from_status, to_status=e.to_status,
-                               milestone=e.milestone, note=None, ts=e.ts) for e in events],
+                               milestone=None, note=None, ts=e.ts) for e in events],
             delivered=entrega.delivered,
             delivered_at=entrega.delivered_at,
         )
