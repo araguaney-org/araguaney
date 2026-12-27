@@ -168,7 +168,10 @@ def scoped(self, stmt, center_id: uuid.UUID | None):
     return stmt if center_id is None else stmt.where(self.model.center_id == center_id)
 ```
 
-**Segunda capa: Row-Level Security en Postgres** (Fases 10 y 36). Las políticas
+**Segunda capa: Row-Level Security en Postgres** (Fases 10 y 36). Cubre las
+tablas con centro (`boxes`, `intakes`, `pallets`, `shipments`, revisiones de
+riesgo, reservas de código), las transferencias (origen o destino) y lo que
+cuelga de ellas: una fila hija se ve si se ve su padre. Las políticas
 leen `app.current_center_id`: `*` ve todos los centros, un UUID solo ese, y vacío
 o sin valor no ve nada (falla cerrado). El valor sale de la **base**, no del token:
 `get_current_user` lo fija con `rls_center_for(user)`, y lo que no pasa por ahí
