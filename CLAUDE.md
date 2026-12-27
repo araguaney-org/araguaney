@@ -175,9 +175,11 @@ o sin valor no ve nada (falla cerrado). El valor sale de la **base**, no del tok
 (rutas públicas, el worker, scripts) ve todos los centros de forma explícita.
 Todo vive en `app/utils/rls.py`. Lo que cruza centros por diseño (recibir una
 transferencia) va dentro de `all_centers(db)`, **después** de que la aplicación
-validó quién puede hacerlo: `all_centers` no autoriza nada. Mientras la aplicación
-se conecte con un rol que se salta RLS, la capa existe pero no filtra; activarla
-es la Fase 36.
+validó quién puede hacerlo: `all_centers` no autoriza nada. Desde la Fase 36 la
+aplicación y el worker se conectan con un rol propio, sin superusuario, sin
+`BYPASSRLS` y sin ser dueño de las tablas, así que las políticas filtran de verdad.
+Las migraciones corren con el rol dueño (`DATABASE_URL_DIRECT`), y un script que
+necesite DDL también.
 
 **Dónde cuenta una caja.** En el centro donde está (`Box.center_id`), y la campaña
 se lee de la caja (`Box.campaign_id`), no de su captura. Una caja transferida
