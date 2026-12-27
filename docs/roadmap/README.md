@@ -4,8 +4,8 @@
 
 ```mermaid
 pie title Tareas completadas (658 tareas)
-    "Listas" : 633
-    "Pendientes" : 10
+    "Listas" : 634
+    "Pendientes" : 9
     "Canceladas" : 15
 ```
 
@@ -47,8 +47,8 @@ pie title Tareas completadas (658 tareas)
 | 33 | [Guías para donar y para abrir un centro, en tres idiomas](phase-33-trilingual-guides.md) | 22 | 1 | 0 | 🟡 96% |
 | 34 | [Todo el sitio público en portugués](phase-34-portuguese-public-site.md) | 14 | 1 | 0 | 🟡 93% |
 | 35 | [Auditoría de seguridad de diciembre de 2026](phase-35-security-audit-dec-2026.md) | 19 | 0 | 2 | ✅ 100% |
-| 36 | [Row-Level Security que de verdad filtra](phase-36-row-level-security.md) | 6 | 3 | 0 | 🟡 67% |
-| **Total** | | **633** | **10** | **15** | **🟡 96%** |
+| 36 | [Row-Level Security que de verdad filtra](phase-36-row-level-security.md) | 7 | 2 | 0 | 🟡 78% |
+| **Total** | | **634** | **9** | **15** | **🟡 96%** |
 
 > **Canceladas (11):** la tarea 16 de la Fase 29 (mover el webhook de Resend) no aplica mientras el webhook siga apagado a propósito; el hueco queda en `docs/observability.md`. Las otras diez: el bloque de donativos/pagos de la Fase 13 (Grupo B: entidad receptora,
 > asesoría legal/contable, procesador de pagos, T&C de donación, transparencia) se canceló el
