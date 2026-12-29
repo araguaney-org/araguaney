@@ -15,7 +15,9 @@ from app.schemas.center import (
     CenterUpdate,
     TimezoneOptions,
 )
+from app.schemas.center_map import CenterMapCenter
 from app.services.center_manager_service import CenterManagerService
+from app.services.center_map_service import CenterMapService
 from app.services.center_scope import writable_center_ids
 from app.services.center_service import CenterService
 from app.utils.cloudflare import get_client_ip
@@ -64,6 +66,19 @@ def list_timezones(
     """
     code = country_code.upper() if country_code else None
     return TimezoneOptions(country_code=code, timezones=timezones_for_country(code))
+
+
+@router.get("/map", response_model=list[CenterMapCenter])
+@limiter.limit("30/minute")
+def center_map(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_national_admin),
+):
+    """Toda la red de un vistazo, solo lectura (Fase 38): cada centro con sus
+    responsables y su gente. Va antes de `/{center_id}` por la misma razón que
+    `/timezones`."""
+    return CenterMapService(db).build(current_user)
 
 
 @router.get("/{center_id}", response_model=CenterOut)

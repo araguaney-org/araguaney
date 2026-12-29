@@ -181,6 +181,26 @@ export interface CenterManager {
   full_name: string | null
 }
 
+/** Mapa de centros (Fase 38): toda la red, solo lectura, sin datos de contacto. */
+export interface CenterMapPerson {
+  id: string
+  name: string | null
+  center_role: "coordinator" | "volunteer"
+  is_active: boolean
+}
+
+export interface CenterMapCenter {
+  id: string
+  name: string
+  state_name: string | null
+  country_code: string | null
+  is_active: boolean
+  is_demo: boolean
+  can_manage: boolean
+  managers: { id: string; name: string | null }[]
+  people: CenterMapPerson[]
+}
+
 export type BoxStatus = "DRAFT" | "SEALED" | "SHIPPED" | "REJECTED"
 export type PalletStatus = "OPEN" | "CLOSED" | "SHIPPED"
 export type ShipmentStatus = "OPEN" | "CLOSED" | "SHIPPED" | "DELIVERED" | "RECONCILED"

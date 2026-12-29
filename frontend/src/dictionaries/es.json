@@ -129,7 +129,8 @@
       "ops_section": "Operaciones",
       "menu": "Menú",
       "reviews": "Revisiones",
-      "incidents": "Incidencias"
+      "incidents": "Incidencias",
+      "center_map": "Mapa de centros"
     },
     "role": {
       "national_admin": "Admin Nacional",
@@ -1130,6 +1131,53 @@
       "never_expires_hint": "Solo con aprobación: un enlace sin fecha no puede dejar entrar a nadie sin que lo revises.",
       "no_expiry": "No vence",
       "reactivate": "Reactivar"
+    },
+    "center_map": {
+      "title": "Mapa de centros",
+      "subtitle": "Toda la red de un vistazo: quién lleva cada centro y quién trabaja en él. Solo consulta.",
+      "stat_centers": {
+        "one": "centro en vista",
+        "other": "centros en vista"
+      },
+      "stat_mine": "los llevas tú",
+      "stat_people": {
+        "one": "persona activa",
+        "other": "personas activas"
+      },
+      "stat_without_manager": "sin responsable",
+      "scope_all": "Todos",
+      "scope_mine": "Solo los míos",
+      "active_only": "Activos",
+      "include_inactive": "Incluir inactivos",
+      "search_placeholder": "Buscar centro o persona",
+      "search_label": "Buscar en el mapa",
+      "legend_coordination": "Coordinación",
+      "legend_volunteers": "Voluntariado",
+      "legend_inactive": "Cuenta inactiva",
+      "badge_mine": "Lo llevas tú",
+      "badge_read_only": "Solo lectura",
+      "badge_active": "Activo",
+      "badge_inactive": "Inactivo",
+      "badge_demo": "Demostración",
+      "managers": "Responsables",
+      "no_manager": "Nadie lo lleva. La plataforma puede asignarlo.",
+      "you": "tú",
+      "coordination": "Coordinación",
+      "volunteers": "Voluntariado",
+      "no_people": "Sin personas",
+      "more": "+{n} más",
+      "less": "Ver menos",
+      "active_of": "{active} de {total}",
+      "people": {
+        "one": "persona",
+        "other": "personas"
+      },
+      "inactive_account": "cuenta inactiva",
+      "open_team": "Ver en Equipo",
+      "empty": "Ningún centro coincide con el filtro.",
+      "no_centers": "Todavía no hay centros.",
+      "no_country": "Sin país",
+      "error": "No se pudo cargar el mapa. Intenta de nuevo."
     }
   },
   "studio": {

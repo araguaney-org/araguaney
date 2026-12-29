@@ -22,6 +22,7 @@ import {
   TriangleAlert,
   Settings,
   Sparkles,
+  Network,
 } from "lucide-react"
 
 export type IconComponent = React.ComponentType<{ size?: number; className?: string }>
@@ -47,6 +48,7 @@ export type DashboardNav = {
   scan: string
   campaigns: string
   centers: string
+  center_map: string
   requests: string
   reports: string
   users: string
@@ -120,6 +122,8 @@ export interface AdminNavItem {
 export const ADMIN_ITEMS: AdminNavItem[] = [
   { href: "/dashboard/campaigns", labelKey: "campaigns", roles: ["national_admin"], icon: Flag },
   { href: "/dashboard/centers", labelKey: "centers", roles: ["national_admin"], icon: Building2 },
+  // Solo consulta (Fase 38): la red completa con responsables y gente.
+  { href: "/dashboard/centers/map", labelKey: "center_map", roles: ["national_admin"], icon: Network },
   { href: "/dashboard/admin/users", labelKey: "users", roles: ["national_admin"], icon: UserCog },
   { href: "/dashboard/admin/center-applications", labelKey: "center_applications", roles: ["national_admin"], icon: Inbox },
   { href: "/dashboard/admin/incidents", labelKey: "incidents", roles: ["national_admin"], icon: TriangleAlert },
@@ -235,4 +239,14 @@ export function studioOverflowItems(): StudioNavItem[] {
 
 export function isStudioItemActive(pathname: string, item: StudioNavItem): boolean {
   return item.exact ? pathname === item.href : pathname.startsWith(item.href)
+}
+
+/** Una entrada de Administración está activa en su ruta y debajo, salvo que
+ * otra entrada más específica la cubra: en `/dashboard/centers/map` se marca
+ * «Mapa de centros», no también «Centros». */
+export function isAdminItemActive(pathname: string, item: AdminNavItem): boolean {
+  if (!pathname.startsWith(item.href)) return false
+  return !ADMIN_ITEMS.some(
+    (other) => other.href.length > item.href.length && other.href.startsWith(item.href) && pathname.startsWith(other.href),
+  )
 }
