@@ -1177,7 +1177,14 @@
       "empty": "Nenhum centro corresponde ao filtro.",
       "no_centers": "Ainda não há centros.",
       "no_country": "Sem país",
-      "error": "Não foi possível carregar o mapa. Tente novamente."
+      "error": "Não foi possível carregar o mapa. Tente novamente.",
+      "load_more": "Carregar mais",
+      "loading": "Carregando…",
+      "load_error": "Não foi possível carregar. Tente novamente.",
+      "searching": "Buscando…",
+      "matched_of": "{matched} de {total} correspondem",
+      "search_error": "Não foi possível buscar. Tente novamente.",
+      "no_matches": "Sem correspondências"
     }
   },
   "studio": {

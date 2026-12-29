@@ -658,3 +658,22 @@ def test_the_shipping_center_tells_donors_whose_boxes_arrived_by_transfer(donati
         assert sent == [("send_donation_shipped_email_task", "ana@rls.test")]
     finally:
         db.close()
+
+
+def test_name_search_folds_and_escapes_the_same_on_postgres():
+    """El buscador del mapa de centros (Fase 38) pliega acentos con `replace`
+    anidados y escapa los comodines de `LIKE`. Debe dar lo mismo que en SQLite
+    (`tests/test_sql_fold.py`)."""
+    from sqlalchemy import literal, select
+
+    from app.utils.sql_fold import contains_pattern, folded, matches
+
+    engine = create_engine(sqlalchemy_url(PG_URL))
+    try:
+        with engine.connect() as conn:
+            assert conn.execute(select(folded(literal("Diego CÁRDENAS Ñúñez")))).scalar() == "diego cardenas nunez"
+            assert conn.execute(select(matches(literal("Diego CÁRDENAS"), contains_pattern("cardenas")))).scalar()
+            assert not conn.execute(select(matches(literal("50% de algo"), contains_pattern("%%")))).scalar()
+            assert not conn.execute(select(matches(literal("ana_luisa"), contains_pattern("a\\l")))).scalar()
+    finally:
+        engine.dispose()

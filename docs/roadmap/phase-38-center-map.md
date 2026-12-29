@@ -23,14 +23,23 @@
    teléfonos: es una vista para entender la estructura, y juntar los datos de
    contacto de toda la red en una pantalla no se justifica. El detalle sigue en
    Equipo.
-5. **Una sola llamada.** `GET /v1/centers/map` trae centros, responsables y gente
-   en tres consultas, sin importar cuántos centros haya. El servidor decide el
-   orden (país, centro, rol, nombre) para que una futura app nativa enseñe lo
-   mismo.
-
-**Límite conocido.** La respuesta trae a toda la gente de todos los centros, sin
-paginar. Con la red de hoy es poco; si un día son miles de personas, conviene
-devolver conteos por centro y cargar los nombres al desplegar cada caja.
+5. **Por partes, para que no crezca con la gente.** La primera versión traía a
+   todas las personas de todos los centros en una respuesta; con miles de
+   voluntarios, el panel se habría vuelto lento justo cuando más se usa. Ahora:
+   - `GET /v1/centers/map` trae de cada centro las cifras de coordinación y de
+     voluntariado (total y activas) y solo las primeras seis personas de cada
+     grupo, lo que cabe antes del «+N más». Pesa lo mismo con cincuenta personas
+     por centro que con cinco mil.
+   - «+N más» pide el resto de ese grupo a `GET /v1/centers/{id}/people`, de 50
+     en 50, con «Cargar más».
+   - La búsqueda corre en la base (`?q=`), porque el navegador ya no tiene todos
+     los nombres. Ignora acentos y mayúsculas con `replace` anidados en SQL,
+     iguales en Postgres y en SQLite (`app/utils/sql_fold.py`): `unaccent` no
+     existe en SQLite y la prueba dejaría de medir lo que corre en producción.
+   - Las cajas fuera de pantalla no se dibujan hasta acercarse
+     (`content-visibility`).
+   El servidor decide el orden (país, centro, rol, nombre) para que una futura
+   app nativa enseñe lo mismo.
 
 ---
 
@@ -43,3 +52,6 @@ devolver conteos por centro y cargar los nombres al desplegar cada caja.
 | 3 | Equipo abre el centro que llega en `?center=<id>`, para que el enlace del mapa caiga en el centro correcto | 🟢 Baja | ✅ |
 | 4 | Entrada en el menú de Administración, sin marcar «Centros» a la vez | 🟢 Baja | ✅ |
 | 5 | Manual del panel (Centros, es/en/pt) y `CLAUDE.md` §6 | 🟢 Baja | ✅ |
+| 6 | El mapa trae cifras y un adelanto por grupo en vez de toda la gente; `groups` es aditivo y `people` queda como el adelanto | 🟡 Media | ✅ |
+| 7 | `GET /v1/centers/{id}/people` paginado para el «+N más», con «Cargar más» en el panel | 🟡 Media | ✅ |
+| 8 | Búsqueda en el servidor, sin acentos ni mayúsculas, con los comodines de `LIKE` escapados y probada en SQLite y Postgres | 🟡 Media | ✅ |

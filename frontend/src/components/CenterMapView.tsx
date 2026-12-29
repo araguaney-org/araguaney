@@ -2,27 +2,34 @@
 
 /* El mapa de centros (Fase 38): cajas por país con responsables y gente.
  *
- * Solo consulta. La lógica de filtros vive en `@/lib/center-map` para
- * probarla sin DOM; aquí solo se pinta. */
+ * Solo consulta, y por partes. La primera carga trae de cada centro las
+ * cifras y un adelanto; «+N más» pide el resto de ese grupo por páginas, y la
+ * búsqueda corre en el servidor. Las cajas fuera de pantalla no se dibujan
+ * hasta que se acercan (`content-visibility`). La lógica pura vive en
+ * `@/lib/center-map`. */
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useDict, useLocale } from "@/context/DictionaryContext"
 import {
   filterCenters,
   groupByCountry,
+  groupOf,
+  groupSize,
   initials,
-  splitByRole,
+  PEOPLE_PAGE_SIZE,
+  searchTerm,
   summarize,
   type MapScope,
 } from "@/lib/center-map"
+import { loadCenterPeopleAction, searchCenterMapAction } from "@/lib/center-map-actions"
 import { flagEmoji } from "@/lib/countries"
 import { pluralWord } from "@/lib/plural"
-import type { CenterMapCenter, CenterMapPerson } from "@/types"
+import type { CenterMapCenter, CenterMapGroup, CenterMapPerson } from "@/types"
 
-/** Cuántas personas por grupo se enseñan antes del «+N más». */
-const VISIBLE_PEOPLE = 6
+/** Espera tras la última tecla antes de buscar. */
+const SEARCH_DEBOUNCE_MS = 300
 
 type Labels = ReturnType<typeof useDict>["dashboard"]["center_map"]
 
@@ -68,10 +75,10 @@ function Segmented<T extends string>({
   )
 }
 
-function PersonChip({ person, kind, t }: { person: CenterMapPerson; kind: "coord" | "vol"; t: Labels }) {
+function PersonChip({ person, t }: { person: CenterMapPerson; t: Labels }) {
   const name = person.name ?? "—"
   const avatar =
-    kind === "coord"
+    person.center_role === "coordinator"
       ? "border border-goldB bg-goldSoft text-dDraftT"
       : "bg-dShipB text-dShipT"
   return (
@@ -89,58 +96,100 @@ function PersonChip({ person, kind, t }: { person: CenterMapPerson; kind: "coord
   )
 }
 
+const PILL = "rounded-full border border-dashed border-inpB px-2.5 py-[3px] text-xs text-mut disabled:opacity-50"
+
 function PeopleGroup({
+  centerId,
   label,
-  people,
-  kind,
+  group,
+  query,
   t,
 }: {
+  centerId: string
   label: string
-  people: CenterMapPerson[]
-  kind: "coord" | "vol"
+  group: CenterMapGroup
+  query: string | null
   t: Labels
 }) {
-  const [expanded, setExpanded] = useState(false)
-  const active = people.filter((p) => p.is_active).length
-  const shown = expanded ? people : people.slice(0, VISIBLE_PEOPLE)
-  const hidden = people.length - shown.length
+  // `null`: solo el adelanto. Con lista: lo que se fue cargando por páginas.
+  const [loaded, setLoaded] = useState<CenterMapPerson[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // «Ver menos» invalida lo que estaba en camino: una página que llega
+  // después no debe reaparecer sola, ni sin la primera.
+  const generation = useRef(0)
+  // Solo se filtra al paginar si el grupo viene filtrado. Una caja que
+  // aparece porque coincide el centro enseña a toda su gente.
+  const pageQuery = group.matched !== null ? query : null
+
+  const size = groupSize(group)
+  const shown = loaded ?? group.preview
+  const hidden = Math.max(size - shown.length, 0)
+
+  async function loadPage(offset: number) {
+    const ticket = generation.current
+    setBusy(true)
+    setFailed(false)
+    const result = await loadCenterPeopleAction(centerId, group.role, pageQuery, offset, PEOPLE_PAGE_SIZE)
+    if (ticket !== generation.current) return
+    if (result.ok) {
+      // Por id: si alguien se dio de alta entre una página y otra, el
+      // desplazamiento corre y la misma persona podría venir dos veces.
+      setLoaded((prev) => {
+        const base = offset === 0 ? [] : (prev ?? [])
+        const seen = new Set(base.map((p) => p.id))
+        return [...base, ...result.page.items.filter((p) => !seen.has(p.id))]
+      })
+    } else {
+      setFailed(true)
+    }
+    setBusy(false)
+  }
+
   const count =
-    active === people.length
-      ? String(active)
-      : t.active_of.replace("{active}", String(active)).replace("{total}", String(people.length))
+    group.matched !== null
+      ? t.matched_of.replace("{matched}", String(group.matched)).replace("{total}", String(group.total))
+      : group.active === group.total
+        ? String(group.total)
+        : t.active_of.replace("{active}", String(group.active)).replace("{total}", String(group.total))
 
   return (
     <div>
-      <div className="mb-1.5 flex justify-between text-[11px] font-semibold uppercase tracking-wide text-mut">
+      <div className="mb-1.5 flex justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-mut">
         <span>{label}</span>
-        <span>{count}</span>
+        <span className="normal-case tracking-normal">{count}</span>
       </div>
-      {people.length === 0 ? (
-        <p className="text-xs italic text-fnt">{t.no_people}</p>
+      {size === 0 ? (
+        <p className="text-xs italic text-fnt">{group.matched !== null ? t.no_matches : t.no_people}</p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {shown.map((p) => (
-            <PersonChip key={p.id} person={p} kind={kind} t={t} />
+            <PersonChip key={p.id} person={p} t={t} />
           ))}
           {hidden > 0 && (
-            <button
-              type="button"
-              onClick={() => setExpanded(true)}
-              className="rounded-full border border-dashed border-inpB px-2.5 py-[3px] text-xs text-mut"
-            >
-              {t.more.replace("{n}", String(hidden))}
+            <button type="button" className={PILL} disabled={busy} onClick={() => loadPage(loaded ? loaded.length : 0)}>
+              {busy ? t.loading : loaded ? t.load_more : t.more.replace("{n}", String(hidden))}
             </button>
           )}
-          {expanded && people.length > VISIBLE_PEOPLE && (
+          {loaded && (
             <button
               type="button"
-              onClick={() => setExpanded(false)}
-              className="rounded-full border border-dashed border-inpB px-2.5 py-[3px] text-xs text-mut"
+              className={PILL}
+              onClick={() => {
+                generation.current += 1
+                setBusy(false)
+                setLoaded(null)
+              }}
             >
               {t.less}
             </button>
           )}
         </div>
+      )}
+      {failed && (
+        <p className="mt-1 text-xs text-dRejT" role="alert">
+          {t.load_error}
+        </p>
       )}
     </div>
   )
@@ -150,13 +199,29 @@ function Badge({ className, children }: { className: string; children: React.Rea
   return <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${className}`}>{children}</span>
 }
 
-function CenterCard({ center, currentUserId, t }: { center: CenterMapCenter; currentUserId: string; t: Labels }) {
-  const { coordinators, volunteers } = splitByRole(center.people)
-  const total = center.people.length
+function CenterCard({
+  center,
+  currentUserId,
+  query,
+  t,
+}: {
+  center: CenterMapCenter
+  currentUserId: string
+  query: string | null
+  t: Labels
+}) {
+  const coordinators = groupOf(center, "coordinator")
+  const volunteers = groupOf(center, "volunteer")
+  const total = coordinators.total + volunteers.total
   const frame = center.can_manage ? "border-gold ring-1 ring-inset ring-goldB" : "border-cardB"
 
   return (
-    <article className={`flex flex-col gap-2.5 rounded-2xl border bg-card p-3.5 ${frame} ${center.is_active ? "" : "opacity-60"}`}>
+    <article
+      // Fuera de pantalla no se dibuja; el tamaño estimado evita que la barra
+      // de desplazamiento brinque mientras se acercan.
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 320px" }}
+      className={`flex flex-col gap-2.5 rounded-2xl border bg-card p-3.5 ${frame} ${center.is_active ? "" : "opacity-60"}`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-[15px] font-bold leading-tight text-tx">{center.name}</h3>
@@ -199,8 +264,8 @@ function CenterCard({ center, currentUserId, t }: { center: CenterMapCenter; cur
         )}
       </div>
 
-      <PeopleGroup label={t.coordination} people={coordinators} kind="coord" t={t} />
-      <PeopleGroup label={t.volunteers} people={volunteers} kind="vol" t={t} />
+      <PeopleGroup centerId={center.id} label={t.coordination} group={coordinators} query={query} t={t} />
+      <PeopleGroup centerId={center.id} label={t.volunteers} group={volunteers} query={query} t={t} />
 
       <div className="mt-auto flex items-center justify-between border-t border-line pt-2 text-xs text-mut">
         <span>
@@ -214,21 +279,60 @@ function CenterCard({ center, currentUserId, t }: { center: CenterMapCenter; cur
   )
 }
 
-export function CenterMapView({ centers, currentUserId }: CenterMapViewProps) {
+export function CenterMapView({ centers: initial, currentUserId }: CenterMapViewProps) {
   const t = useDict().dashboard.center_map
   const locale = useLocale()
   const [scope, setScope] = useState<MapScope>("all")
   const [includeInactive, setIncludeInactive] = useState(false)
-  const [query, setQuery] = useState("")
+  const [input, setInput] = useState("")
+  // Lo que el servidor devolvió para la última búsqueda que terminó.
+  const [result, setResult] = useState<{ term: string | null; centers: CenterMapCenter[] }>({
+    term: null,
+    centers: initial,
+  })
+  // La búsqueda que falló; se reintenta en cuanto lo escrito cambia.
+  const [failedTerm, setFailedTerm] = useState<string | null>(null)
+  // Solo la respuesta de la búsqueda más reciente cuenta: una lenta que
+  // llega tarde no pisa a la que la siguió.
+  const latest = useRef(0)
+
+  const wanted = searchTerm(input)
+  // Mientras lo escrito no coincide con lo que se ve, se está buscando.
+  const searchFailed = failedTerm !== null && failedTerm === wanted
+  const searching = wanted !== result.term && !searchFailed
+
+  useEffect(() => {
+    // Cada cambio invalida lo que estaba en camino, también cuando se vuelve
+    // a escribir lo que ya se tenía: si no, la respuesta de una búsqueda
+    // abandonada llegaría después y la pisaría.
+    const ticket = ++latest.current
+    if (wanted === result.term) return
+    const timer = setTimeout(async () => {
+      if (wanted === null) {
+        setResult({ term: null, centers: initial })
+        setFailedTerm(null)
+        return
+      }
+      const res = await searchCenterMapAction(wanted)
+      if (ticket !== latest.current) return
+      if (res.ok) {
+        setResult({ term: wanted, centers: res.centers })
+        setFailedTerm(null)
+      } else {
+        setFailedTerm(wanted)
+      }
+    }, SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [wanted, result.term, initial])
 
   const visible = useMemo(
-    () => filterCenters(centers, { scope, includeInactive, query }),
-    [centers, scope, includeInactive, query],
+    () => filterCenters(result.centers, { scope, includeInactive }),
+    [result.centers, scope, includeInactive],
   )
   const groups = useMemo(() => groupByCountry(visible), [visible])
   const stats = summarize(visible)
 
-  if (centers.length === 0) {
+  if (initial.length === 0) {
     return <p className="text-sm text-mut">{t.no_centers}</p>
   }
 
@@ -269,13 +373,14 @@ export function CenterMapView({ centers, currentUserId }: CenterMapViewProps) {
         />
         <input
           type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
           placeholder={t.search_placeholder}
           aria-label={t.search_label}
           maxLength={100}
           className="min-w-[180px] max-w-[300px] flex-1 rounded-lg border border-inpB bg-inp px-2.5 py-1.5 text-sm text-tx focus:outline-none"
         />
+        {searching && <span className="text-xs text-mut">{t.searching}</span>}
         <div className="flex flex-wrap gap-3.5 text-xs text-mut sm:ml-auto">
           <span className="inline-flex items-center gap-1.5">
             <i className="inline-block h-2.5 w-2.5 rounded-[3px] border border-goldB bg-goldSoft" />
@@ -292,6 +397,12 @@ export function CenterMapView({ centers, currentUserId }: CenterMapViewProps) {
         </div>
       </div>
 
+      {searchFailed && (
+        <p className="rounded-xl bg-dRejB p-3 text-sm text-dRejT" role="alert">
+          {t.search_error}
+        </p>
+      )}
+
       {groups.length === 0 ? (
         <p className="text-sm text-mut">{t.empty}</p>
       ) : (
@@ -304,7 +415,15 @@ export function CenterMapView({ centers, currentUserId }: CenterMapViewProps) {
             </h2>
             <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(290px,1fr))]">
               {g.centers.map((c) => (
-                <CenterCard key={c.id} center={c} currentUserId={currentUserId} t={t} />
+                // La llave lleva la búsqueda: al cambiarla, lo que se había
+                // desplegado en una caja vuelve al adelanto nuevo.
+                <CenterCard
+                  key={`${c.id}:${result.term ?? ""}`}
+                  center={c}
+                  currentUserId={currentUserId}
+                  query={result.term}
+                  t={t}
+                />
               ))}
             </div>
           </section>

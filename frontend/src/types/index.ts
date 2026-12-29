@@ -189,6 +189,18 @@ export interface CenterMapPerson {
   is_active: boolean
 }
 
+export type CenterMapRole = CenterMapPerson["center_role"]
+
+/** Coordinación o voluntariado de un centro: cifras y las primeras personas. */
+export interface CenterMapGroup {
+  role: CenterMapRole
+  total: number
+  active: number
+  /** Con búsqueda, cuántas del grupo coinciden; sin búsqueda, `null`. */
+  matched: number | null
+  preview: CenterMapPerson[]
+}
+
 export interface CenterMapCenter {
   id: string
   name: string
@@ -198,7 +210,15 @@ export interface CenterMapCenter {
   is_demo: boolean
   can_manage: boolean
   managers: { id: string; name: string | null }[]
+  groups: CenterMapGroup[]
+  /** El adelanto de los dos grupos juntos. */
   people: CenterMapPerson[]
+}
+
+/** Una página de la gente de un centro, para el «+N más» del mapa. */
+export interface CenterPeoplePage {
+  items: CenterMapPerson[]
+  total: number
 }
 
 export type BoxStatus = "DRAFT" | "SEALED" | "SHIPPED" | "REJECTED"
