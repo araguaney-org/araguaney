@@ -124,6 +124,13 @@ class CenterRepository(BaseRepository[Center]):
         rows = self.db.execute(select(Center.id, Center.name).where(Center.id.in_(ids))).all()
         return {row.id: row.name for row in rows}
 
+    def stage(self, center: Center) -> Center:
+        """Agrega el centro y le da id sin confirmar: lo que se crea con él
+        (su asignación, su coordinación) va en la misma transacción."""
+        self.db.add(center)
+        self.db.flush()
+        return center
+
     def save(self, center: Center) -> Center:
         self.db.add(center)
         self.db.commit()

@@ -188,7 +188,9 @@ class CenterApplicationService(BaseService):
             )
 
         # 1. Create the center (now it becomes visible in the aggregate).
-        center = CenterRepository(self.db).save(Center(
+        # Sin commit todavía: el centro, su asignación, la cuenta de coordinación
+        # y el cierre de la solicitud se confirman juntos más abajo.
+        center = CenterRepository(self.db).stage(Center(
             name=application.center_name,
             address=application.address,
             contact_name=application.contact_name,

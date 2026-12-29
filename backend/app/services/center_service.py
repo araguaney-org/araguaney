@@ -44,10 +44,13 @@ class CenterService(BaseService):
             tax_id=data.tax_id,
             timezone=data.timezone or single_timezone_for_country(data.country_code),
         )
-        center = CenterRepository(self.db).save(center)
+        # Centro y asignación en una sola transacción: un centro sin nadie que
+        # lo lleve solo lo podría rescatar la plataforma.
+        CenterRepository(self.db).stage(center)
         if actor.center_role == "national_admin":
             CenterManagerRepository(self.db).add(center.id, actor.id, assigned_by=actor.id)
-            self.db.commit()
+        self.db.commit()
+        self.db.refresh(center)
         return center
 
     def update_center(self, center_id: UUID, data: CenterUpdate) -> Center:

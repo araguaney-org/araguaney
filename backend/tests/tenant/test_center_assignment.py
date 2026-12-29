@@ -235,3 +235,16 @@ def test_cannot_log_an_incident_on_another_centers_shipment(client, world, solo_
 def test_logs_an_incident_on_its_own_shipment(client, world, solo_a):
     resp = _incident(client, world, solo_a, world.a["shipment"])
     assert resp.status_code == 201
+
+
+def test_a_deactivated_manager_does_not_count_as_one(client, world, solo_a):
+    """Con la otra cuenta desactivada, `solo_a` es en la práctica la única."""
+    world.admin.is_active = False
+    world.db.commit()
+    managers = client.get(f"/v1/centers/{world.center_a.id}/managers", headers=world.token(solo_a)).json()
+    assert [m["id"] for m in managers] == [str(solo_a.id)]
+    resp = client.delete(
+        f"/v1/centers/{world.center_a.id}/managers/{solo_a.id}", headers=world.token(solo_a)
+    )
+    assert resp.status_code == 409
+    assert _code(resp) == "LAST_MANAGER"

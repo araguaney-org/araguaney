@@ -33,8 +33,10 @@ class CenterManagerService(BaseService):
         repo = CenterManagerRepository(self.db)
         target = repo.find_active_national_admin(email)
         if target is None:
-            # Un solo error para "no existe" y "no es administración nacional":
-            # distinguirlos diría qué cuentas tienen ese rol.
+            # Un solo error para "no existe" y "no es administración nacional".
+            # Que un acierto responda 200 sí confirma que el correo es de una
+            # administración nacional activa; solo puede preguntarlo quien ya
+            # lleva un centro, y queda en la bitácora.
             raise api_error(
                 "MANAGER_NOT_FOUND",
                 "No hay una administración nacional activa con ese correo",
@@ -57,6 +59,7 @@ class CenterManagerService(BaseService):
     def unassign(self, center_id: UUID, user_id: UUID, actor: User, ip: str | None) -> list[User]:
         self._ensure_operates(center_id, actor)
         repo = CenterManagerRepository(self.db)
+        repo.lock_center(center_id)
         row = repo.find(center_id, user_id)
         if row is None:
             raise api_error("MANAGER_NOT_FOUND", "Esa persona no lleva este centro", status_code=404)

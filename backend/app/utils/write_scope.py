@@ -30,7 +30,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from uuid import UUID
 
-from sqlalchemy import event, inspect
+from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
 
 from app.models.box import Box
@@ -49,6 +49,7 @@ from app.models.risk_review import RiskReview
 from app.models.shipment import Shipment
 from app.models.transfer import Transfer, TransferEvent, TransferItem
 from app.models.user import User
+from app.models.user_campaign import UserCampaign
 
 WRITE_ACTOR_KEY = "write_scope_actor_id"
 _CREATED_CENTERS_KEY = "write_scope_created_centers"
@@ -76,6 +77,14 @@ def _via(parent_model: type, fk: str) -> CentersOf:
     return resolve
 
 
+def _transfer_centers(db: Session, obj: Transfer) -> Iterable[UUID | None]:
+    """Una transferencia nueva la manda el origen; después, cualquiera de los
+    dos lados la toca (el destino la recibe)."""
+    if obj in db.new:
+        return (obj.from_center_id,)
+    return (obj.from_center_id, obj.to_center_id)
+
+
 _CENTER_OF: dict[type, CentersOf] = {
     Center: _own("id"),
     CenterManager: _own("center_id"),
@@ -90,7 +99,9 @@ _CENTER_OF: dict[type, CentersOf] = {
     CenterJoinRequest: _own("center_id"),
     Donor: _own("center_id"),
     Donation: _own("received_center_id"),
-    Transfer: lambda _db, obj: (obj.from_center_id, obj.to_center_id),
+    Transfer: lambda db, obj: _transfer_centers(db, obj),
+    # Sumar o quitar a alguien de una campaña es gestionar a esa persona.
+    UserCampaign: _via(User, "user_id"),
     BoxEvent: _via(Box, "box_id"),
     PalletEvent: _via(Pallet, "pallet_id"),
     ShipmentEvent: _via(Shipment, "shipment_id"),
@@ -132,15 +143,27 @@ def _violates(session: Session, obj: object, writable: frozenset[UUID]) -> bool:
     if centers_of is None:
         return False
     previous = _PREVIOUS_CENTER_MATTERS.get(type(obj))
-    if previous is not None and obj not in session.new:
-        old = [c for c in inspect(obj).attrs[previous].history.deleted if c is not None]
-        if any(c not in writable for c in old):
-            return True
+    if previous is not None and obj not in session.new and _previous_center_violates(session, obj, previous, writable):
+        return True
     centers = [c for c in centers_of(session, obj) if c is not None]
     # Sin centro no hay nada que proteger aquí: una donación que nadie ha
     # recibido, un donante que se registró solo, la propia cuenta de la
     # administración nacional.
     return bool(centers) and not any(c in writable for c in centers)
+
+
+def _previous_center_violates(session: Session, obj: object, column: str, writable: frozenset[UUID]) -> bool:
+    history = inspect(obj).attrs[column].history
+    if not history.has_changes():
+        return False
+    old = list(history.deleted)
+    if not old:
+        # El valor anterior no estaba cargado (la fila expiró antes del
+        # cambio): se lee de la base en vez de suponer que no había.
+        model = type(obj)
+        with session.no_autoflush:
+            old = [session.execute(select(getattr(model, column)).where(model.id == obj.id)).scalar_one_or_none()]
+    return any(c is not None and c not in writable for c in old)
 
 
 @event.listens_for(Session, "before_flush")

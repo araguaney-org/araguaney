@@ -2,6 +2,7 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 
+from app.models.center import Center
 from app.models.center_manager import CenterManager
 from app.models.user import User
 from app.repositories.base import BaseRepository
@@ -23,7 +24,7 @@ class CenterManagerRepository(BaseRepository):
         stmt = (
             select(User)
             .join(CenterManager, CenterManager.user_id == User.id)
-            .where(CenterManager.center_id == center_id)
+            .where(CenterManager.center_id == center_id, *self._live())
             .order_by(User.full_name)
         )
         return list(self.db.execute(stmt).scalars())
@@ -38,8 +39,24 @@ class CenterManagerRepository(BaseRepository):
         return self.db.execute(stmt).scalars().first()
 
     def count_for(self, center_id: UUID) -> int:
-        stmt = select(func.count()).select_from(CenterManager).where(CenterManager.center_id == center_id)
+        """Responsables que de verdad pueden operar el centro: una cuenta
+        desactivada o que dejó de ser administración nacional no cuenta."""
+        stmt = (
+            select(func.count())
+            .select_from(CenterManager)
+            .join(User, User.id == CenterManager.user_id)
+            .where(CenterManager.center_id == center_id, *self._live())
+        )
         return self.db.execute(stmt).scalar_one()
+
+    def lock_center(self, center_id: UUID) -> None:
+        """Serializa altas y bajas de responsables de un centro: sin esto, dos
+        personas que se quitan entre sí al mismo tiempo lo dejarían vacío."""
+        self.db.execute(select(Center.id).where(Center.id == center_id).with_for_update())
+
+    @staticmethod
+    def _live() -> tuple:
+        return (User.is_active.is_(True), User.center_role == "national_admin")
 
     def add(self, center_id: UUID, user_id: UUID, assigned_by: UUID | None) -> CenterManager:
         """Agrega la asignación a la sesión sin confirmar: va en la transacción

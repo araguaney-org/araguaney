@@ -41,6 +41,7 @@ from app.models.audit_log import AuditLog  # noqa: E402
 from app.models.campaign import Campaign  # noqa: E402
 from app.models.center import Center  # noqa: E402
 from app.models.center_invite import CenterInvite, CenterJoinRequest  # noqa: E402
+from app.models.center_manager import CenterManager  # noqa: E402
 from app.models.user import User  # noqa: E402
 from app.models.user_campaign import UserCampaign  # noqa: E402
 from app.schemas.center_invite import CenterInviteCreate, JoinRequestCreate  # noqa: E402
@@ -91,6 +92,14 @@ def world(db):
     foreign = Center(name="Centro Tres", country_code="VE")
     db.add_all([general, center, other, foreign])
     db.commit()
+    national_mx = _user(db, center_role="national_admin", country_code="MX")
+    # La administración nacional opera los centros que tiene asignados (Fase
+    # 37): esta lleva los dos de México y no el de Venezuela.
+    db.add_all([
+        CenterManager(center_id=center.id, user_id=national_mx.id),
+        CenterManager(center_id=other.id, user_id=national_mx.id),
+    ])
+    db.commit()
     return {
         "general": general,
         "center": center,
@@ -98,7 +107,7 @@ def world(db):
         "foreign": foreign,
         "coordinator": _user(db, center_id=center.id, center_role="coordinator"),
         "volunteer": _user(db, center_id=center.id, center_role="volunteer"),
-        "national_mx": _user(db, center_role="national_admin", country_code="MX"),
+        "national_mx": national_mx,
         "superadmin": _user(db, role="superadmin"),
     }
 
@@ -146,7 +155,7 @@ class TestPermissions:
             )
         assert exc.value.status_code == 403
 
-    def test_national_admin_is_scoped_to_their_country(self, db, world):
+    def test_national_admin_is_scoped_to_its_assigned_centers(self, db, world):
         svc = CenterInviteService(db)
         svc.create_invite(world["other"].id, world["national_mx"], CenterInviteCreate())
         with pytest.raises(HTTPException) as exc:
@@ -537,7 +546,7 @@ class TestMemberStatus:
             self._svc(db).set_active(world["center"].id, peer.id, world["coordinator"], active=False)
         assert exc.value.status_code == 403
 
-    def test_national_admin_manages_coordinators_in_their_country(self, db, world):
+    def test_national_admin_manages_coordinators_in_its_assigned_centers(self, db, world):
         out = self._svc(db).set_active(
             world["center"].id, world["coordinator"].id, world["national_mx"], active=False
         )
@@ -604,13 +613,17 @@ class TestHigherRoleDecisions:
         assert _code(exc) == "DECIDED_BY_HIGHER_ROLE"
         assert svc.reactivate_invite(world["center"].id, invite.id, world["national_mx"]).revoked_at is None
 
-    def test_national_admin_without_country_reaches_every_center(self, db, world):
-        national_all = _user(db, center_role="national_admin")
+    def test_national_admin_assigned_to_a_center_in_another_country_manages_it(self, db, world):
+        """El país ya no decide qué se opera (Fase 37): la asignación sí."""
+        db.add(CenterManager(center_id=world["foreign"].id, user_id=world["national_mx"].id))
+        db.commit()
         foreign_coord = _user(db, center_id=world["foreign"].id, center_role="coordinator")
-        out = self._members(db).set_active(world["foreign"].id, foreign_coord.id, national_all, active=False)
+        out = self._members(db).set_active(
+            world["foreign"].id, foreign_coord.id, world["national_mx"], active=False
+        )
         assert out.is_active is False
 
-    def test_national_admin_of_another_country_is_refused(self, db, world):
+    def test_national_admin_not_assigned_to_a_center_is_refused(self, db, world):
         foreign_coord = _user(db, center_id=world["foreign"].id, center_role="coordinator")
         with pytest.raises(HTTPException) as exc:
             self._members(db).set_active(
