@@ -506,7 +506,21 @@
       "timezone_load_error": "No se pudo cargar la lista de zonas. Intenta de nuevo.",
       "timezone_missing": "Sin zona horaria: su día se corta en UTC",
       "demo_badge": "Demo",
-      "demo_badge_title": "Centro de demostración: no cuenta en las cifras públicas ni nacionales"
+      "demo_badge_title": "Centro de demostración: no cuenta en las cifras públicas ni nacionales",
+      "managers_title": "Responsables",
+      "managers_hint": "Quién opera este centro. Toda la administración nacional lo ve; solo quien lo tiene asignado lo opera.",
+      "managers_empty": "Nadie lleva este centro todavía.",
+      "managers_add_placeholder": "Correo de una administración nacional",
+      "managers_add": "Agregar",
+      "managers_remove": "Quitar",
+      "managers_error_not_found": "No hay una administración nacional activa con ese correo.",
+      "managers_error_last_manager": "Es la única persona que lleva este centro. Agrega a alguien más antes de quitarla.",
+      "managers_error_not_assigned": "No tienes asignado este centro.",
+      "managers_error_generic": "No se pudo guardar. Intenta de nuevo.",
+      "read_only_badge": "Solo lectura",
+      "read_only_title": "No tienes asignado este centro: puedes verlo, pero no operarlo.",
+      "assigned_only_hint": "Solo aparecen los centros que tienes asignados.",
+      "no_assigned_centers": "No tienes centros asignados. Pide a quien lleva un centro que te agregue como responsable."
     },
     "reports": {
       "title": "Reportes",

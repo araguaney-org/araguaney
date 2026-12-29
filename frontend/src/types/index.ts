@@ -167,6 +167,18 @@ export interface Center {
   /** Centro de demostración: opera, pero no cuenta en cifras públicas ni nacionales. */
   is_demo?: boolean
   created_at: string
+  /**
+   * Si quien consulta opera este centro (Fase 37). La administración nacional
+   * ve todos los centros, pero solo opera los que tiene asignados. Falta en
+   * respuestas de un backend anterior: se lee como `true`.
+   */
+  can_manage?: boolean
+}
+
+/** Una persona que lleva un centro (Fase 37). Solo el nombre, a propósito. */
+export interface CenterManager {
+  id: string
+  full_name: string | null
 }
 
 export type BoxStatus = "DRAFT" | "SEALED" | "SHIPPED" | "REJECTED"

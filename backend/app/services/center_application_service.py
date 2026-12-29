@@ -13,6 +13,7 @@ from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.campaign_repository import CampaignRepository
 from app.repositories.center_application_repository import CenterApplicationRepository
+from app.repositories.center_manager_repository import CenterManagerRepository
 from app.repositories.center_repository import CenterRepository
 from app.repositories.user_campaign_repository import UserCampaignRepository
 from app.repositories.user_repository import UserRepository
@@ -199,6 +200,11 @@ class CenterApplicationService(BaseService):
             # varios queda vacía (UTC) hasta que la administración la capture.
             timezone=single_timezone_for_country(application.country_code),
         ))
+
+        # Quien aprueba lleva el centro (Fase 37): sin asignación nadie de la
+        # administración nacional podría operarlo.
+        if reviewer.center_role == "national_admin":
+            CenterManagerRepository(self.db).add(center.id, reviewer.id, assigned_by=reviewer.id)
 
         # 2. Invite the applicant as its coordinator (mirror of invite_user).
         raw_password = secrets.token_urlsafe(16)

@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { BrowserQRCodeSvgWriter } from "@zxing/library"
 import { apiFetch } from "@/lib/api"
 import type { Center } from "@/types"
+import { operableCenters } from "@/lib/center-access"
 import { useDict, useLocale } from "@/context/DictionaryContext"
 import { LOCALE_TAGS } from "@/lib/routes"
 
@@ -121,7 +122,8 @@ export default function TeamInvitesPage() {
     queryFn: () => apiFetch<Center[]>("/v1/centers", { token }),
     enabled: isNationalAdmin && !!token,
   })
-  const centers = centersQuery.data ?? []
+  // Solo se crea en los centros que se operan (Fase 37).
+  const centers = operableCenters(centersQuery.data ?? [])
   const centerId = isNationalAdmin ? selectedCenterId || centers[0]?.id || "" : session?.centerId ?? ""
 
   const base = `/v1/centers/${centerId}`
@@ -214,7 +216,11 @@ export default function TeamInvitesPage() {
             <select value={centerId} onChange={(e) => { setSelectedCenterId(e.target.value); setCreated(null) }} className={INPUT}>
               {centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+            <p className="mt-1 text-xs text-fnt">{dict.dashboard.centers.assigned_only_hint}</p>
           </div>
+        )}
+        {isNationalAdmin && centersQuery.isSuccess && centers.length === 0 && (
+          <p className="mt-4 text-sm text-mut">{dict.dashboard.centers.no_assigned_centers}</p>
         )}
 
         {error && <p className="mt-4 rounded-lg border border-dRejB bg-dRejB px-3 py-2 text-xs text-dRejT">{error}</p>}

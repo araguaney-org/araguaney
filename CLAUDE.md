@@ -221,8 +221,18 @@ solo filtra por centro, vuelve a contar lo que va en camino.
 |---|---|---|
 | `volunteer` | su centro | Intake, crear/llenar/sellar cajas, imprimir etiquetas, ver sus propias solicitudes |
 | `coordinator` | su centro | Todo lo del volunteer + crear/cerrar tarimas y envíos, generar manifiesto, agregar volunteers a su centro (con invitación o enlace/QR), desactivar y reactivar volunteers de su centro, reiniciar contraseña de volunteers de su centro, gestionar miembros de campaña (solo de su centro) |
-| `national_admin` | `NULL` | Ver agregado nacional, crear/editar centros y campañas, crear cualquier usuario (cualquier centro y rol), reiniciar contraseña de cualquier usuario de dominio, promover ProductTypes a global, ver auditoría, gestionar solicitudes |
+| `national_admin` | `NULL` | Ver todos los centros y el agregado nacional; **operar solo los centros que tiene asignados** (Fase 37): dar de alta voluntariado y coordinación, reiniciar contraseñas, invitar, capturar, despachar, editar el centro. Crear centros (queda asignada) y campañas, promover ProductTypes a global, ver auditoría, gestionar solicitudes |
 | público (sin login) | — | Ver ficha mínima de caja/tarima por QR; prioridades de las campañas públicas |
+
+**Ver todo, operar lo asignado (Fase 37).** Puede haber muchas administraciones
+nacionales y cada una lleva distintos centros (`center_managers`). Todas ven
+todo; cada una escribe solo en sus centros. La regla vive en
+`app/services/center_scope.py` y la hace cumplir un candado antes de cada
+`flush` (`app/utils/write_scope.py`): una ruta nueva que escriba no tiene que
+acordarse de revisarla. Asignan la plataforma y quien ya lleva el centro, por
+correo; quien crea un centro o aprueba su solicitud queda asignado. El país de
+una administración nacional (obligatorio) solo decide qué solicitudes de centro
+nuevo le llegan.
 
 El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
@@ -276,7 +286,7 @@ El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 | Quién crea | Roles que puede asignar | `center_id` posible |
 |---|---|---|
 | `superadmin` | `national_admin` (y cualquier otro) | Cualquier centro o NULL |
-| `national_admin` | `volunteer`, `coordinator` | Cualquier centro |
+| `national_admin` | `volunteer`, `coordinator` | Solo los centros que tiene asignados |
 | `coordinator` | Solo `volunteer` | Solo su propio centro |
 
 ### Flujo de invitación / reset de contraseña
@@ -286,14 +296,14 @@ El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 3. Desde perfil, el usuario puede cambiar contraseña en cualquier momento
 4. Botón **"Reiniciar contraseña"** por fila en el user manager — genera nueva clave temporal, reenvía email; disponible según scope:
    - `superadmin`: cualquier usuario
-   - `national_admin`: coordinators y volunteers (no otros national_admins)
+   - `national_admin`: coordinators y volunteers de los centros que tiene asignados (no otros national_admins)
    - `coordinator`: solo volunteers de su centro
 
 > Todo usuario recién creado queda asignado automáticamente a la campaña "Donaciones Generales".
 
 ### Entrada por enlace o QR de un centro (Fase 31)
 
-La coordinación (o la administración nacional de su país) genera enlaces de
+La coordinación (o la administración nacional que lleva el centro) genera enlaces de
 invitación desde Equipo; quien lo abre en `/unirse?t=…` crea su propia cuenta.
 El enlace **siempre** da `volunteer`: no hay rol configurable, porque un enlace
 se reenvía y un QR lo fotografía cualquiera. La solicitud es la cuarentena, como

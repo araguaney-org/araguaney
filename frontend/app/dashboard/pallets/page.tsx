@@ -16,6 +16,7 @@ import {
 } from "@/lib/pallet-actions"
 import { useExportJob } from "@/hooks/useExportJob"
 import { useDict } from "@/context/DictionaryContext"
+import { operableCenters } from "@/lib/center-access"
 
 // @zxing/browser solo hace falta cuando se abre la camara — fuera del bundle inicial.
 const CameraScanner = dynamic(
@@ -63,7 +64,8 @@ export default function PalletsPage() {
     queryFn: () => apiFetch<Center[]>("/v1/centers", { token }),
     enabled: isNationalAdmin && !!token,
   })
-  const centers = centersQuery.data ?? []
+  // Solo se crea en los centros que se operan (Fase 37).
+  const centers = operableCenters(centersQuery.data ?? [])
   // Sin auto-selección por effect: cae al primer centro hasta que se elija otro.
   const activeCenterId = isNationalAdmin ? selectedCenterId || centers[0]?.id || "" : ""
 

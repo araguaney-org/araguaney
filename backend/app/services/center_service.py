@@ -1,8 +1,10 @@
 from uuid import UUID
 
 from app.models.center import Center
+from app.models.user import User
 from app.repositories.audit_repository import AuditRepository
 from app.repositories.campaign_repository import CampaignRepository
+from app.repositories.center_manager_repository import CenterManagerRepository
 from app.repositories.center_repository import CenterRepository
 from app.schemas.center import CenterCreate, CenterUpdate
 from app.services.base import BaseService
@@ -27,7 +29,9 @@ class CenterService(BaseService):
             raise api_error("CENTER_NOT_FOUND", "Center not found", status_code=404)
         return center
 
-    def create_center(self, data: CenterCreate) -> Center:
+    def create_center(self, data: CenterCreate, actor: User) -> Center:
+        """Da de alta un centro. Si lo crea la administración nacional, queda
+        asignada a él (Fase 37): si no, nadie podría operarlo."""
         center = Center(
             name=data.name,
             address=data.address,
@@ -40,7 +44,11 @@ class CenterService(BaseService):
             tax_id=data.tax_id,
             timezone=data.timezone or single_timezone_for_country(data.country_code),
         )
-        return CenterRepository(self.db).save(center)
+        center = CenterRepository(self.db).save(center)
+        if actor.center_role == "national_admin":
+            CenterManagerRepository(self.db).add(center.id, actor.id, assigned_by=actor.id)
+            self.db.commit()
+        return center
 
     def update_center(self, center_id: UUID, data: CenterUpdate) -> Center:
         repo = CenterRepository(self.db)

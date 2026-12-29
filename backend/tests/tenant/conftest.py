@@ -41,7 +41,7 @@ for _m in (
     "intake", "box", "events", "campaign", "audit_log", "request",
     "user_campaign", "transfer", "messaging", "export_job",
     "center_application", "email_failure", "donor", "donation",
-    "product_mapping_choice",
+    "product_mapping_choice", "center_manager",
 ):
     __import__(f"app.models.{_m}")
 
@@ -55,6 +55,7 @@ limiter.enabled = False
 from app.models.box import Box  # noqa: E402
 from app.models.campaign import Campaign  # noqa: E402
 from app.models.center import Center  # noqa: E402
+from app.models.center_manager import CenterManager  # noqa: E402
 from app.models.export_job import ExportJob  # noqa: E402
 from app.models.intake import Intake  # noqa: E402
 from app.models.messaging import Thread, ThreadParticipant  # noqa: E402
@@ -102,6 +103,14 @@ class TenantWorld:
         self.coordinator_a = make_user("coord-a@test.local", self.center_a, "coordinator")
         self.coordinator_b = make_user("coord-b@test.local", self.center_b, "coordinator")
         self.admin = make_user("admin@test.local", None, "national_admin")
+        # La administración nacional opera solo los centros que tiene asignados
+        # (Fase 37). Esta lleva los dos; la que lleva solo A está en
+        # test_center_assignment.py.
+        db.add_all([
+            CenterManager(center_id=self.center_a.id, user_id=self.admin.id),
+            CenterManager(center_id=self.center_b.id, user_id=self.admin.id),
+        ])
+        db.flush()
 
         # Both coordinators share the campaign — the hard case for reports:
         # same campaign, different centers, no cross-center visibility.

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import dynamic from "next/dynamic"
 import { useSession } from "next-auth/react"
 import { apiFetch } from "@/lib/api"
+import { operableCenters } from "@/lib/center-access"
 import type { Campaign, Center, ProductType, BarcodeResult, DonorDraft } from "@/types"
 import {
   createIntakeAction,
@@ -563,7 +564,9 @@ export default function NewIntakePage() {
   useEffect(() => {
     if (!isNationalAdmin || !token) return
     apiFetch<Center[]>("/v1/centers", { token })
-      .then((data) => {
+      .then((all) => {
+        // Solo se captura en los centros que se operan (Fase 37).
+        const data = operableCenters(all)
         setCenters(data)
         if (data.length > 0) setSelectedCenterId((id) => id || data[0].id)
       })

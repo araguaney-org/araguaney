@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { Fragment, useState, useTransition } from "react"
+import { CenterManagers, type CenterManagersLabels } from "@/components/CenterManagers"
 import { setCenterDemoAction, type StudioCenter } from "@/lib/studio-actions"
 import { demoCountLabel, nextDemoValue, replaceCenter } from "@/lib/demo-centers"
 import { countryName, flagEmoji } from "@/lib/countries"
@@ -26,14 +27,17 @@ export interface StudioCentersLabels {
 interface StudioCentersTableProps {
   initial: StudioCenter[]
   labels: StudioCentersLabels
+  /** Responsables de cada centro (Fase 37): la plataforma asigna cualquiera. */
+  managerLabels: CenterManagersLabels
 }
 
 /* Lista de centros con el interruptor "Centro de demostración".
  *
  * La fila se actualiza con lo que responde el servidor, no con lo que se pidió:
  * si el cambio falla, el interruptor vuelve solo a la verdad. */
-export function StudioCentersTable({ initial, labels }: StudioCentersTableProps) {
+export function StudioCentersTable({ initial, labels, managerLabels }: StudioCentersTableProps) {
   const [rows, setRows] = useState<StudioCenter[]>(initial)
+  const [openId, setOpenId] = useState<string | null>(null)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
@@ -87,8 +91,18 @@ export function StudioCentersTable({ initial, labels }: StudioCentersTableProps)
             {rows.map((c) => {
               const saving = pendingId === c.id
               return (
-                <tr key={c.id} className={c.is_demo ? "bg-amber-50/60" : undefined}>
-                  <td className="px-4 py-3 font-medium text-zinc-900">{c.name}</td>
+                <Fragment key={c.id}>
+                <tr className={c.is_demo ? "bg-amber-50/60" : undefined}>
+                  <td className="px-4 py-3 font-medium text-zinc-900">
+                    <button
+                      type="button"
+                      className="text-left hover:underline"
+                      aria-expanded={openId === c.id}
+                      onClick={() => setOpenId((id) => (id === c.id ? null : c.id))}
+                    >
+                      {c.name}
+                    </button>
+                  </td>
                   <td className="hidden px-4 py-3 text-zinc-600 sm:table-cell">
                     {c.country_code ? `${flagEmoji(c.country_code)} ${countryName(c.country_code)}` : "—"}
                   </td>
@@ -120,6 +134,14 @@ export function StudioCentersTable({ initial, labels }: StudioCentersTableProps)
                     </label>
                   </td>
                 </tr>
+                {openId === c.id && (
+                  <tr>
+                    <td colSpan={6} className="px-4 pb-4">
+                      <CenterManagers centerId={c.id} scope="studio" canEdit labels={managerLabels} tone="studio" />
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               )
             })}
           </tbody>

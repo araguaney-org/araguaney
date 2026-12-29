@@ -6,6 +6,7 @@ import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { apiFetch } from "@/lib/api"
+import { canManage as centerCanManage } from "@/lib/center-access"
 import type { Center, UserOut } from "@/types"
 import { useDict } from "@/context/DictionaryContext"
 
@@ -48,11 +49,11 @@ export default function TeamPage() {
   const isNationalAdmin = session?.centerRole === "national_admin"
   // La coordinación solo da de alta voluntariado; el backend rechaza lo demás.
   const invitableRoles = isNationalAdmin || session?.platformRole === "superadmin" ? ROLES : ["volunteer"]
-  const canManage = session?.centerRole === "coordinator" || isNationalAdmin
+  const canManageRole = session?.centerRole === "coordinator" || isNationalAdmin
 
-  // national_admin picks a center from a selector (server-filtered to their
-  // own country_code, see GET /v1/centers); coordinator/volunteer only ever
-  // have their own single center — no selector needed.
+  // national_admin elige un centro de un selector con todos los centros (Fase
+  // 37: ve todos y opera los asignados); coordinator/volunteer solo tienen el
+  // suyo, sin selector.
   const qc = useQueryClient()
   const [selectedCenterId, setSelectedCenterId] = useState<string>("")
   const [showManage, setShowManage] = useState(false)
@@ -72,6 +73,10 @@ export default function TeamPage() {
   const activeCenterId = isNationalAdmin
     ? selectedCenterId || centers[0]?.id || ""
     : session?.centerId ?? ""
+  // Un centro que no se tiene asignado se ve, pero no se gestiona su gente.
+  const activeCenter = centers.find((c) => c.id === activeCenterId)
+  const readOnlyCenter = isNationalAdmin && !!activeCenter && !centerCanManage(activeCenter)
+  const canManage = canManageRole && !readOnlyCenter
 
   const usersQuery = useQuery({
     queryKey: ["center-users", activeCenterId],
@@ -202,6 +207,9 @@ export default function TeamPage() {
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
+          )}
+          {readOnlyCenter && (
+            <p className="mt-2 text-xs text-mut">{dict.dashboard.centers.read_only_title}</p>
           )}
         </div>
       )}
