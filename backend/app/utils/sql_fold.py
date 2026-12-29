@@ -16,6 +16,8 @@ from sqlalchemy.sql.elements import ColumnElement
 from app.utils.text_matching import normalize
 
 # Las letras con marca del español y del portugués, en mayúscula y minúscula.
+# Es el alcance a propósito: un nombre con «š» o «ł» se encuentra escribiéndolo
+# tal cual, no sin la marca. Si la red llega a otros idiomas, se amplía aquí.
 _FOLD: tuple[tuple[str, str], ...] = tuple(
     (accented, plain)
     for plain, variants in (

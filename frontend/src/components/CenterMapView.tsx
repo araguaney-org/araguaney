@@ -115,17 +115,31 @@ function PeopleGroup({
   const [loaded, setLoaded] = useState<CenterMapPerson[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  // «Ver menos» invalida lo que estaba en camino: una página que llega
+  // después no debe reaparecer sola, ni sin la primera.
+  const generation = useRef(0)
+  // Solo se filtra al paginar si el grupo viene filtrado. Una caja que
+  // aparece porque coincide el centro enseña a toda su gente.
+  const pageQuery = group.matched !== null ? query : null
 
   const size = groupSize(group)
   const shown = loaded ?? group.preview
   const hidden = Math.max(size - shown.length, 0)
 
   async function loadPage(offset: number) {
+    const ticket = generation.current
     setBusy(true)
     setFailed(false)
-    const result = await loadCenterPeopleAction(centerId, group.role, query, offset, PEOPLE_PAGE_SIZE)
+    const result = await loadCenterPeopleAction(centerId, group.role, pageQuery, offset, PEOPLE_PAGE_SIZE)
+    if (ticket !== generation.current) return
     if (result.ok) {
-      setLoaded((prev) => [...(offset === 0 ? [] : (prev ?? [])), ...result.page.items])
+      // Por id: si alguien se dio de alta entre una página y otra, el
+      // desplazamiento corre y la misma persona podría venir dos veces.
+      setLoaded((prev) => {
+        const base = offset === 0 ? [] : (prev ?? [])
+        const seen = new Set(base.map((p) => p.id))
+        return [...base, ...result.page.items.filter((p) => !seen.has(p.id))]
+      })
     } else {
       setFailed(true)
     }
@@ -146,7 +160,7 @@ function PeopleGroup({
         <span className="normal-case tracking-normal">{count}</span>
       </div>
       {size === 0 ? (
-        <p className="text-xs italic text-fnt">{t.no_people}</p>
+        <p className="text-xs italic text-fnt">{group.matched !== null ? t.no_matches : t.no_people}</p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {shown.map((p) => (
@@ -158,7 +172,15 @@ function PeopleGroup({
             </button>
           )}
           {loaded && (
-            <button type="button" className={PILL} onClick={() => setLoaded(null)}>
+            <button
+              type="button"
+              className={PILL}
+              onClick={() => {
+                generation.current += 1
+                setBusy(false)
+                setLoaded(null)
+              }}
+            >
               {t.less}
             </button>
           )}
@@ -268,13 +290,15 @@ export function CenterMapView({ centers: initial, currentUserId }: CenterMapView
     term: null,
     centers: initial,
   })
-  const [searchFailed, setSearchFailed] = useState(false)
+  // La búsqueda que falló; se reintenta en cuanto lo escrito cambia.
+  const [failedTerm, setFailedTerm] = useState<string | null>(null)
   // Solo la respuesta de la búsqueda más reciente cuenta: una lenta que
   // llega tarde no pisa a la que la siguió.
   const latest = useRef(0)
 
   const wanted = searchTerm(input)
   // Mientras lo escrito no coincide con lo que se ve, se está buscando.
+  const searchFailed = failedTerm !== null && failedTerm === wanted
   const searching = wanted !== result.term && !searchFailed
 
   useEffect(() => {
@@ -286,16 +310,16 @@ export function CenterMapView({ centers: initial, currentUserId }: CenterMapView
     const timer = setTimeout(async () => {
       if (wanted === null) {
         setResult({ term: null, centers: initial })
-        setSearchFailed(false)
+        setFailedTerm(null)
         return
       }
       const res = await searchCenterMapAction(wanted)
       if (ticket !== latest.current) return
       if (res.ok) {
         setResult({ term: wanted, centers: res.centers })
-        setSearchFailed(false)
+        setFailedTerm(null)
       } else {
-        setSearchFailed(true)
+        setFailedTerm(wanted)
       }
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
@@ -350,10 +374,7 @@ export function CenterMapView({ centers: initial, currentUserId }: CenterMapView
         <input
           type="search"
           value={input}
-          onChange={(e) => {
-            setInput(e.target.value)
-            setSearchFailed(false)
-          }}
+          onChange={(e) => setInput(e.target.value)}
           placeholder={t.search_placeholder}
           aria-label={t.search_label}
           maxLength={100}

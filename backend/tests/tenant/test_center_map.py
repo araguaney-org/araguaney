@@ -195,3 +195,17 @@ def test_people_pages_are_for_national_admins_and_real_centers(client, world, so
     assert client.get(url, params={"role": "volunteer", "limit": 500}, headers=world.token(solo_a)).status_code == 422
     missing = "/v1/centers/00000000-0000-0000-0000-000000000000/people"
     assert client.get(missing, params={"role": "volunteer"}, headers=world.token(solo_a)).status_code == 404
+
+
+def test_a_center_found_by_its_name_keeps_its_whole_preview(client, world, solo_a):
+    """Si coincide el centro, se enseña completo aunque también coincida alguien
+    de su gente: lo buscado es el centro, y «+N más» no debe filtrar."""
+    _user(world, "ca@test.local", center=world.center_a, center_role="volunteer", full_name="Centro Apellido")
+    _user(world, "zz@test.local", center=world.center_a, center_role="volunteer", full_name="Zacarías")
+    world.db.commit()
+    a = _by_id(client.get("/v1/centers/map", params={"q": "centro a"}, headers=world.token(solo_a)))[
+        str(world.center_a.id)
+    ]
+    vol = _group(a, "volunteer")
+    assert vol["matched"] is None
+    assert {p["name"] for p in vol["preview"]} == {"Centro Apellido", "Zacarías"}

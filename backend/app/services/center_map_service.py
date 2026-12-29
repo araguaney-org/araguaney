@@ -8,8 +8,8 @@ toda la red, sin importar cuántos centros o personas haya.
 Con búsqueda, el filtro corre en la base: el navegador ya no tiene todos los
 nombres, así que no podría buscarlos. Un centro aparece si coincide su nombre,
 su estado o alguno de sus responsables (y entonces se enseña su adelanto
-normal), o si coincide alguien de su gente (y entonces el adelanto son esas
-personas).
+normal, aunque también coincida alguien de su gente), o si solo coincide
+alguien de su gente (y entonces el adelanto son esas personas).
 """
 
 from uuid import UUID
@@ -57,6 +57,10 @@ class CenterMapService(BaseService):
 
         pattern = contains_pattern(query) if query else None
         matched: dict[tuple[UUID, str], int] = {}
+        # Centros que aparecen solo por alguien de su gente: su adelanto son
+        # las personas que coinciden. Si coincide el centro mismo (nombre,
+        # estado o responsable), se enseña completo aunque también coincida
+        # alguien, porque eso es lo que se buscó.
         by_people: set[UUID] = set()
         if pattern is not None:
             term = normalize(query or "").strip()
@@ -68,6 +72,7 @@ class CenterMapService(BaseService):
                 if _hits(term, c.name, c.state_name, *(n for _, n in managers.get(c.id, [])))
             }
             centers = [c for c in centers if c.id in by_center or c.id in by_people]
+            by_people -= by_center
 
         ids = {c.id for c in centers}
         preview = self._preview(users, ids - by_people, None)

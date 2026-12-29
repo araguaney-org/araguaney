@@ -1183,7 +1183,8 @@
       "load_error": "Não foi possível carregar. Tente novamente.",
       "searching": "Buscando…",
       "matched_of": "{matched} de {total} correspondem",
-      "search_error": "Não foi possível buscar. Tente novamente."
+      "search_error": "Não foi possível buscar. Tente novamente.",
+      "no_matches": "Sem correspondências"
     }
   },
   "studio": {
