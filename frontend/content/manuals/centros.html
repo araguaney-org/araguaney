@@ -47,7 +47,7 @@
       </div>
       <div class="card">
         <h3>El nacional los suma</h3>
-        <p>El national_admin, sin centro asignado (<code>center_id</code> NULL), ve el agregado de todos los centros a la vez.</p>
+        <p>La administración nacional no pertenece a un centro (<code>center_id</code> NULL): ve todos los centros y su agregado a la vez, pero opera solo los que tiene asignados.</p>
       </div>
     </div>
   </section>
@@ -55,9 +55,61 @@
   <section>
     <div class="sect-head">
       <h2>Permisos</h2>
+      <p class="sect-note">Ver todo, operar lo asignado.</p>
     </div>
-    <div class="perm">
-      <p>Crear y editar centros es del <code>national_admin</code>. Los <code>volunteer</code> y <code>coordinator</code> operan dentro de su centro, pero no crean centros.</p>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Ver</div>
+        <div class="rv">Toda la administración nacional ve todos los centros: su detalle, su equipo y sus cifras.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Operar</div>
+        <div class="rv">Solo quien tiene el centro asignado lo opera: editar sus datos, activarlo o desactivarlo, dar de alta a su gente, invitar, capturar y despachar a su nombre.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Crear</div>
+        <div class="rv">Crear un centro es de la administración nacional. Quien lo crea, o quien aprueba la solicitud de un centro nuevo, queda asignado a él.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">País</div>
+        <div class="rv">Toda administración nacional tiene un país. Solo decide a quién le llegan las solicitudes de centros nuevos; no limita qué centros puede llevar.</div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p>Los <code>volunteer</code> y <code>coordinator</code> operan dentro de su centro, pero no crean centros. Varias administraciones pueden llevar el mismo centro, y una administración puede llevar varios.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Responsables</h2>
+      <p class="sect-note">Quién lleva cada centro. Se abre con el botón <b>Responsables</b> en la fila del centro.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Agregar a alguien</h3>
+          <p>Escribe el correo de una administración nacional activa y pulsa <b>Agregar</b>. Pueden hacerlo quien ya lleva el centro y la plataforma (superadmin).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Quitar a alguien</h3>
+          <p>Pulsa <b>Quitar</b> junto a su nombre. Cualquiera que lleve el centro puede quitar a otra persona, también a sí misma, siempre que quede al menos una.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Entregar un centro</h3>
+          <p>Primero agrega a quien lo va a llevar y después quítate tú. Al revés no se puede: quien lleva un centro no puede dejarlo sin responsable.</p>
+        </div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p><b>Si ves «Solo lectura».</b> Ese centro no lo tienes asignado: puedes consultarlo, pero los botones para operarlo no aparecen y el servidor rechaza cualquier cambio. Pide a quien lo lleva que te agregue como responsable. Si nadie activo lo lleva, la plataforma puede asignarlo desde Studio.</p>
     </div>
   </section>
 

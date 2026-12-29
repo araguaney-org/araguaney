@@ -19,7 +19,7 @@ y por qué.
 |---|---|---|
 | **Voluntario** | Su centro | Recibe donaciones, arma cajas, las sella e imprime etiquetas |
 | **Coordinador** | Su centro | Todo lo del voluntario, más tarimas, envíos, manifiestos y el equipo de su centro |
-| **Administración nacional** | Todos los centros | Crea centros, campañas y catálogo; ve el agregado nacional; resuelve revisiones |
+| **Administración nacional** | Ve todos los centros; opera los que tiene asignados | Crea centros, campañas y catálogo; ve el agregado nacional; resuelve revisiones |
 | **Donante** | Sin cuenta | Puede registrar su donación en línea antes de llevarla, o llegar sin registrar |
 | **Superadmin** | La plataforma, en `/studio` | Hoy: métricas, solicitudes de centro, rebotes de correo y gasto de IA. La gestión de usuarios y la auditoría todavía se hacen desde `/dashboard`. No opera un centro |
 
@@ -36,6 +36,12 @@ En **Centros**. Además del nombre y la ciudad, conviene capturar la razón soci
 la identificación fiscal y el domicilio del centro: son los datos que después se
 imprimen tal cual en los documentos de transporte.
 
+Quien crea el centro queda como su responsable. Toda la administración
+nacional ve todos los centros, pero solo opera los que tiene asignados; los demás
+aparecen como *Solo lectura*. Para sumar a alguien más, o entregar el centro, se
+usa **Centros › Responsables**: primero se agrega a la otra persona y después se
+quita uno mismo, porque un centro no puede quedarse sin responsable.
+
 Un centro también puede postularse solo desde la página pública
 (*Registrar centro*). Esa solicitud llega a **Solicitudes de centro** para que la
 administración la apruebe o la rechace.
@@ -43,7 +49,7 @@ administración la apruebe o la rechace.
 ### 2. Crear las cuentas
 
 En **Usuarios**. La administración nacional crea coordinadores y voluntarios de
-cualquier centro; un coordinador puede crear voluntarios, pero solo de su propio
+los centros que tiene asignados; un coordinador puede crear voluntarios, pero solo de su propio
 centro, desde **Equipo**.
 
 Quien recibe una cuenta nueva vive esto la primera vez:

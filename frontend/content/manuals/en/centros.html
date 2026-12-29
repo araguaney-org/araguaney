@@ -47,7 +47,7 @@
       </div>
       <div class="card">
         <h3>The national level totals them</h3>
-        <p>The national_admin, with no assigned center (<code>center_id</code> NULL), sees the aggregate of all centers at once.</p>
+        <p>A national administrator does not belong to a center (<code>center_id</code> NULL): they see every center and the aggregate at once, but run only the centers assigned to them.</p>
       </div>
     </div>
   </section>
@@ -55,9 +55,61 @@
   <section>
     <div class="sect-head">
       <h2>Permissions</h2>
+      <p class="sect-note">See everything, run what is assigned to you.</p>
     </div>
-    <div class="perm">
-      <p>Creating and editing centers is the <code>national_admin</code>'s. The <code>volunteer</code> and <code>coordinator</code> operate within their center, but do not create centers.</p>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">See</div>
+        <div class="rv">Every national administrator sees every center: its details, its team and its figures.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Run</div>
+        <div class="rv">Only those assigned to a center run it: edit its details, activate or deactivate it, add its people, send invitations, capture and ship on its behalf.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Create</div>
+        <div class="rv">Creating a center is up to the national administration. Whoever creates it, or approves a new center's application, is assigned to it.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Country</div>
+        <div class="rv">Every national administrator has a country. It only decides who receives applications for new centers; it does not limit which centers they can run.</div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p>The <code>volunteer</code> and <code>coordinator</code> operate within their center, but do not create centers. Several administrators can run the same center, and one administrator can run several.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Managers</h2>
+      <p class="sect-note">Who runs each center. Open it with the <b>Managers</b> button on the center's row.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Add someone</h3>
+          <p>Type the email of an active national administrator and press <b>Add</b>. Anyone who already runs the center can do it, and so can the platform (superadmin).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Remove someone</h3>
+          <p>Press <b>Remove</b> next to their name. Anyone who runs the center can remove another person, or themselves, as long as at least one remains.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Hand a center over</h3>
+          <p>First add whoever will run it, then remove yourself. The other way round is not possible: whoever runs a center cannot leave it without a manager.</p>
+        </div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p><b>If you see “Read only”.</b> That center is not assigned to you: you can look at it, but the buttons to run it do not appear and the server rejects any change. Ask someone who runs it to add you as a manager. If no active person runs it, the platform can assign it from Studio.</p>
     </div>
   </section>
 
