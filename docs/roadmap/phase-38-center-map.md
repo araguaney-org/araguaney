@@ -28,6 +28,10 @@
    orden (país, centro, rol, nombre) para que una futura app nativa enseñe lo
    mismo.
 
+**Límite conocido.** La respuesta trae a toda la gente de todos los centros, sin
+paginar. Con la red de hoy es poco; si un día son miles de personas, conviene
+devolver conteos por centro y cargar los nombres al desplegar cada caja.
+
 ---
 
 ## Tareas

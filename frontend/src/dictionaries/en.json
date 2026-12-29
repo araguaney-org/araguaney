@@ -1148,7 +1148,7 @@
       "scope_all": "All",
       "scope_mine": "Only mine",
       "active_only": "Active",
-      "include_inactive": "Include inactive",
+      "include_inactive": "Include inactive centers",
       "search_placeholder": "Search a center or person",
       "search_label": "Search the map",
       "legend_coordination": "Coordinators",

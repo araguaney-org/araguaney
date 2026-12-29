@@ -1148,7 +1148,7 @@
       "scope_all": "Todos",
       "scope_mine": "Solo los míos",
       "active_only": "Activos",
-      "include_inactive": "Incluir inactivos",
+      "include_inactive": "Incluir centros inactivos",
       "search_placeholder": "Buscar centro o persona",
       "search_label": "Buscar en el mapa",
       "legend_coordination": "Coordinación",
