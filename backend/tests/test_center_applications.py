@@ -205,7 +205,7 @@ class TestApprove:
         UserRepo.return_value.email_exists.return_value = False
         UserRepo.return_value.username_exists.return_value = False
         center = MagicMock(); center.id = uuid4()
-        CenterRepo.return_value.save.return_value = center
+        CenterRepo.return_value.stage.return_value = center
         created_user = MagicMock(); created_user.id = uuid4()
         created_user.email = "ana@mail.com"; created_user.username = "ana"
         UserRepo.return_value.save.return_value = created_user
@@ -216,8 +216,8 @@ class TestApprove:
         CenterApplicationService(MagicMock()).approve(app.id, reviewer, None, MagicMock())
 
         # Center created (quarantine lifts only now)
-        CenterRepo.return_value.save.assert_called_once()
-        created_center = CenterRepo.return_value.save.call_args.args[0]
+        CenterRepo.return_value.stage.assert_called_once()
+        created_center = CenterRepo.return_value.stage.call_args.args[0]
         assert created_center.name == "Centro Uno"
         # Coordinator user created with forced password change
         new_user = UserRepo.return_value.save.call_args.args[0]

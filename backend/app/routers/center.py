@@ -5,13 +5,35 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_national_admin
+from app.models.center import Center
 from app.models.user import User
-from app.schemas.center import CenterCreate, CenterOut, CenterUpdate, TimezoneOptions
+from app.schemas.center import (
+    CenterCreate,
+    CenterManagerAssign,
+    CenterManagerOut,
+    CenterOut,
+    CenterUpdate,
+    TimezoneOptions,
+)
+from app.services.center_manager_service import CenterManagerService
+from app.services.center_scope import writable_center_ids
 from app.services.center_service import CenterService
+from app.utils.cloudflare import get_client_ip
 from app.utils.center_time import timezones_for_country
 from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/centers", tags=["centers"])
+
+
+def _with_access(db: Session, actor: User, centers: list[Center]) -> list[CenterOut]:
+    """Marca en cada centro si quien consulta lo opera (Fase 37)."""
+    writable = writable_center_ids(db, actor)
+    return [
+        CenterOut.model_validate(c).model_copy(
+            update={"can_manage": writable is None or c.id in writable}
+        )
+        for c in centers
+    ]
 
 
 @router.get("", response_model=list[CenterOut])
@@ -23,11 +45,10 @@ def list_centers(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_national_admin),
 ):
-    # Default to the requesting national_admin's own country (Team page's
-    # center selector) when the caller doesn't explicitly filter — falls
-    # back to "all countries" for admins with no country_code set yet.
-    effective_country = country_code if country_code is not None else current_user.country_code
-    return CenterService(db).list_centers(active_only=active_only, country_code=effective_country)
+    # Toda la administración nacional ve todos los centros (Fase 37); el país
+    # es un filtro que se pide, no un límite. `can_manage` dice cuáles opera.
+    centers = CenterService(db).list_centers(active_only=active_only, country_code=country_code)
+    return _with_access(db, current_user, centers)
 
 
 @router.get("/timezones", response_model=TimezoneOptions)
@@ -51,9 +72,9 @@ def get_center(
     request: Request,
     center_id: UUID,
     db: Session = Depends(get_db),
-    _: User = Depends(require_national_admin),
+    current_user: User = Depends(require_national_admin),
 ):
-    return CenterService(db).get_center(center_id)
+    return _with_access(db, current_user, [CenterService(db).get_center(center_id)])[0]
 
 
 @router.post("", response_model=CenterOut, status_code=201)
@@ -62,9 +83,9 @@ def create_center(
     request: Request,
     data: CenterCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(require_national_admin),
+    current_user: User = Depends(require_national_admin),
 ):
-    return CenterService(db).create_center(data)
+    return CenterService(db).create_center(data, current_user)
 
 
 @router.patch("/{center_id}", response_model=CenterOut)
@@ -76,4 +97,43 @@ def update_center(
     db: Session = Depends(get_db),
     _: User = Depends(require_national_admin),
 ):
+    # Editar un centro que no se tiene asignado lo frena `app/utils/write_scope.py`.
     return CenterService(db).update_center(center_id, data)
+
+
+# ── Quién lleva cada centro (Fase 37) ────────────────────────────────────────
+
+
+@router.get("/{center_id}/managers", response_model=list[CenterManagerOut])
+@limiter.limit("60/minute")
+def list_center_managers(
+    request: Request,
+    center_id: UUID,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_national_admin),
+):
+    return CenterManagerService(db).list_managers(center_id)
+
+
+@router.post("/{center_id}/managers", response_model=list[CenterManagerOut])
+@limiter.limit("30/hour")
+def assign_center_manager(
+    request: Request,
+    center_id: UUID,
+    data: CenterManagerAssign,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_national_admin),
+):
+    return CenterManagerService(db).assign(center_id, data.email, current_user, get_client_ip(request))
+
+
+@router.delete("/{center_id}/managers/{user_id}", response_model=list[CenterManagerOut])
+@limiter.limit("30/hour")
+def remove_center_manager(
+    request: Request,
+    center_id: UUID,
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_national_admin),
+):
+    return CenterManagerService(db).unassign(center_id, user_id, current_user, get_client_ip(request))

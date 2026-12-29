@@ -76,10 +76,10 @@
 | 20 | Lote de higiene: respuestas de login uniformes, endurecimiento de TOTP, arranque que falle sin `ENCRYPTION_KEY`, listados que usan `tenant_scope`, adjuntos solo en hilos con acceso, ficha pública por QR más corta, contenedor sin root y CI con permisos mínimos | 🟢 Baja | ✅ También: sin inventario en las rutas públicas, captura que respeta el catálogo de la campaña, topes de tamaño en las entradas, `strip_html` corregido, la lista de IP de administración (inerte) retirada y el procedimiento de rotación de secretos (`docs/secrets-rotation.md`) |
 | 21 | Encender en Railway `REQUIRE_SIGNED_PUBLIC_WRITES` cuando el log confirme que la firma de producción se valida, y definir `EMAIL_RESEND_COOLDOWN_MINUTES` (el valor vive solo en el entorno) | 🟡 Media | ✅ 2026-12-26: el log confirmó la firma con un inicio de sesión real; activado en Railway, y una llamada directa sin firma recibe 403 |
 
-**Decisión pendiente:** si la administración nacional gestiona solo los centros
-de su país. Las invitaciones y solicitudes ya lo limitan por país; Studio y el
-alta de usuarios en un centro no. `CLAUDE.md` dice "cualquier centro". Hay que
-elegir una regla y aplicarla en un solo lugar.
+**Decisión pendiente, ya tomada:** si la administración nacional gestiona solo
+los centros de su país. Se resolvió en la [Fase 37](phase-37-national-admin-center-assignments.md):
+ve todos los centros y opera los que tiene asignados, con una sola regla para
+todas las escrituras.
 
 ---
 

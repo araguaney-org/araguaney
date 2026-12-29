@@ -10,6 +10,8 @@ import type { Center } from "@/types"
 import { useDict } from "@/context/DictionaryContext"
 
 import { PageAction } from "@/components/PageAction"
+import { CenterManagers } from "@/components/CenterManagers"
+import { canManage } from "@/lib/center-access"
 
 const EMPTY_FORM = {
   name: "",
@@ -73,6 +75,8 @@ export default function CentersPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Centro con la lista de responsables abierta (Fase 37).
+  const [managersOpenId, setManagersOpenId] = useState<string | null>(null)
 
   useEffect(() => {
     if (status === "loading") return
@@ -300,12 +304,13 @@ export default function CentersPage() {
                 </span>
                 <button
                   onClick={() => toggleActive(c)}
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium cursor-pointer ${
+                  disabled={!canManage(c)}
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium cursor-pointer disabled:cursor-default ${
                     c.is_active
                       ? "bg-dSealB text-dSealT hover:bg-dSealB"
                       : "bg-chip text-mut hover:bg-chip"
                   }`}
-                  title={c.is_active ? t.toggle_deactivate : t.toggle_activate}
+                  title={!canManage(c) ? t.read_only_title : c.is_active ? t.toggle_deactivate : t.toggle_activate}
                 >
                   {c.is_active ? t.active : t.inactive}
                 </button>
@@ -339,13 +344,50 @@ export default function CentersPage() {
                 ) : (
                   <span className="text-[11px] text-dRejT">{t.timezone_missing}</span>
                 )}
-                <button
-                  onClick={() => startEdit(c)}
-                  className="shrink-0 text-xs font-medium text-[var(--blue)] hover:underline"
-                >
-                  {t.edit}
-                </button>
+                <div className="flex shrink-0 items-center gap-3">
+                  <button
+                    onClick={() => setManagersOpenId((id) => (id === c.id ? null : c.id))}
+                    className="text-xs font-medium text-mut hover:underline"
+                    aria-expanded={managersOpenId === c.id}
+                  >
+                    {t.managers_title}
+                  </button>
+                  {canManage(c) ? (
+                    <button
+                      onClick={() => startEdit(c)}
+                      className="text-xs font-medium text-[var(--blue)] hover:underline"
+                    >
+                      {t.edit}
+                    </button>
+                  ) : (
+                    <span className="rounded-full bg-chip px-2 py-0.5 text-[10px] font-medium text-mut" title={t.read_only_title}>
+                      {t.read_only_badge}
+                    </span>
+                  )}
+                </div>
               </div>
+              {managersOpenId === c.id && (
+                <div className="mt-3">
+                  <CenterManagers
+                    centerId={c.id}
+                    scope="dashboard"
+                    canEdit={canManage(c)}
+                    labels={{
+                      title: t.managers_title,
+                      hint: t.managers_hint,
+                      empty: t.managers_empty,
+                      add_placeholder: t.managers_add_placeholder,
+                      add: t.managers_add,
+                      remove: t.managers_remove,
+                      loading: dict.dashboard.common.loading,
+                      error_not_found: t.managers_error_not_found,
+                      error_last_manager: t.managers_error_last_manager,
+                      error_not_assigned: t.managers_error_not_assigned,
+                      error_generic: t.managers_error_generic,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           ))}
         </div>

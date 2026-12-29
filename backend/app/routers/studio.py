@@ -35,7 +35,9 @@ from app.services.user_admin_scope import (
 )
 from app.services.auth_service import AuthService
 from app.services.session_revocation import revoke_all_sessions
+from app.services.center_manager_service import CenterManagerService
 from app.services.center_service import CenterService
+from app.schemas.center import CenterManagerAssign, CenterManagerOut
 from app.services.temporary_password import temporary_password_deadline
 from app.utils.audit import fire_audit
 from app.utils.cloudflare import get_client_ip
@@ -87,6 +89,17 @@ def list_users(
     return list(db.execute(stmt).scalars().all())
 
 
+def _country_required():  # noqa: ANN202 — HTTPException
+    """Toda administración nacional lleva país (Fase 37): de él sale qué
+    solicitudes de centro nuevo le llegan. Sin país antes veía "todos", y eso
+    nadie lo había decidido."""
+    return api_error(
+        "COUNTRY_REQUIRED",
+        "Una administración nacional necesita país",
+        field="country_code",
+    )
+
+
 @router.post("/users", response_model=UserOut, status_code=201)
 @limiter.limit("20/hour")
 def create_user(
@@ -104,6 +117,8 @@ def create_user(
     center_id = (
         None if data.center_role == "national_admin" else resolve_center_id(admin, data.center_id)
     )
+    if data.center_role == "national_admin" and not data.country_code:
+        raise _country_required()
 
     repo = UserRepository(db)
     if repo.email_exists(data.email):
@@ -227,6 +242,8 @@ def patch_user(
         user.full_name = data.full_name
     if data.country_code is not None:
         user.country_code = data.country_code
+    if user.center_role == "national_admin" and not user.country_code:
+        raise _country_required()
 
     AuditRepository(db).log(
         "USER_UPDATED",
@@ -272,6 +289,44 @@ def set_center_demo(
     return CenterService(db).set_demo(
         center_id, data.is_demo, actor_id=actor.id, ip=get_client_ip(request)
     )
+
+
+# ── Quién lleva cada centro (Fase 37) ────────────────────────────────────────
+
+@router.get("/centers/{center_id}/managers", response_model=list[CenterManagerOut])
+@limiter.limit("30/minute")
+def list_studio_center_managers(
+    request: Request,
+    center_id: UUID,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_current_superadmin),
+):
+    return CenterManagerService(db).list_managers(center_id)
+
+
+@router.post("/centers/{center_id}/managers", response_model=list[CenterManagerOut])
+@limiter.limit("30/hour")
+def assign_studio_center_manager(
+    request: Request,
+    center_id: UUID,
+    data: CenterManagerAssign,
+    db: Session = Depends(get_db),
+    actor: User = Depends(get_current_superadmin),
+):
+    return CenterManagerService(db).assign(center_id, data.email, actor, get_client_ip(request))
+
+
+@router.delete("/centers/{center_id}/managers/{user_id}", response_model=list[CenterManagerOut])
+@limiter.limit("30/hour")
+def remove_studio_center_manager(
+    request: Request,
+    center_id: UUID,
+    user_id: UUID,
+    db: Session = Depends(get_db),
+    actor: User = Depends(get_current_superadmin),
+):
+    """La plataforma sí puede dejar un centro sin responsables."""
+    return CenterManagerService(db).unassign(center_id, user_id, actor, get_client_ip(request))
 
 
 # ── Audit ─────────────────────────────────────────────────────────────────────

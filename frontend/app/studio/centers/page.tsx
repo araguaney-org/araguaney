@@ -19,6 +19,7 @@ export default async function StudioCentersPage() {
   const locale = await getLocale()
   const dict = await getDictionary(locale)
   const t = dict.studio.centers
+  const m = dict.dashboard.centers
 
   const centers = await listStudioCentersAction()
 
@@ -56,6 +57,19 @@ export default async function StudioCentersPage() {
             demo_count_one: t.demo_count_one,
             demo_count_other: t.demo_count_other,
             error: t.error,
+          }}
+          managerLabels={{
+            title: m.managers_title,
+            hint: m.managers_hint,
+            empty: m.managers_empty,
+            add_placeholder: m.managers_add_placeholder,
+            add: m.managers_add,
+            remove: m.managers_remove,
+            loading: dict.dashboard.common.loading,
+            error_not_found: m.managers_error_not_found,
+            error_last_manager: m.managers_error_last_manager,
+            error_not_assigned: m.managers_error_not_assigned,
+            error_generic: m.managers_error_generic,
           }}
         />
       )}

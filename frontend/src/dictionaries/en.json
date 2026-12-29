@@ -506,7 +506,21 @@
       "timezone_load_error": "Could not load the list of time zones. Try again.",
       "timezone_missing": "No time zone: its day ends in UTC",
       "demo_badge": "Demo",
-      "demo_badge_title": "Demo center: not counted in public or national figures"
+      "demo_badge_title": "Demo center: not counted in public or national figures",
+      "managers_title": "Managers",
+      "managers_hint": "Who runs this center. Every national administrator can see it; only those assigned to it can run it.",
+      "managers_empty": "Nobody runs this center yet.",
+      "managers_add_placeholder": "Email of a national administrator",
+      "managers_add": "Add",
+      "managers_remove": "Remove",
+      "managers_error_not_found": "There is no active national administrator with that email.",
+      "managers_error_last_manager": "This is the only person running this center. Add someone else before removing them.",
+      "managers_error_not_assigned": "You are not assigned to this center.",
+      "managers_error_generic": "Could not save. Please try again.",
+      "read_only_badge": "Read only",
+      "read_only_title": "You are not assigned to this center: you can see it, but not run it.",
+      "assigned_only_hint": "Only the centers assigned to you are listed.",
+      "no_assigned_centers": "You have no centers assigned. Ask someone who runs a center to add you as a manager."
     },
     "reports": {
       "title": "Reports",

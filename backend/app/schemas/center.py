@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from app.schemas._base import StrictModel, StrictORMModel
 from app.utils.center_time import validate_timezone
@@ -88,6 +88,21 @@ class CenterOut(StrictORMModel):
     # nacionales. Solo se cambia desde /studio (`StudioCenterDemoPatch`).
     is_demo: bool = False
     created_at: datetime
+    # Si quien consulta puede operar el centro (Fase 37). La administración
+    # nacional ve todos los centros, pero solo opera los que tiene asignados.
+    can_manage: bool = True
+
+
+class CenterManagerOut(StrictORMModel):
+    """Una persona que lleva un centro. Solo el nombre: ver
+    `app/services/center_manager_service.py`."""
+
+    id: UUID
+    full_name: str | None
+
+
+class CenterManagerAssign(StrictModel):
+    email: str = Field(min_length=3, max_length=254)
 
 
 class TimezoneOptions(StrictModel):

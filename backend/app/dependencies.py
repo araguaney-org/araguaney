@@ -13,6 +13,7 @@ from app.repositories.user_repository import UserRepository
 from app.utils.access_token import is_access_token, token_version
 from app.utils.cloudflare import internal_signature_state
 from app.utils.rls import rls_center_for, set_rls_center
+from app.utils.write_scope import WRITE_ACTOR_KEY, enable_write_scope
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/v1/auth/login")
 
@@ -87,6 +88,13 @@ def get_current_user(
     # Desde aquí la sesión ve lo que la cuenta puede ver según la base, no según
     # el token: un claim viejo no amplía ni recorta nada (app/utils/rls.py).
     set_rls_center(db, rls_center_for(user))
+    # La administración nacional ve todo pero escribe solo en sus centros
+    # asignados (Fase 37). Se limpia para el resto: en las pruebas una misma
+    # sesión atiende peticiones de varias cuentas.
+    if user.center_role == "national_admin" and user.role != "superadmin":
+        enable_write_scope(db, user.id)
+    else:
+        db.info.pop(WRITE_ACTOR_KEY, None)
     return user
 
 
