@@ -47,7 +47,7 @@
       </div>
       <div class="card">
         <h3>O nacional soma todos</h3>
-        <p>O national_admin, sem centro atribuído (<code>center_id</code> NULL), vê o agregado de todos os centros ao mesmo tempo.</p>
+        <p>A administração nacional não pertence a um centro (<code>center_id</code> NULL): vê todos os centros e o agregado ao mesmo tempo, mas opera só os que estão atribuídos a ela.</p>
       </div>
     </div>
   </section>
@@ -55,9 +55,61 @@
   <section>
     <div class="sect-head">
       <h2>Permissões</h2>
+      <p class="sect-note">Ver tudo, operar o que está atribuído.</p>
     </div>
-    <div class="perm">
-      <p>Criar e editar centros cabe ao <code>national_admin</code>. Os perfis <code>volunteer</code> e <code>coordinator</code> operam dentro do seu centro, mas não criam centros.</p>
+    <div class="reqs">
+      <div class="rrow">
+        <div class="rk">Ver</div>
+        <div class="rv">Toda a administração nacional vê todos os centros: seus dados, sua equipe e seus números.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Operar</div>
+        <div class="rv">Só quem tem o centro atribuído o opera: editar seus dados, ativá-lo ou desativá-lo, cadastrar sua equipe, convidar, registrar e despachar em seu nome.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">Criar</div>
+        <div class="rv">Criar um centro cabe à administração nacional. Quem o cria, ou quem aprova a solicitação de um centro novo, fica atribuído a ele.</div>
+      </div>
+      <div class="rrow">
+        <div class="rk">País</div>
+        <div class="rv">Toda administração nacional tem um país. Ele só decide para quem vão as solicitações de centros novos; não limita quais centros ela pode operar.</div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p>Os perfis <code>volunteer</code> e <code>coordinator</code> operam dentro do seu centro, mas não criam centros. Várias administrações podem ser responsáveis pelo mesmo centro, e uma administração pode ser responsável por vários.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sect-head">
+      <h2>Responsáveis</h2>
+      <p class="sect-note">Quem opera cada centro. Abre-se com o botão <b>Responsáveis</b> na linha do centro.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <div>
+          <h3>Adicionar alguém</h3>
+          <p>Digite o e-mail de uma administração nacional ativa e toque em <b>Adicionar</b>. Podem fazer isso quem já é responsável pelo centro e a plataforma (superadmin).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <div>
+          <h3>Remover alguém</h3>
+          <p>Toque em <b>Remover</b> ao lado do nome. Qualquer responsável pelo centro pode remover outra pessoa, ou a si mesma, desde que reste pelo menos uma.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <div>
+          <h3>Passar um centro adiante</h3>
+          <p>Primeiro adicione quem vai assumi-lo e depois remova-se. Na ordem inversa não é possível: quem é responsável por um centro não pode deixá-lo sem responsável.</p>
+        </div>
+      </div>
+    </div>
+    <div class="perm" style="margin-top:14px">
+      <p><b>Se aparecer «Somente leitura».</b> Esse centro não está atribuído a você: dá para consultá-lo, mas os botões para operá-lo não aparecem e o servidor recusa qualquer mudança. Peça a quem é responsável que adicione você. Se ninguém ativo for responsável, a plataforma pode atribuí-lo pelo Studio.</p>
     </div>
   </section>
 

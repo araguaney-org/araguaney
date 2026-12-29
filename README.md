@@ -212,6 +212,17 @@ states.
   - `national_admin` — national aggregate, centres/campaigns, users, incidents, audit
     (`center_id = NULL`)
 
+**National admins see everything and run only what is assigned to them.** There can be several
+national admins, each running different centres. Every one of them can read every centre, but
+writes (editing a centre, adding its people, invitations, intake, shipping) only go through for
+the centres in their `center_managers` assignments. Whoever creates a centre, or approves a
+centre application, is assigned to it; the platform and anyone already assigned can assign
+others by email, and a centre can never lose its last manager except at the platform's hand.
+A national admin's country only routes new-centre applications. The rule lives in
+`app/services/center_scope.py` and is enforced by a `before_flush` guard
+(`app/utils/write_scope.py`), so a new write path does not have to remember to check it. See
+[Phase 37](docs/roadmap/phase-37-national-admin-center-assignments.md).
+
 ## Project Structure
 
 ```
