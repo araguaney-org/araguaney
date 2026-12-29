@@ -129,7 +129,8 @@
       "ops_section": "Operations",
       "menu": "Menu",
       "reviews": "Reviews",
-      "incidents": "Incidents"
+      "incidents": "Incidents",
+      "center_map": "Center map"
     },
     "role": {
       "national_admin": "National Admin",
@@ -1130,6 +1131,53 @@
       "never_expires_hint": "Only with approval: a link without an end date can't let anyone in without your review.",
       "no_expiry": "Never",
       "reactivate": "Turn back on"
+    },
+    "center_map": {
+      "title": "Center map",
+      "subtitle": "The whole network at a glance: who runs each center and who works in it. Read only.",
+      "stat_centers": {
+        "one": "center shown",
+        "other": "centers shown"
+      },
+      "stat_mine": "run by you",
+      "stat_people": {
+        "one": "active person",
+        "other": "active people"
+      },
+      "stat_without_manager": "without a manager",
+      "scope_all": "All",
+      "scope_mine": "Only mine",
+      "active_only": "Active",
+      "include_inactive": "Include inactive centers",
+      "search_placeholder": "Search a center or person",
+      "search_label": "Search the map",
+      "legend_coordination": "Coordinators",
+      "legend_volunteers": "Volunteers",
+      "legend_inactive": "Inactive account",
+      "badge_mine": "Run by you",
+      "badge_read_only": "Read only",
+      "badge_active": "Active",
+      "badge_inactive": "Inactive",
+      "badge_demo": "Demo",
+      "managers": "Managers",
+      "no_manager": "Nobody runs it. The platform can assign it.",
+      "you": "you",
+      "coordination": "Coordinators",
+      "volunteers": "Volunteers",
+      "no_people": "No people",
+      "more": "+{n} more",
+      "less": "Show less",
+      "active_of": "{active} of {total}",
+      "people": {
+        "one": "person",
+        "other": "people"
+      },
+      "inactive_account": "inactive account",
+      "open_team": "View in Team",
+      "empty": "No center matches the filter.",
+      "no_centers": "There are no centers yet.",
+      "no_country": "No country",
+      "error": "The map could not be loaded. Please try again."
     }
   },
   "studio": {

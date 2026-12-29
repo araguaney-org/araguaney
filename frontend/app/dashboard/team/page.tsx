@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSession } from "next-auth/react"
@@ -13,6 +13,9 @@ import { useDict } from "@/context/DictionaryContext"
 import { PageAction } from "@/components/PageAction"
 
 const ROLES = ["volunteer", "coordinator"]
+
+const noSubscription = () => () => {}
+const readCenterFromUrl = () => new URLSearchParams(window.location.search).get("center") ?? ""
 const EMPTY_FORM = { email: "", username: "", full_name: "", center_role: "volunteer" }
 
 function Avatar({ name, avatarUrl, size }: { name: string; avatarUrl: string | null; size: number }) {
@@ -56,6 +59,10 @@ export default function TeamPage() {
   // suyo, sin selector.
   const qc = useQueryClient()
   const [selectedCenterId, setSelectedCenterId] = useState<string>("")
+  // El mapa de centros (Fase 38) llega con `?center=<id>`. Se lee de la URL
+  // sin useSearchParams, para no forzar un Suspense en esta página; en el
+  // servidor no hay URL que leer y vale vacío.
+  const centerFromUrl = useSyncExternalStore(noSubscription, readCenterFromUrl, () => "")
   const [showManage, setShowManage] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -71,7 +78,7 @@ export default function TeamPage() {
   // Sin auto-selección por effect: si aún no eligió, cae al primer centro. El
   // selector se ata a este valor efectivo, no al estado crudo.
   const activeCenterId = isNationalAdmin
-    ? selectedCenterId || centers[0]?.id || ""
+    ? [selectedCenterId, centerFromUrl].find((id) => id && centers.some((c) => c.id === id)) ?? centers[0]?.id ?? ""
     : session?.centerId ?? ""
   // Un centro que no se tiene asignado se ve, pero no se gestiona su gente.
   const activeCenter = centers.find((c) => c.id === activeCenterId)

@@ -16,6 +16,7 @@ import {
   NAV_ITEMS,
   OPS_ITEMS,
   ADMIN_ITEMS,
+  isAdminItemActive,
   type DashboardNav,
   type DashboardRoleLabels,
 } from "@/lib/nav-config"
@@ -150,7 +151,7 @@ export function Sidebar({ centerRole, platformRole, centerName, nav, roleLabels,
             )}
             {collapsed && <div className="my-1 border-t border-sideB" />}
             {visibleAdminItems.map((item) => {
-              const isActive = pathname.startsWith(item.href)
+              const isActive = isAdminItemActive(pathname, item)
               const Icon = item.icon
               return (
                 <NavLink

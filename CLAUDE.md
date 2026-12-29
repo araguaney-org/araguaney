@@ -234,6 +234,11 @@ correo; quien crea un centro o aprueba su solicitud queda asignado. El país de
 una administración nacional (obligatorio) solo decide qué solicitudes de centro
 nuevo le llegan.
 
+**Mapa de centros (Fase 38).** `/dashboard/centers/map` enseña toda la red en
+modo consulta: cada centro con sus responsables y su gente, agrupados por país.
+Una sola llamada (`GET /v1/centers/map`) trae todo, y solo lleva nombre, rol y
+si la cuenta está activa: ni correos ni teléfonos, que siguen en Equipo.
+
 El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
 ```
@@ -241,6 +246,7 @@ El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
   Inicio                Usuarios
   Campañas              Solicitudes
   Centros               Auditoría
+  Mapa de centros
   Transferencias
   Revisiones
 ```

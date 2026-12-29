@@ -120,6 +120,24 @@ class UserRepository(BaseRepository[User]):
         )
         return {uid: (full or username or None) for uid, full, username in rows}
 
+    def center_staff(self) -> list[tuple[UUID, UUID, str | None, str, bool]]:
+        """La gente de todos los centros: coordinación y voluntariado, activas
+        o no (mapa de centros, Fase 38). Solo id, centro, nombre visible, rol y
+        si está activa; nunca el correo."""
+        rows = (
+            self.db.query(User.id, User.center_id, User.full_name, User.username, User.center_role, User.is_active)
+            .filter(
+                User.center_id.is_not(None),
+                User.role == "user",
+                User.center_role.in_(("coordinator", "volunteer")),
+            )
+            .all()
+        )
+        return [
+            (uid, center_id, full or username or None, center_role, bool(active))
+            for uid, center_id, full, username, center_role, active in rows
+        ]
+
     def save(self, user: User) -> User:
         self.db.add(user)
         self.db.commit()

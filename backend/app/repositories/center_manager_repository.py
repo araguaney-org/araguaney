@@ -54,6 +54,24 @@ class CenterManagerRepository(BaseRepository):
         personas que se quitan entre sí al mismo tiempo lo dejarían vacío."""
         self.db.execute(select(Center.id).where(Center.id == center_id).with_for_update())
 
+    def managers_by_center(self) -> dict[UUID, list[tuple[UUID, str | None]]]:
+        """Quién lleva cada centro, de una sola vez (mapa de centros, Fase 38).
+
+        Mismo criterio que `managers_of`: solo cuentas que de verdad pueden
+        operar. Una asignación de alguien desactivado no se enseña, porque el
+        mapa diría que el centro tiene responsable cuando no lo tiene.
+        """
+        stmt = (
+            select(CenterManager.center_id, User.id, User.full_name, User.username)
+            .join(User, User.id == CenterManager.user_id)
+            .where(*self._live())
+            .order_by(User.full_name, User.username)
+        )
+        result: dict[UUID, list[tuple[UUID, str | None]]] = {}
+        for center_id, user_id, full_name, username in self.db.execute(stmt):
+            result.setdefault(center_id, []).append((user_id, full_name or username))
+        return result
+
     @staticmethod
     def _live() -> tuple:
         return (User.is_active.is_(True), User.center_role == "national_admin")
