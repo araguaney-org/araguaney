@@ -1,5 +1,8 @@
 """El mapa de centros (Fase 38): toda la red, solo lectura, sin datos de contacto.
 
+El mapa trae cifras y un adelanto de la gente de cada centro; el resto llega por
+páginas (`/v1/centers/{id}/people`) y la búsqueda corre en la base.
+
 Corre con tokens reales, como el resto de `tests/tenant`: lo que importa es qué
 ve cada quien, y eso lo decide la autenticación verdadera.
 """
@@ -64,6 +67,10 @@ def test_never_exposes_contact_data(client, world, solo_a):
     for center in resp.json():
         for person in center["people"]:
             assert set(person) == {"id", "name", "center_role", "is_active"}
+    page = client.get(
+        f"/v1/centers/{world.center_a.id}/people", params={"role": "coordinator"}, headers=world.token(solo_a)
+    )
+    assert "@test.local" not in page.text
 
 
 def test_coordination_comes_first_and_inactive_people_stay_visible(client, world, solo_a):
@@ -104,3 +111,87 @@ def test_a_coordinator_cannot_open_the_map(client, world):
 
 def test_needs_a_session(client):
     assert client.get("/v1/centers/map").status_code == 401
+
+
+# ── Por partes: cifras, adelanto y páginas ──────────────────────────────────
+
+
+def _volunteers(world, n: int, *, inactive: int = 0) -> None:
+    for i in range(n):
+        _user(
+            world,
+            f"vol{i:02d}@test.local",
+            center=world.center_a,
+            center_role="volunteer",
+            full_name=f"Voluntario {i:02d}",
+            active=i >= inactive,
+        )
+    world.db.commit()
+
+
+def _group(center: dict, role: str) -> dict:
+    return next(g for g in center["groups"] if g["role"] == role)
+
+
+def test_the_map_sends_counts_and_only_a_preview(client, world, solo_a):
+    _volunteers(world, 9, inactive=2)
+    a = _by_id(client.get("/v1/centers/map", headers=world.token(solo_a)))[str(world.center_a.id)]
+    vol = _group(a, "volunteer")
+    assert (vol["total"], vol["active"], vol["matched"]) == (9, 7, None)
+    assert [p["name"] for p in vol["preview"]] == [f"Voluntario {i:02d}" for i in range(6)]
+    coord = _group(a, "coordinator")
+    assert (coord["total"], coord["active"], len(coord["preview"])) == (1, 1, 1)
+    # `people` es el mismo adelanto, coordinación primero.
+    assert len(a["people"]) == 7 and a["people"][0]["center_role"] == "coordinator"
+
+
+def test_the_rest_comes_by_pages(client, world, solo_a):
+    _volunteers(world, 9)
+    url = f"/v1/centers/{world.center_a.id}/people"
+    first = client.get(url, params={"role": "volunteer", "limit": 4}, headers=world.token(solo_a)).json()
+    second = client.get(url, params={"role": "volunteer", "offset": 4, "limit": 4}, headers=world.token(solo_a)).json()
+    assert first["total"] == second["total"] == 9
+    names = [p["name"] for p in first["items"] + second["items"]]
+    assert names == [f"Voluntario {i:02d}" for i in range(8)]
+
+
+def test_search_ignores_accents_and_case_and_runs_in_the_database(client, world, solo_a):
+    _user(world, "dc@test.local", center=world.center_b, center_role="volunteer", full_name="Diego CÁRDENAS")
+    _user(world, "al@test.local", center=world.center_a, center_role="volunteer", full_name="Álvaro Ruiz")
+    world.db.commit()
+    found = _by_id(client.get("/v1/centers/map", params={"q": "cardenas"}, headers=world.token(solo_a)))
+    assert set(found) == {str(world.center_b.id)}
+    vol = _group(found[str(world.center_b.id)], "volunteer")
+    assert vol["matched"] == 1 and [p["name"] for p in vol["preview"]] == ["Diego CÁRDENAS"]
+
+    page = client.get(
+        f"/v1/centers/{world.center_a.id}/people",
+        params={"role": "volunteer", "q": "ALVARO"},
+        headers=world.token(solo_a),
+    ).json()
+    assert [p["name"] for p in page["items"]] == ["Álvaro Ruiz"]
+
+
+def test_search_by_center_or_manager_shows_the_normal_preview(client, world, solo_a):
+    found = _by_id(client.get("/v1/centers/map", params={"q": "centro a"}, headers=world.token(solo_a)))
+    assert set(found) == {str(world.center_a.id)}
+    assert _group(found[str(world.center_a.id)], "coordinator")["matched"] is None
+
+    by_manager = _by_id(client.get("/v1/centers/map", params={"q": "solo a"}, headers=world.token(solo_a)))
+    assert set(by_manager) == {str(world.center_a.id)}
+
+
+def test_a_one_letter_search_is_ignored_and_wildcards_are_literal(client, world, solo_a):
+    every = _by_id(client.get("/v1/centers/map", params={"q": "a"}, headers=world.token(solo_a)))
+    assert len(every) == 2
+    none = client.get("/v1/centers/map", params={"q": "%%"}, headers=world.token(solo_a))
+    assert none.status_code == 200 and none.json() == []
+
+
+def test_people_pages_are_for_national_admins_and_real_centers(client, world, solo_a):
+    url = f"/v1/centers/{world.center_a.id}/people"
+    assert client.get(url, params={"role": "volunteer"}, headers=world.token(world.coordinator_a)).status_code == 403
+    assert client.get(url, params={"role": "national_admin"}, headers=world.token(solo_a)).status_code == 422
+    assert client.get(url, params={"role": "volunteer", "limit": 500}, headers=world.token(solo_a)).status_code == 422
+    missing = "/v1/centers/00000000-0000-0000-0000-000000000000/people"
+    assert client.get(missing, params={"role": "volunteer"}, headers=world.token(solo_a)).status_code == 404

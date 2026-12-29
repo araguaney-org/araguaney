@@ -15,7 +15,7 @@ from app.schemas.center import (
     CenterUpdate,
     TimezoneOptions,
 )
-from app.schemas.center_map import CenterMapCenter
+from app.schemas.center_map import CenterMapCenter, CenterPeoplePage, StaffRole
 from app.services.center_manager_service import CenterManagerService
 from app.services.center_map_service import CenterMapService
 from app.services.center_scope import writable_center_ids
@@ -69,16 +69,35 @@ def list_timezones(
 
 
 @router.get("/map", response_model=list[CenterMapCenter])
-@limiter.limit("30/minute")
+@limiter.limit("60/minute")
 def center_map(
     request: Request,
+    q: str | None = Query(None, max_length=100),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_national_admin),
 ):
     """Toda la red de un vistazo, solo lectura (Fase 38): cada centro con sus
-    responsables y su gente. Va antes de `/{center_id}` por la misma razón que
+    responsables, sus cifras y un adelanto de su gente. `q` busca centros y
+    personas en la base. Va antes de `/{center_id}` por la misma razón que
     `/timezones`."""
-    return CenterMapService(db).build(current_user)
+    return CenterMapService(db).build(current_user, q)
+
+
+@router.get("/{center_id}/people", response_model=CenterPeoplePage)
+@limiter.limit("120/minute")
+def center_people(
+    request: Request,
+    center_id: UUID,
+    role: StaffRole = Query(...),
+    q: str | None = Query(None, max_length=100),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=100),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_national_admin),
+):
+    """La gente de un centro por páginas, para el «+N más» del mapa (Fase 38).
+    Solo nombre, rol y si está activa: el detalle sigue en Equipo."""
+    return CenterMapService(db).people_page(center_id, role, q, offset, limit)
 
 
 @router.get("/{center_id}", response_model=CenterOut)

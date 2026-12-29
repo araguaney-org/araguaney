@@ -1,10 +1,29 @@
 from uuid import UUID
 
-from sqlalchemy import func
+from sqlalchemy import case, func, select
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.repositories.base import BaseRepository
+from app.utils.sql_fold import folded, matches
+
+_STAFF_ROLES = ("coordinator", "volunteer")
+
+
+def _staff_filter() -> tuple:
+    """Gente de un centro: coordinación y voluntariado, activas o no."""
+    return (User.center_id.is_not(None), User.role == "user", User.center_role.in_(_STAFF_ROLES))
+
+
+def _display_name() -> ColumnElement:
+    """El nombre completo o, sin él, el usuario. Nunca el correo."""
+    return func.coalesce(User.full_name, User.username)
+
+
+def _name_order() -> tuple:
+    # Plegado, para que «Álvaro» no quede después de «Zoe»; el id desempata.
+    return (folded(_display_name()), User.id)
 
 
 class UserRepository(BaseRepository[User]):
@@ -120,23 +139,79 @@ class UserRepository(BaseRepository[User]):
         )
         return {uid: (full or username or None) for uid, full, username in rows}
 
-    def center_staff(self) -> list[tuple[UUID, UUID, str | None, str, bool]]:
-        """La gente de todos los centros: coordinación y voluntariado, activas
-        o no (mapa de centros, Fase 38). Solo id, centro, nombre visible, rol y
-        si está activa; nunca el correo."""
-        rows = (
-            self.db.query(User.id, User.center_id, User.full_name, User.username, User.center_role, User.is_active)
-            .filter(
-                User.center_id.is_not(None),
-                User.role == "user",
-                User.center_role.in_(("coordinator", "volunteer")),
+    # ── Gente de los centros, para el mapa (Fase 38) ─────────────────────────
+    #
+    # Solo id, centro, nombre visible, rol y si está activa; nunca el correo.
+    # Nada de esto carga a toda la red: cifras agrupadas, un adelanto por grupo
+    # con `row_number` y páginas por centro.
+
+    def staff_counts(self) -> dict[tuple[UUID, str], tuple[int, int]]:
+        """(centro, rol) → (total, activas)."""
+        stmt = (
+            select(
+                User.center_id,
+                User.center_role,
+                func.count(),
+                func.sum(case((User.is_active.is_(True), 1), else_=0)),
             )
-            .all()
+            .where(*_staff_filter())
+            .group_by(User.center_id, User.center_role)
         )
-        return [
-            (uid, center_id, full or username or None, center_role, bool(active))
-            for uid, center_id, full, username, center_role, active in rows
-        ]
+        return {(cid, role): (int(total), int(active or 0)) for cid, role, total, active in self.db.execute(stmt)}
+
+    def staff_match_counts(self, pattern: str) -> dict[tuple[UUID, str], int]:
+        """(centro, rol) → cuántas personas coinciden con la búsqueda."""
+        stmt = (
+            select(User.center_id, User.center_role, func.count())
+            .where(*_staff_filter(), matches(_display_name(), pattern))
+            .group_by(User.center_id, User.center_role)
+        )
+        return {(cid, role): int(n) for cid, role, n in self.db.execute(stmt)}
+
+    def staff_preview(
+        self, per_group: int, center_ids: set[UUID], pattern: str | None = None
+    ) -> list[tuple[UUID, UUID, str | None, str, bool]]:
+        """Las primeras `per_group` personas de cada (centro, rol), en orden de
+        nombre; con `pattern`, las primeras que coinciden."""
+        if not center_ids:
+            return []
+        conditions = [*_staff_filter(), User.center_id.in_(center_ids)]
+        if pattern is not None:
+            conditions.append(matches(_display_name(), pattern))
+        rank = (
+            func.row_number()
+            .over(partition_by=(User.center_id, User.center_role), order_by=_name_order())
+            .label("rank")
+        )
+        inner = (
+            select(User.id, User.center_id, _display_name().label("name"), User.center_role, User.is_active, rank)
+            .where(*conditions)
+            .subquery()
+        )
+        stmt = (
+            select(inner.c.id, inner.c.center_id, inner.c.name, inner.c.center_role, inner.c.is_active)
+            .where(inner.c.rank <= per_group)
+            .order_by(inner.c.center_id, inner.c.center_role, inner.c.rank)
+        )
+        return [(uid, cid, name, role, bool(active)) for uid, cid, name, role, active in self.db.execute(stmt)]
+
+    def staff_page(
+        self, center_id: UUID, role: str, pattern: str | None, offset: int, limit: int
+    ) -> tuple[list[tuple[UUID, str | None, str, bool]], int]:
+        """Una página de la gente de un centro con un rol, y el total."""
+        conditions = [*_staff_filter(), User.center_id == center_id, User.center_role == role]
+        if pattern is not None:
+            conditions.append(matches(_display_name(), pattern))
+        total = self.db.execute(select(func.count()).select_from(User).where(*conditions)).scalar_one()
+        stmt = (
+            select(User.id, _display_name(), User.center_role, User.is_active)
+            .where(*conditions)
+            .order_by(*_name_order())
+            .offset(offset)
+            .limit(limit)
+        )
+        rows = [(uid, name, r, bool(active)) for uid, name, r, active in self.db.execute(stmt)]
+        return rows, int(total)
 
     def save(self, user: User) -> User:
         self.db.add(user)

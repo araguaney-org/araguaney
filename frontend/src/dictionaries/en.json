@@ -1177,7 +1177,13 @@
       "empty": "No center matches the filter.",
       "no_centers": "There are no centers yet.",
       "no_country": "No country",
-      "error": "The map could not be loaded. Please try again."
+      "error": "The map could not be loaded. Please try again.",
+      "load_more": "Load more",
+      "loading": "Loading…",
+      "load_error": "Could not load. Please try again.",
+      "searching": "Searching…",
+      "matched_of": "{matched} of {total} match",
+      "search_error": "The search failed. Please try again."
     }
   },
   "studio": {

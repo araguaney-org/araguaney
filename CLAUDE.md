@@ -236,8 +236,11 @@ nuevo le llegan.
 
 **Mapa de centros (Fase 38).** `/dashboard/centers/map` enseña toda la red en
 modo consulta: cada centro con sus responsables y su gente, agrupados por país.
-Una sola llamada (`GET /v1/centers/map`) trae todo, y solo lleva nombre, rol y
-si la cuenta está activa: ni correos ni teléfonos, que siguen en Equipo.
+Va por partes para no crecer con la gente: `GET /v1/centers/map` trae cifras y
+un adelanto por centro, `GET /v1/centers/{id}/people` pagina el resto, y la
+búsqueda corre en la base sin acentos (`app/utils/sql_fold.py`). Solo lleva
+nombre, rol y si la cuenta está activa: ni correos ni teléfonos, que siguen en
+Equipo.
 
 El sidebar del `national_admin` en `/dashboard` tiene dos secciones:
 
